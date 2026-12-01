@@ -40,3 +40,31 @@ test("Phase 1 candidacies preserve superseded versions non-destructively", () =>
   assert.equal(v2.isCurrent, true);
   assert.equal(v2.candidacyStatus, "COURT_ORDERED");
 });
+
+function walkFiles(dir) {
+  const out = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) out.push(...walkFiles(full));
+    else if (/\.(ts|tsx|js|jsx)$/.test(entry.name)) out.push(full);
+  }
+  return out;
+}
+
+test("Site copy in apps/web/src contains zero em-dashes (\\u2014)", () => {
+  const srcDir = path.resolve(import.meta.dirname, "../src");
+  const violations = [];
+  for (const file of walkFiles(srcDir)) {
+    const content = fs.readFileSync(file, "utf-8");
+    content.split(/\r?\n/).forEach((line, idx) => {
+      if (line.includes("\u2014") || line.includes("&mdash;")) {
+        violations.push(`${path.relative(srcDir, file)}:${idx + 1}: ${line.trim()}`);
+      }
+    });
+  }
+  assert.deepEqual(
+    violations,
+    [],
+    `Found forbidden em-dashes in site copy:\n${violations.join("\n")}`
+  );
+});

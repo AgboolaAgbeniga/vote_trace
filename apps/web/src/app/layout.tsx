@@ -34,7 +34,7 @@ const newsreader = Newsreader({
 });
 
 export const metadata: Metadata = {
-  title: "VoteTrace Nigeria — Citizen Election Evidence & Transparency Ledger",
+  title: "VoteTrace Nigeria | Citizen Election Evidence & Transparency Ledger",
   description:
     "Nationwide, AI-assisted polling-unit result documentation, cryptographic evidence preservation, and official INEC collation reconciliation for the 2027 Nigerian General Elections.",
 };

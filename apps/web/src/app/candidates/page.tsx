@@ -5,7 +5,7 @@ import { StatusPill } from "@/components/status-pill";
 import { FileText, History } from "lucide-react";
 
 export const metadata = {
-  title: "2027 Elections & Versioned Candidates — VoteTrace Nigeria",
+  title: "2027 Elections & Versioned Candidates | VoteTrace Nigeria",
 };
 
 const CATEGORIES: Array<{ label: string; value?: ElectionCategory }> = [

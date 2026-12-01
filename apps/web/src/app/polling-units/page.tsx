@@ -2,7 +2,7 @@ import { electoralRepo } from "@/lib/electoral-repo";
 import { PuExplorerClient } from "@/components/pu-explorer-client";
 
 export const metadata = {
-  title: "Polling-Unit Directory — VoteTrace Nigeria",
+  title: "Polling-Unit Directory | VoteTrace Nigeria",
 };
 
 export default async function PollingUnitsPage({

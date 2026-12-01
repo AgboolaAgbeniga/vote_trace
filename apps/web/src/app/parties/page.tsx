@@ -2,7 +2,7 @@ import { electoralRepo } from "@/lib/electoral-repo";
 import { StatusPill } from "@/components/status-pill";
 
 export const metadata = {
-  title: "Registered Political Parties — VoteTrace Nigeria",
+  title: "Registered Political Parties | VoteTrace Nigeria",
 };
 
 export default function PartiesPage() {
@@ -55,7 +55,7 @@ export default function PartiesPage() {
             </div>
 
             <div className="mt-5 flex items-center justify-between border-t border-vt-frame pt-4 font-mono text-[11px] uppercase tracking-[1.3px] text-vt-secondary tabular-nums">
-              <span>EST. {party.foundedYear ?? "—"}</span>
+              <span>EST. {party.foundedYear ?? "N/A"}</span>
               <span>HQ: {party.headquarters ?? "ABUJA"}</span>
             </div>
           </article>

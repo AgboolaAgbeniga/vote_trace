@@ -266,3 +266,4 @@ VoteTrace uses **zero decorative gradients**. Transitions between `#131313` Canv
 - **Don't** color-code political parties or candidates with partisan colors — display official party acronyms and `24x24` framed logos neutrally.
 - **Don't** use square corners on cards or buttons (`20px–40px` pills), or rounded pill corners on vote-entry inputs (`2px` ledger cells).
 - **Don't** use the condensed hero display font (`Manuka` / `Anton`) below `60px` or lowercase `Space Mono` anywhere in UI labels.
+- **Don't** use em-dashes (`—`) anywhere in site copy, headlines, decks, page titles, metadata, or UI labels. Write clean sentences using periods, commas, colons, or pipes (`|`).

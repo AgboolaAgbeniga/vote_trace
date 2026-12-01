@@ -57,7 +57,7 @@ const EVIDENCE_STREAM_DEMO: Array<{
     kicker: "STAGE 04 · OFFICIAL INEC PUBLICATION DIFF",
     headline:
       "Automated comparison across Polling Unit, Ward (EC8B), LGA (EC8C), State & National tiers",
-    deck: "When official INEC records are published, VoteTrace compares party-by-party figures and document versions, generating factual discrepancy dossiers with Merkle + RFC 3161 proofs — never declaring winners or alleging fraud.",
+    deck: "When official INEC records are published, VoteTrace compares party-by-party figures and document versions, generating factual discrepancy dossiers with Merkle + RFC 3161 proofs without ever declaring winners or alleging fraud.",
     hashSnippet: "REF: DSC-2027-LA-000104 · AUDIT CHAIN LOCKED",
     status: "CONFLICTING_SUBMISSIONS",
     accentTile: "dark",
@@ -201,7 +201,7 @@ export default function LandingPage() {
                 <Scale className="h-5 w-5 text-vt-flag" />
               </div>
               <h2 className="mt-2 font-sans text-2xl font-bold leading-tight text-vt-black">
-                Built to preserve primary evidence — never to call elections.
+                Built to preserve primary evidence, never to call elections.
               </h2>
               <ul className="mt-4 space-y-2 font-sans text-sm font-medium leading-snug text-[#131313]">
                 <li className="flex items-start gap-2">

@@ -1,6 +1,6 @@
 # VoteTrace Nigeria — System Architecture
 
-> **Canonical Specification:** See [`docs/IMPLEMENTATION_SPEC.md`](./docs/IMPLEMENTATION_SPEC.md) for the complete Phase 0–9 roadmap, 22-table SQL DDL, `/api/v1` specification, and 15 Critical Reporting Rules matrix.
+> **Canonical Specification:** See [`IMPLEMENTATION_PLAN.md`](./IMPLEMENTATION_PLAN.md) for the complete Phase 0–9 roadmap, 22-table SQL DDL, `/api/v1` specification, and 15 Critical Reporting Rules matrix.
 
 ## 1. Mission, Priorities & Non-Negotiable Boundaries
 VoteTrace Nigeria is a nationwide, politically neutral citizen election reporting, evidence verification, and transparency platform built for the **2027 Nigerian General Elections**.

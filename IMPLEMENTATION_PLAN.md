@@ -131,7 +131,7 @@ sequenceDiagram
 
 ---
 
-## 2. Relational Database Implementation Specification (All 22 Core Entities)
+## 2. Relational Database Implementation Specification (22 Core Entities + 3 Supporting Tables)
 
 > [!CAUTION]
 > **Decoupled Saved Location Rule:** `user_polling_units` stores a citizen's saved default/preferred polling unit(s) for fast election-day UX, whereas `result_submissions.polling_unit_id` **explicitly and immutably** records the polling unit selected for that specific report. Changing a user's profile preference must **never** retroactively alter or imply the polling unit of any submission.
@@ -325,9 +325,6 @@ CREATE INDEX idx_pu_geo ON polling_units USING GIST(location);
 CREATE TABLE user_polling_units (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  state_id SMALLINT NOT NULL REFERENCES states(id),
-  local_government_id INT NOT NULL REFERENCES local_governments(id),
-  ward_id INT NOT NULL REFERENCES wards(id),
   polling_unit_id UUID NOT NULL REFERENCES polling_units(id),
   label VARCHAR(80) DEFAULT 'My Default Polling Unit',
   is_primary BOOLEAN NOT NULL DEFAULT true,
@@ -412,8 +409,6 @@ CREATE TABLE result_submissions (
   manual_rejected_votes INT CHECK (manual_rejected_votes >= 0),
   manual_total_votes_cast INT CHECK (manual_total_votes_cast >= 0),
   manual_extra_fields JSONB DEFAULT '{}'::jsonb,     -- Form-template specific fields
-  gps_latitude NUMERIC(9,6),                         -- Stored in restricted access column / RLS masked
-  gps_longitude NUMERIC(9,6),
   distance_to_pu_meters NUMERIC(9,1),
   location_status location_verification_status NOT NULL DEFAULT 'PERMISSION_UNAVAILABLE',
   manual_vs_ai_status manual_ai_comparison_status NOT NULL DEFAULT 'NOT_APPLICABLE',
@@ -679,7 +674,7 @@ All endpoints enforce JSON Schema / Pydantic / Zod validation, cursor pagination
 2. **OpenCV Quality & Geometry Engine:** Evaluates Laplacian sharpness, exposure histogram, document 4-corner contour completeness, perspective homography deskew, and CLAHE illumination normalization.
 3. **Hybrid OCR + OpenAI Vision Extraction:**
    - **PaddleOCR** extracts table grid coordinates, printed form headers (`Form EC8A`–`EC8E`), Polling Unit code, and raw text tokens.
-   - **OpenAI Vision API (`gpt-4o` / Structured Outputs)** receives the deskewed document + PaddleOCR layout hints and outputs a strict JSON schema capturing party acronyms, numeric votes, handwritten word totals, accredited voters, valid/rejected/total votes, and stamp/signature presence.
+   - **OpenAI Vision API (model set via `OPENAI_VISION_MODEL`, Structured Outputs)** receives the deskewed document + PaddleOCR layout hints and outputs a strict JSON schema capturing party acronyms, numeric votes, handwritten word totals, accredited voters, valid/rejected/total votes, and stamp/signature presence.
 4. **Manual-vs-AI Reconciliation:** Compares `party_vote_records(MANUAL_ENTRY)` vs `party_vote_records(AI_EXTRACTED)` without mutating either:
    - Exact match across all fields → `EXACT_MATCH`
    - Minor 1-party OCR low-confidence match → `PARTIAL_MATCH` + `HUMAN_REVIEW_REQUIRED`
@@ -767,8 +762,315 @@ vote_trace/
 
 ---
 
-## 8. Immediate Next Step to Start Execution
+## 8. Database Hardening: Immutability, Audit Chain, RLS, Revisions & Private Data
 
-The integrated master blueprint is complete and aligned with your Phase 0–9 technical roadmap, 22-table database design, versioned `/api/v1` specification, and 15 Critical Reporting Rules.
+> [!NOTE]
+> This section is applied as `packages/db/migrations/0002_hardening.sql`, after the core schema in Section 2.2. The core schema now totals **22 core tables + 3 supporting tables** (`constituencies`, `submission_revisions`, `private_security.submission_location`). The raw GPS columns that were on `result_submissions` have moved to the private table below.
 
-Click **Proceed** (or confirm in chat) if you would like me to **begin Phase 0/1 codebase scaffolding right away** in `c:\Users\emman\OneDrive\Documents\vote_trace`—setting up the monorepo, Docker Compose local stack, the 22-table PostgreSQL/Supabase migration with immutability & audit triggers, the FastAPI + Celery service skeleton, and the Next.js + `shadcn/ui` application shell.
+```sql
+-- =========================================================
+-- A. SUPPORTING TABLES
+-- =========================================================
+-- Rule 13: corrections never overwrite; every change is a new revision.
+CREATE TABLE submission_revisions (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  submission_id UUID NOT NULL REFERENCES result_submissions(id) ON DELETE RESTRICT,
+  revision_no INT NOT NULL,
+  changed_by UUID NOT NULL REFERENCES users(id),
+  reason TEXT NOT NULL,
+  previous_snapshot JSONB NOT NULL,
+  new_snapshot JSONB NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  UNIQUE (submission_id, revision_no)
+);
+
+-- Personal data (NDPA 2023): never exposed through public roles.
+CREATE SCHEMA IF NOT EXISTS private_security;
+REVOKE ALL ON SCHEMA private_security FROM anon, authenticated;
+
+CREATE TABLE private_security.submission_location (
+  submission_id UUID PRIMARY KEY REFERENCES result_submissions(id) ON DELETE RESTRICT,
+  gps_latitude NUMERIC(9,6),
+  gps_longitude NUMERIC(9,6),
+  accuracy_meters NUMERIC(8,1),
+  device_fingerprint_hash CHAR(64),      -- salted HMAC, not reversible
+  ip_asn_hash CHAR(64),                  -- salted HMAC of ASN/subnet
+  captured_at TIMESTAMPTZ
+);
+-- Public tables keep only distance_to_pu_meters + location_status.
+-- Raw-coordinate retention period is set by the privacy/legal review (Phase 8).
+
+-- =========================================================
+-- B. CONSTRAINTS REPLACING FREE-TEXT STATUS COLUMNS
+-- =========================================================
+ALTER TABLE result_submissions ADD CONSTRAINT chk_submission_status
+  CHECK (status IN ('DRAFT','CONFIRMED_RECEIVED','PROCESSING_AI','VERIFIED','FLAGGED_FOR_REVIEW'));
+ALTER TABLE verification_records ADD CONSTRAINT chk_verification_actor
+  CHECK (verification_actor IN ('AI_CONSENSUS','HUMAN_REVIEWER'));
+ALTER TABLE verification_records ADD CONSTRAINT chk_verification_decision
+  CHECK (decision IN ('APPROVED','REJECTED','FURTHER_EVIDENCE_REQUESTED','CORROBORATED','CONFLICTING'));
+ALTER TABLE discrepancy_reports ADD CONSTRAINT chk_discrepancy_review_status
+  CHECK (human_review_status IN ('OPEN_FOR_REVIEW','UNDER_INVESTIGATION','EXPLAINED','ESCALATED','CLOSED'));
+ALTER TABLE result_documents ADD CONSTRAINT chk_malware_scan
+  CHECK (malware_scan_status IN ('PENDING','CLEAN','QUARANTINED'));
+
+-- =========================================================
+-- C. IMMUTABILITY TRIGGERS (Rules 8, 11, 12, 13)
+-- =========================================================
+CREATE OR REPLACE FUNCTION forbid_mutation() RETURNS trigger
+LANGUAGE plpgsql AS $$
+BEGIN
+  RAISE EXCEPTION 'Immutable record: % on % is not permitted', TG_OP, TG_TABLE_NAME;
+END $$;
+
+-- audit_events and revisions are strictly append-only
+CREATE TRIGGER trg_audit_events_immutable
+  BEFORE UPDATE OR DELETE ON audit_events FOR EACH ROW EXECUTE FUNCTION forbid_mutation();
+CREATE TRIGGER trg_audit_events_no_truncate
+  BEFORE TRUNCATE ON audit_events FOR EACH STATEMENT EXECUTE FUNCTION forbid_mutation();
+CREATE TRIGGER trg_revisions_immutable
+  BEFORE UPDATE OR DELETE ON submission_revisions FOR EACH ROW EXECUTE FUNCTION forbid_mutation();
+
+-- party vote rows (manual, AI, official) are written once and never edited
+CREATE TRIGGER trg_party_votes_immutable
+  BEFORE UPDATE OR DELETE ON party_vote_records FOR EACH ROW EXECUTE FUNCTION forbid_mutation();
+
+-- original documents: no delete, no change to identity/hash/storage key
+CREATE OR REPLACE FUNCTION guard_result_documents() RETURNS trigger
+LANGUAGE plpgsql AS $$
+BEGIN
+  IF TG_OP = 'DELETE' THEN
+    RAISE EXCEPTION 'Original evidence documents cannot be deleted';
+  END IF;
+  IF NEW.sha256_hash IS DISTINCT FROM OLD.sha256_hash
+     OR NEW.storage_worm_key IS DISTINCT FROM OLD.storage_worm_key
+     OR NEW.submission_id IS DISTINCT FROM OLD.submission_id
+     OR NEW.original_mime_type IS DISTINCT FROM OLD.original_mime_type
+     OR NEW.file_size_bytes IS DISTINCT FROM OLD.file_size_bytes THEN
+    RAISE EXCEPTION 'Original evidence metadata is immutable';
+  END IF;
+  RETURN NEW;
+END $$;
+CREATE TRIGGER trg_result_documents_guard
+  BEFORE UPDATE OR DELETE ON result_documents FOR EACH ROW EXECUTE FUNCTION guard_result_documents();
+
+-- submissions: never deleted; after confirmation the reported facts are frozen.
+-- Corrections go to submission_revisions, never an in-place edit.
+CREATE OR REPLACE FUNCTION guard_result_submissions() RETURNS trigger
+LANGUAGE plpgsql AS $$
+BEGIN
+  IF TG_OP = 'DELETE' THEN
+    RAISE EXCEPTION 'Submissions cannot be deleted, including conflicting ones';
+  END IF;
+  IF OLD.status <> 'DRAFT' AND (
+       NEW.user_id IS DISTINCT FROM OLD.user_id
+    OR NEW.election_id IS DISTINCT FROM OLD.election_id
+    OR NEW.polling_unit_id IS DISTINCT FROM OLD.polling_unit_id
+    OR NEW.evidence_reference_no IS DISTINCT FROM OLD.evidence_reference_no
+    OR NEW.server_received_at IS DISTINCT FROM OLD.server_received_at
+    OR NEW.manual_accredited_voters IS DISTINCT FROM OLD.manual_accredited_voters
+    OR NEW.manual_valid_votes IS DISTINCT FROM OLD.manual_valid_votes
+    OR NEW.manual_rejected_votes IS DISTINCT FROM OLD.manual_rejected_votes
+    OR NEW.manual_total_votes_cast IS DISTINCT FROM OLD.manual_total_votes_cast
+    OR NEW.manual_extra_fields IS DISTINCT FROM OLD.manual_extra_fields) THEN
+    RAISE EXCEPTION 'Confirmed submission is frozen; create a submission_revisions record instead';
+  END IF;
+  RETURN NEW;
+END $$;
+CREATE TRIGGER trg_result_submissions_guard
+  BEFORE UPDATE OR DELETE ON result_submissions FOR EACH ROW EXECUTE FUNCTION guard_result_submissions();
+
+-- hash-chained audit log (Rule 13). The advisory lock serialises inserts so the
+-- chain stays linear; expected load (~tens of events/sec) is well within limits.
+CREATE OR REPLACE FUNCTION audit_events_chain() RETURNS trigger
+LANGUAGE plpgsql AS $$
+DECLARE prev CHAR(64);
+BEGIN
+  PERFORM pg_advisory_xact_lock(727001);
+  SELECT event_hash INTO prev FROM audit_events ORDER BY id DESC LIMIT 1;
+  NEW.prev_event_hash := prev;
+  NEW.event_hash := encode(extensions.digest(
+      coalesce(prev,'GENESIS') || NEW.event_uuid::text || NEW.actor_type
+      || NEW.entity_table || NEW.entity_id::text || NEW.action
+      || coalesce(NEW.previous_state::text,'') || coalesce(NEW.new_state::text,'')
+      || NEW.created_at::text, 'sha256'), 'hex');
+  RETURN NEW;
+END $$;
+CREATE TRIGGER trg_audit_events_chain
+  BEFORE INSERT ON audit_events FOR EACH ROW EXECUTE FUNCTION audit_events_chain();
+
+-- =========================================================
+-- D. DERIVED VERIFICATION STATE (uses pu_verification_state)
+-- =========================================================
+-- A polling unit with no rows here has state NO_SUBMISSIONS (API left-joins
+-- polling_units). CONFLICTING outranks CORROBORATED so disagreement is never hidden (Rule 11).
+CREATE VIEW v_polling_unit_verification AS
+SELECT s.election_id, s.polling_unit_id,
+       count(*) AS submission_count,
+       CASE
+         WHEN bool_or(v.decision = 'CONFLICTING') THEN 'CONFLICTING_SUBMISSIONS'
+         WHEN bool_or(v.decision = 'CORROBORATED') THEN 'CORROBORATED_EVIDENCE'
+         WHEN bool_or(s.status IN ('PROCESSING_AI','FLAGGED_FOR_REVIEW')) THEN 'UNDER_VERIFICATION'
+         ELSE 'SUBMISSION_RECEIVED'
+       END::pu_verification_state AS state
+FROM result_submissions s
+LEFT JOIN verification_records v ON v.submission_id = s.id
+WHERE s.status <> 'DRAFT'
+GROUP BY s.election_id, s.polling_unit_id;
+
+-- =========================================================
+-- E. ROW-LEVEL SECURITY
+-- =========================================================
+ALTER TABLE users                ENABLE ROW LEVEL SECURITY;
+ALTER TABLE user_profiles        ENABLE ROW LEVEL SECURITY;
+ALTER TABLE user_polling_units   ENABLE ROW LEVEL SECURITY;
+ALTER TABLE notifications        ENABLE ROW LEVEL SECURITY;
+ALTER TABLE result_submissions   ENABLE ROW LEVEL SECURITY;
+ALTER TABLE result_documents     ENABLE ROW LEVEL SECURITY;
+ALTER TABLE extracted_results    ENABLE ROW LEVEL SECURITY;
+ALTER TABLE audit_events         ENABLE ROW LEVEL SECURITY;  -- no policy = denied to anon/authenticated
+ALTER TABLE reviewer_assignments ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY own_user    ON users              FOR SELECT USING (id = auth.uid());
+CREATE POLICY own_profile ON user_profiles      FOR ALL    USING (user_id = auth.uid()) WITH CHECK (user_id = auth.uid());
+CREATE POLICY own_saved   ON user_polling_units FOR ALL    USING (user_id = auth.uid()) WITH CHECK (user_id = auth.uid());
+CREATE POLICY own_notif   ON notifications      FOR SELECT USING (user_id = auth.uid());
+
+-- Owners see their own submissions; there is NO update/delete policy for clients.
+-- Writes go through the API (service role), which writes audit_events in the same transaction.
+CREATE POLICY own_submissions ON result_submissions FOR SELECT USING (user_id = auth.uid());
+CREATE POLICY own_documents   ON result_documents   FOR SELECT USING (
+  submission_id IN (SELECT id FROM result_submissions WHERE user_id = auth.uid()));
+
+-- Public reads go through a sanitized view (no user_id, no GPS, no device data).
+CREATE VIEW public_submissions AS
+SELECT id, evidence_reference_no, election_id, polling_unit_id, method, status,
+       manual_accredited_voters, manual_valid_votes, manual_rejected_votes,
+       manual_total_votes_cast, location_status, manual_vs_ai_status,
+       server_received_at, public_share_slug
+FROM result_submissions WHERE status <> 'DRAFT';
+GRANT SELECT ON public_submissions, v_polling_unit_verification TO anon, authenticated;
+
+-- Reviewers/auditors: role claim from the JWT app_metadata
+CREATE POLICY reviewer_read ON result_submissions FOR SELECT USING (
+  (auth.jwt() -> 'app_metadata' ->> 'role') IN ('INDEPENDENT_REVIEWER','AUDITOR','ADMIN'));
+CREATE POLICY auditor_audit_read ON audit_events FOR SELECT USING (
+  (auth.jwt() -> 'app_metadata' ->> 'role') IN ('AUDITOR','ADMIN'));
+```
+
+**Automated tests required for this section (Phase 8 exit gate):** UPDATE/DELETE on each guarded table fails; a confirmed submission's `polling_unit_id` cannot change; deleting a conflicting submission fails; tampering with any `audit_events` row breaks the recomputed chain; `anon` cannot read `private_security.*`, `audit_events`, or another user's submissions.
+
+---
+
+## 9. Offline-First Capture & Evidence Integrity
+
+### 9.1 PWA capture on poor networks
+- The Next.js PWA is installable. A service worker pre-caches the saved polling unit, its ward's polling-unit list, and the form template for the selected election.
+- **Capture and confirm offline.** Each report is built in IndexedDB, the document's SHA-256 is computed in the browser (WebCrypto) at capture time, and the report waits in an outbox.
+- A background-sync queue uploads when connectivity returns. Uploads are resumable (chunked/multipart presigned URLs) so interrupted 2G uploads continue rather than restart.
+- The UI shows an honest state: *Saved on this device*, *Uploading*, *Received by server*. A citizen only receives the official receipt (Section 3 rule 7) once the server has stored the evidence.
+- Clients upload straight to object storage via presigned URL; app servers never proxy image bytes. The server **acknowledges and stores first, then enqueues AI** (Phase 8 requirement).
+
+### 9.2 Integrity chain
+1. Client SHA-256 is compared with the server-recomputed SHA-256 on commit. A mismatch rejects the upload and asks for a retry; the bad copy is never stored as evidence.
+2. Originals are written to object storage with **Object Lock (compliance mode)**; the retention period is set by the legal review (the plan assumes it covers the full petition and appeal window).
+3. Hashes of newly stored documents and `audit_events` checkpoints are batched into a **Merkle tree** on a schedule. The root is timestamped with an **RFC 3161** trusted timestamp authority and published, so any third party can prove a document existed at time *T* unchanged.
+4. Audit checkpoints (latest `event_hash`) are copied to an independent backup location outside the primary database account (Phase 8 "independent backups and integrity checkpoints").
+5. Public images are re-encoded derivatives with EXIF/GPS/device metadata stripped. The original stays in the locked bucket.
+
+---
+
+## 10. AI Extraction Rules & Multi-Submission Consensus
+
+### 10.1 Extraction checks on Form EC8A
+Each party row on the form records votes in **figures and in words**. The extractor reads both independently and records both in `party_vote_records.votes_numeric` and `votes_in_words`.
+
+| Check | Result when it fails |
+| :--- | :--- |
+| Words value ≠ figures value for a party | `HUMAN_REVIEW_REQUIRED`; flag possible alteration; keep both readings |
+| Party figures do not sum to total valid votes | Preserve as written; flag `ARITHMETIC_SUM_ERROR` |
+| Valid + rejected ≠ total votes cast | Preserve as written; flag for review |
+| Total votes cast > accredited voters | Preserve as written; flag `OVER_VOTING_EXCEEDS_ACCREDITED` |
+| Header polling-unit code ≠ selected polling unit | `POLLING_UNIT_MISMATCH` |
+| Form type or election colour band ≠ selected election | Flag; never silently reclassify |
+| Overall or field confidence below threshold | `HUMAN_REVIEW_REQUIRED` |
+
+A sheet whose own arithmetic is wrong is **evidence of what was announced**. It is recorded and flagged, never corrected by the platform.
+
+### 10.2 Independence-aware consensus (Phase 4.4)
+Submissions for the same `(election_id, polling_unit_id)` are first grouped into **observation clusters** so that re-shares do not look like separate witnesses:
+- Same SHA-256, or perceptual-hash Hamming distance ≤ 6, or a feature-match inlier ratio above threshold = the **same photograph** = one cluster.
+- Clearly different camera angle or lighting of the same sheet = a **separate observation**.
+
+Each cluster gets an evidence weight from objective signals only:
+
+$$w = a_{\text{prox}} \cdot a_{\text{time}} \cdot a_{\text{quality}} \cdot a_{\text{diversity}}$$
+
+- `a_prox`: location status (near the unit vs. unavailable vs. far). Unavailable location lowers weight only mildly, because many citizens will decline GPS and that is not suspicious.
+- `a_time`: capture time plausible for the post-announcement window.
+- `a_quality`: image quality; a detected photograph-of-a-screen is heavily down-weighted.
+- `a_diversity`: down-weights bursts of submissions sharing one device fingerprint or network.
+
+Agreement for a tally is the weight share of the clusters that report it. Status mapping:
+
+| Condition | Verification result |
+| :--- | :--- |
+| One independent cluster | `SUBMISSION_RECEIVED` ("single report, not yet corroborated") |
+| Two or more clusters agree, with real diversity | `CORROBORATED_EVIDENCE` |
+| Clusters disagree | `CONFLICTING_SUBMISSIONS`; all clusters shown side by side |
+| Matching figures but one cluster only | Never shown as independently verified (Rule 10) |
+
+Matching submissions are **corroboration, not proof of authenticity**. Minority and conflicting submissions stay permanently visible.
+
+---
+
+## 11. Discrepancy Taxonomy (Phase 6.3)
+
+| Category (`discrepancy_category`) | Trigger | Level |
+| :--- | :--- | :--- |
+| `VOTE_TOTAL_CHANGE` | Official party or total figures differ from citizen consensus | PU, Ward, LGA, State, National |
+| `MISSING_PU_RECORD` | Citizen evidence exists; official record absent after the expected publication window | PU |
+| `DUPLICATE_RECORD` | Two official records for one polling unit and election | PU |
+| `UNEXPLAINED_DIFF` | Roll-up of lower-level citizen records exceeds or falls short of the official collation figure | Ward and above |
+| `GEO_MISMATCH` | Official record's polling-unit or ward code does not match the geography database | PU, Ward |
+| `VERSION_CHANGE` | Official document re-published with different figures (`official_inec_results.document_version`) | PU and above |
+| `ILLEGIBLE_OFFICIAL_UPLOAD` | Official document is unreadable or does not match the polling unit | PU |
+
+Language rules: every record carries a neutral `ai_explanation` that states the numeric difference and its possible benign causes (transcription, partial coverage, late correction). The system **never labels a discrepancy as fraud**. Partial-coverage roll-ups are compared only where citizen coverage makes the comparison valid (for example, citizen totals already exceeding an official ward total) and are labelled with their coverage percentage.
+
+---
+
+## 12. Downloadable Evidence Reports (Brief Objective 11)
+
+`GET /api/v1/results/polling-unit/{id}?format=evidence_bundle` (and the equivalent ward and LGA scopes) generates a signed package containing:
+- Original documents from the locked bucket, with a `SHA-256` manifest.
+- The Merkle inclusion proof and the RFC 3161 timestamp token for each document.
+- Citizen figures, AI extraction, official figures and the per-party differences, with the audit-event excerpt for every action.
+- A technical integrity statement describing the system, its controls and its logs, suitable to accompany a certificate under **Section 84 of the Evidence Act 2011**. Counsel must confirm form and signatory.
+- A small offline verifier (script or web page) that recomputes the hashes and checks the chain without trusting the platform's database.
+
+---
+
+## 13. Privacy, Identity & AI Data-Handling Policy
+
+**Identity policy (decision applied in this plan):** registration with an email or a phone number is required to submit, as the roadmap specifies. To protect citizens:
+- Public pages, public APIs and `public_submissions` never show a user ID, display name, contact detail, device data or raw coordinates.
+- The reporter's identity is visible only to authorised auditors, and disclosed externally only under lawful process.
+- No NIN or national ID is collected. Phone numbers are stored only to deliver OTP and for abuse control.
+- The public share link exposes the submission, not the person.
+
+**Raw GPS and device data** live only in `private_security.submission_location` and are deleted after the retention period the privacy review sets. The public record keeps only distance and a location status.
+
+**AI vendor handling:** images sent to the OpenAI API must use zero-data-retention or equivalent no-training terms confirmed in the contract before any real result sheet is processed. The model name is configuration (`OPENAI_VISION_MODEL`), not hard-coded, and the extraction prompt and model version are recorded on every `extracted_results` row (`ocr_engine_version`). A self-hosted vision model remains the fallback if those terms cannot be met.
+
+**Compliance:** run a Data Protection Impact Assessment under NDPA 2023 and complete a legal review before pilot (Phase 8).
+
+---
+
+## 14. Open Decisions for the Owner
+
+1. **Guest submissions:** keep mandatory registration (current), or also allow an unregistered "quick report" that is clearly marked lower-trust?
+2. **Storage provider** for Object Lock (AWS S3 compliance mode, or an S3-compatible provider with equivalent legal-hold guarantees) and the retention period.
+3. **Map provider:** OpenStreetMap with MapLibre (no per-load fees) or Mapbox.
+4. **AI hosting:** OpenAI under zero-retention terms, or self-hosted open-weights vision models.
+5. **Raw GPS retention period** after the election.

@@ -19,7 +19,6 @@
   },
   "docs": {
     "implementationPlan": "IMPLEMENTATION_PLAN.md",
-    "specification": "docs/IMPLEMENTATION_SPEC.md",
     "architecture": "architecture.md",
     "agentRules": ".agents/AGENTS.md"
   },

@@ -38,10 +38,13 @@
         "Celery"
       ],
       "storage": [
-        "S3-Compatible Object Storage (WORM Object Lock + Malware Scanning + Public Derivatives)"
+        "AWS S3 (Versioning + Object Lock Compliance Mode) + Staging (30d) + Public Derivatives"
       ],
       "maps": [
-        "Mapbox GL JS / OpenStreetMap"
+        "OpenStreetMap + MapLibre GL"
+      ],
+      "designSystem": [
+        "Verge-inspired #131313 dark canvas + Nigerian green-and-white (#008751 / #2ED47A / #ffffff) accent ramp (DESIGN.md)"
       ],
       "deployment": [
         "Containerized Cloud Infrastructure + Automated GitHub Actions CI/CD + Edge CDN/WAF"
@@ -50,6 +53,7 @@
   },
   "docs": {
     "implementationPlan": "IMPLEMENTATION_PLAN.md",
+    "designSystem": "DESIGN.md",
     "architecture": "architecture.md",
     "agentRules": ".agents/AGENTS.md"
   },
@@ -105,7 +109,11 @@
       "notifications"
     ],
     "supportingTables": [
-      "constituencies"
+      "constituencies",
+      "submission_revisions",
+      "draft_uploads",
+      "legal_holds",
+      "private_security.submission_location"
     ]
   },
   "apiEndpointsV1": {

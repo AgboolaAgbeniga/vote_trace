@@ -17,15 +17,15 @@
 | Component | Selected Technology | Architectural Role & Scaling Boundary |
 | :--- | :--- | :--- |
 | **Frontend & PWA** | **Next.js (App Router), React, TypeScript** | Responsive Web App + Offline-capable PWA; client-side image quality checks (blur/dark/crop/HEIC conversion) and resumable uploads. |
-| **UI Component System** | **Tailwind CSS, shadcn/ui** | Accessible, mobile-first low-bandwidth components, dynamic election-specific form templates, side-by-side document comparators. |
+| **UI & Design System** | **Tailwind CSS, shadcn/ui, `DESIGN.md`** | `#131313` editorial dark canvas, Nigerian green-and-white (`#008751` / `#2ED47A` / `#ffffff`) accent flow, `EvidenceStream` timeline, pill geometry, and accessible status tokens. |
 | **Backend APIs** | **FastAPI (Python) & Next.js API Route Handlers** | Versioned `/api/v1/*` REST APIs; independent horizontal scaling between citizen write ingestion, AI services, and public read dashboards. |
-| **Database & Geospatial** | **PostgreSQL 16 / Supabase (`PostGIS`, `pg_trgm`, `pgcrypto`)** | 22-table relational core, spatial polling-unit queries, strict Row-Level Security (RLS), and append-only `audit_events`. |
-| **Authentication** | **Supabase Auth** | Email + Phone Number registration, OTP verification, session management, RBAC for Citizens, Independent Reviewers, and Admins. |
+| **Database & Geospatial** | **PostgreSQL 16 / Supabase (`PostGIS`, `pg_trgm`, `pgcrypto`)** | 22-table relational core + hardening/retention tables, spatial polling-unit queries, strict Row-Level Security (RLS), and append-only `audit_events`. |
+| **Authentication** | **Supabase Auth** | Email + Phone Number registration, OTP verification, session management, RBAC for Citizens, Independent Reviewers, Auditors, and Admins. |
 | **Image & OCR Pipeline** | **Python 3.12, OpenCV, PaddleOCR** | Perspective deskewing, CLAHE low-light enhancement, quality gating, perceptual hashing (`pHash`), and table/layout OCR for `Form EC8A`+. |
-| **AI & Vision / Assistant** | **OpenAI API** (Vision Structured Outputs + Tool-Calling Grounded Assistant) | Multimodal `Form EC8A` cross-verification, neutral discrepancy explanations, and citation-locked `/api/v1/assistant/query` analytics agent. |
+| **AI & Vision / Assistant** | **Hybrid: OpenAI API (Zero-Retention) + Self-Hosted Open-Weight Fallback** | Multimodal `Form EC8A` cross-verification, neutral discrepancy explanations, and citation-locked `/api/v1/assistant/query` analytics agent. |
 | **Background Queues** | **Redis & Celery** | Asynchronous decoupling so uploads are acknowledged, hashed, and preserved *before* AI extraction runs; isolates election-night queue spikes. |
-| **Evidence Storage** | **S3-Compatible Object Storage (WORM Object Lock + CDN Derivatives)** | Immutable byte-exact archive for JPEG/PNG/HEIC/PDF uploads + ClamAV malware scanning + EXIF-scrubbed public WebP inspection copies. |
-| **Maps & Geography** | **Mapbox GL JS / OpenStreetMap** | Clustered national/state/LGA/ward map markers reflecting live polling-unit verification states across ~176,846 polling units. |
+| **Evidence Storage** | **AWS S3 (Versioning + Object Lock Compliance Mode) + Staging & CDN Buckets** | 7-year locked originals (`evidence`), 30-day draft/temp (`staging`), ClamAV malware scanning, and EXIF-scrubbed public WebP derivatives. |
+| **Maps & Geography** | **OpenStreetMap + MapLibre GL** | Clustered national/state/LGA/ward map markers and boundary overlays reflecting live polling-unit verification states across ~176,846 polling units. |
 | **Infrastructure & CI/CD** | **Containerized Cloud Services + GitHub Actions CI/CD + Edge CDN/WAF** | Independent autoscaling groups for Reporting API, Celery AI Workers, Object Vault, and Edge-Cached Public Dashboard. |
 
 ### 1.2 Decoupled Runtime Architecture Diagram
@@ -713,7 +713,7 @@ flowchart TD
 | **Weeks 3–4** | **Phase 2:** Auth, Profiles & Saved Polling Units | Supabase Auth (Email + Phone OTP), `users` / `user_profiles` / `user_polling_units`, onboarding saved-PU selector, 1-tap *"Use saved polling unit"* vs *"Choose another polling unit"* toggle, optional supplementary GPS capture. | Priority 2 (Reporting Simplicity) |
 | **Weeks 5–7** | **Phase 3:** Election Result Reporting Engine *(Working Reporting MVP Milestone)* | Election-specific form templates (`Presidential`, `Governorship`, `Senatorial`, `House of Reps`, `State Assembly`); Manual, Photo-only (JPEG/PNG/HEIC/PDF + client blur/dark/crop preview checks), and Combined workflows; non-destructive math validator; Confirmation summary; WORM S3 upload + SHA-256 Submission Receipt & shareable link. | **Priority 1 (Evidence Preservation)** & **Priority 2** |
 | **Weeks 8–9** | **Phase 4:** AI Document Processing & Verification | Redis + Celery worker pool, ClamAV scan, OpenCV deskew, PaddleOCR + OpenAI Vision `Form EC8A` extractor, Manual-vs-AI comparator, independence-weighted multi-submission consensus report, and RBAC Human Review Portal (`reviewer_assignments`). | **Priority 3 (AI-Assisted Verification)** |
-| **Weeks 10–11** | **Phase 5:** Public Election Dashboard & Interactive Map | National → State → LGA → Ward → Polling-Unit Detail pages; Mapbox/OpenStreetMap 5-state clustered map; side-by-side evidence viewer; downloadable polling-unit evidence packages; Edge CDN caching. | **Priority 4 (Public Transparency)** |
+| **Weeks 10–11** | **Phase 5:** Public Election Dashboard & Interactive Map | National → State → LGA → Ward → Polling-Unit Detail pages (`DESIGN.md` `EvidenceStream` & Nigerian green-and-white tokens); OpenStreetMap + MapLibre GL 5-state clustered map; side-by-side evidence viewer; downloadable polling-unit evidence packages; Edge CDN caching. | **Priority 4 (Public Transparency)** |
 | **Week 12** | **Phase 6:** INEC Comparison & Discrepancy Engine | `official_inec_results` & `collation_records` (`EC8A`–`EC8E`) ingestion; automated reconciliation across PU, Ward, LGA, State, and National tiers; `discrepancy_reports` with unique IDs, party deltas, and neutral AI explanations. | **Priority 5 (Official Reconciliation)** |
 | **Week 13** | **Phase 7:** AI Election Assistant & Analytics | `/api/v1/assistant/query` grounded OpenAI assistant with read-only analytical tools, mandatory evidence citations, and missing-data disclaimers; State/LGA coverage & discrepancy distribution charts. | Analytics & Research Access |
 | **Week 14** | **Phase 8:** Security, Performance & Independent Audit | Load tests simulating high concurrency, slow/interrupted 2G uploads, and Celery queue backpressure (verifying immediate upload acknowledgement before AI runs); hash-chained `audit_events` verification; external AppSec, infra, AI accuracy, and NDPA legal audits. | **Priority 6 (Nationwide Scalability)** |
@@ -728,8 +728,8 @@ vote_trace/
 ├── .agents/AGENTS.md                     # Workspace context rules
 ├── index.json                            # Structural repository map
 ├── architecture.md                       # System architecture & runtime behavior
-├── docs/
-│   └── IMPLEMENTATION_SPEC.md            # Unified master implementation specification
+├── DESIGN.md                             # Editorial dark + Nigerian green-and-white design system
+├── IMPLEMENTATION_PLAN.md                # Unified master implementation specification
 ├── apps/
 │   ├── web/                              # Next.js + React + TypeScript + Tailwind + shadcn/ui (PWA)
 │   │   ├── src/app/

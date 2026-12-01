@@ -1,0 +1,17 @@
+{
+  "name": "votetrace-nigeria",
+  "version": "0.1.0",
+  "private": true,
+  "description": "VoteTrace Nigeria — AI-Powered Citizen Election Reporting, Result Verification & Transparency Platform",
+  "scripts": {
+    "dev": "pnpm --filter @votetrace/web dev",
+    "build": "pnpm --filter @votetrace/shared build && pnpm --filter @votetrace/web build",
+    "lint": "pnpm --filter @votetrace/web lint",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test"
+  },
+  "packageManager": "pnpm@9.15.0",
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

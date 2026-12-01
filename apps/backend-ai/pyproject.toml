@@ -1,0 +1,11 @@
+[project]
+name = "votetrace-backend-ai"
+version = "0.1.0"
+description = "VoteTrace Nigeria — INEC Electoral Data Ingestion, FastAPI & AI Verification Service"
+requires-python = ">=3.11"
+dependencies = []
+
+[tool.uv]
+dev-dependencies = [
+  "pytest>=8.3.0",
+]

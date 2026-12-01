@@ -1,0 +1,42 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+
+const seedPath = path.resolve(
+  import.meta.dirname,
+  "../../../packages/db/seed/nigeria-electoral-seed.json"
+);
+const seed = JSON.parse(fs.readFileSync(seedPath, "utf-8"));
+
+test("Phase 1 INEC seed contains all 36 States + FCT summing to official totals", () => {
+  assert.equal(seed.states.length, 37);
+  const totalLgas = seed.states.reduce((s, x) => s + x.officialLgaCount, 0);
+  const totalWards = seed.states.reduce((s, x) => s + x.officialWardCount, 0);
+  const totalPus = seed.states.reduce((s, x) => s + x.officialPuCount, 0);
+  assert.equal(totalLgas, 774);
+  assert.equal(totalWards, 8809);
+  assert.equal(totalPus, 176846);
+});
+
+test("Phase 1 INEC seed contains 18 registered political parties", () => {
+  assert.equal(seed.politicalParties.length, 18);
+  const acronyms = new Set(seed.politicalParties.map((p) => p.acronym));
+  for (const expected of ["APC", "PDP", "LP", "NNPP", "APGA", "ADC", "SDP"]) {
+    assert.ok(acronyms.has(expected), `Expected party ${expected}`);
+  }
+});
+
+test("Phase 1 candidacies preserve superseded versions non-destructively", () => {
+  const govLaLp = seed.candidacies.filter(
+    (c) => c.electionId === "elec-2027-gov-la" && c.politicalPartyId === 11
+  );
+  assert.equal(govLaLp.length, 2);
+  const v1 = govLaLp.find((c) => c.versionNumber === 1);
+  const v2 = govLaLp.find((c) => c.versionNumber === 2);
+  assert.ok(v1 && v2);
+  assert.equal(v1.isCurrent, false);
+  assert.equal(v1.supersededById, v2.id);
+  assert.equal(v2.isCurrent, true);
+  assert.equal(v2.candidacyStatus, "COURT_ORDERED");
+});

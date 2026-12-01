@@ -1,0 +1,73 @@
+import Link from "next/link";
+
+export function SiteFooter() {
+  return (
+    <footer className="mt-20 border-t border-vt-slate bg-vt-canvas">
+      <div className="mx-auto max-w-[1280px] px-6 py-12 lg:px-12">
+        <div className="grid gap-10 md:grid-cols-12">
+          <div className="md:col-span-6">
+            <div className="flex items-center gap-2.5">
+              <span className="h-2.5 w-2.5 rounded-full bg-vt-green" />
+              <span className="font-sans text-lg font-bold text-vt-white">
+                VOTETRACE NIGERIA
+              </span>
+            </div>
+            <p className="mt-3 max-w-xl font-sans text-sm leading-relaxed text-vt-secondary">
+              Independent, non-partisan citizen election result documentation,
+              cryptographic evidence preservation, and official INEC collation
+              reconciliation infrastructure for the 2027 Nigerian General
+              Elections.
+            </p>
+            <p className="mt-4 rounded-ledger border border-vt-frame bg-vt-slate/40 px-3 py-2 font-mono text-[11px] uppercase tracking-[1.3px] text-vt-muted">
+              NEUTRALITY MANDATE: VOTETRACE NEVER PROJECTS OR DECLARES ELECTION
+              WINNERS. EVERY RECORD IS PRESERVED FOR PUBLIC SCRUTINY.
+            </p>
+          </div>
+
+          <div className="md:col-span-3">
+            <h2 className="vt-mono-label text-vt-green">
+              ELECTORAL INFRASTRUCTURE
+            </h2>
+            <ul className="mt-4 space-y-2.5 font-mono text-xs uppercase tracking-[1.4px]">
+              <li>
+                <Link href="/polling-units" className="vt-link">
+                  POLLING UNIT REGISTER
+                </Link>
+              </li>
+              <li>
+                <Link href="/parties" className="vt-link">
+                  18 REGISTERED PARTIES
+                </Link>
+              </li>
+              <li>
+                <Link href="/candidates" className="vt-link">
+                  VERSIONED CANDIDACIES
+                </Link>
+              </li>
+              <li>
+                <Link href="/api/v1/states" className="vt-link">
+                  /API/V1/STATES JSON
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          <div className="md:col-span-3">
+            <h2 className="vt-mono-label text-vt-green">SYSTEM STATUS</h2>
+            <div className="mt-4 space-y-2 font-mono text-[11px] uppercase tracking-[1.3px] text-vt-secondary">
+              <p className="text-vt-white">PHASE 1: NATIONAL DATA LIVE</p>
+              <p>DATA ADAPTER: LOCAL INEC SEED (SUPABASE READY)</p>
+              <p>STATES + FCT: 37 · LGAS: 774</p>
+              <p>WARDS: 8,809 · PUS: 176,846</p>
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-10 flex flex-col justify-between gap-4 border-t border-vt-frame pt-6 font-mono text-[11px] uppercase tracking-[1.4px] text-vt-secondary sm:flex-row">
+          <span>EVERY POLLING UNIT · EVERY RESULT · EVERY RECORD</span>
+          <span>2027 NIGERIAN GENERAL ELECTIONS TRANSPARENCY INFRASTRUCTURE</span>
+        </div>
+      </div>
+    </footer>
+  );
+}

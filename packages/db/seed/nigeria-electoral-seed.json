@@ -1,0 +1,1794 @@
+{
+  "metadata": {
+    "datasetVersion": "2027.1-phase1-seed",
+    "sourceAuthority": "INEC National Register of Polling Units & Political Parties Directory",
+    "supabaseStatus": "DEFERRED_USING_LOCAL_ADAPTER",
+    "nationalSummary": {
+      "totalStatesAndFct": 37,
+      "totalLocalGovernments": 774,
+      "totalWards": 8809,
+      "totalPollingUnits": 176846,
+      "registeredPoliticalParties": 18,
+      "senatorialDistricts": 109,
+      "federalConstituencies": 360,
+      "stateConstituencies": 993
+    }
+  },
+  "states": [
+    {
+      "id": 1,
+      "inecCode": "01",
+      "name": "Abia",
+      "capital": "Umuahia",
+      "geopoliticalZone": "South East",
+      "officialLgaCount": 17,
+      "officialWardCount": 184,
+      "officialPuCount": 4062
+    },
+    {
+      "id": 2,
+      "inecCode": "02",
+      "name": "Adamawa",
+      "capital": "Yola",
+      "geopoliticalZone": "North East",
+      "officialLgaCount": 21,
+      "officialWardCount": 226,
+      "officialPuCount": 4104
+    },
+    {
+      "id": 3,
+      "inecCode": "03",
+      "name": "Akwa Ibom",
+      "capital": "Uyo",
+      "geopoliticalZone": "South South",
+      "officialLgaCount": 31,
+      "officialWardCount": 329,
+      "officialPuCount": 4354
+    },
+    {
+      "id": 4,
+      "inecCode": "04",
+      "name": "Anambra",
+      "capital": "Awka",
+      "geopoliticalZone": "South East",
+      "officialLgaCount": 21,
+      "officialWardCount": 326,
+      "officialPuCount": 5720
+    },
+    {
+      "id": 5,
+      "inecCode": "05",
+      "name": "Bauchi",
+      "capital": "Bauchi",
+      "geopoliticalZone": "North East",
+      "officialLgaCount": 20,
+      "officialWardCount": 212,
+      "officialPuCount": 5453
+    },
+    {
+      "id": 6,
+      "inecCode": "06",
+      "name": "Bayelsa",
+      "capital": "Yenagoa",
+      "geopoliticalZone": "South South",
+      "officialLgaCount": 8,
+      "officialWardCount": 105,
+      "officialPuCount": 2244
+    },
+    {
+      "id": 7,
+      "inecCode": "07",
+      "name": "Benue",
+      "capital": "Makurdi",
+      "geopoliticalZone": "North Central",
+      "officialLgaCount": 23,
+      "officialWardCount": 276,
+      "officialPuCount": 5102
+    },
+    {
+      "id": 8,
+      "inecCode": "08",
+      "name": "Borno",
+      "capital": "Maiduguri",
+      "geopoliticalZone": "North East",
+      "officialLgaCount": 27,
+      "officialWardCount": 312,
+      "officialPuCount": 5071
+    },
+    {
+      "id": 9,
+      "inecCode": "09",
+      "name": "Cross River",
+      "capital": "Calabar",
+      "geopoliticalZone": "South South",
+      "officialLgaCount": 18,
+      "officialWardCount": 193,
+      "officialPuCount": 3281
+    },
+    {
+      "id": 10,
+      "inecCode": "10",
+      "name": "Delta",
+      "capital": "Asaba",
+      "geopoliticalZone": "South South",
+      "officialLgaCount": 25,
+      "officialWardCount": 270,
+      "officialPuCount": 5863
+    },
+    {
+      "id": 11,
+      "inecCode": "11",
+      "name": "Ebonyi",
+      "capital": "Abakaliki",
+      "geopoliticalZone": "South East",
+      "officialLgaCount": 13,
+      "officialWardCount": 171,
+      "officialPuCount": 2942
+    },
+    {
+      "id": 12,
+      "inecCode": "12",
+      "name": "Edo",
+      "capital": "Benin City",
+      "geopoliticalZone": "South South",
+      "officialLgaCount": 18,
+      "officialWardCount": 192,
+      "officialPuCount": 4519
+    },
+    {
+      "id": 13,
+      "inecCode": "13",
+      "name": "Ekiti",
+      "capital": "Ado Ekiti",
+      "geopoliticalZone": "South West",
+      "officialLgaCount": 16,
+      "officialWardCount": 177,
+      "officialPuCount": 2445
+    },
+    {
+      "id": 14,
+      "inecCode": "14",
+      "name": "Enugu",
+      "capital": "Enugu",
+      "geopoliticalZone": "South East",
+      "officialLgaCount": 17,
+      "officialWardCount": 260,
+      "officialPuCount": 4145
+    },
+    {
+      "id": 15,
+      "inecCode": "15",
+      "name": "Gombe",
+      "capital": "Gombe",
+      "geopoliticalZone": "North East",
+      "officialLgaCount": 11,
+      "officialWardCount": 114,
+      "officialPuCount": 2988
+    },
+    {
+      "id": 16,
+      "inecCode": "16",
+      "name": "Imo",
+      "capital": "Owerri",
+      "geopoliticalZone": "South East",
+      "officialLgaCount": 27,
+      "officialWardCount": 305,
+      "officialPuCount": 4758
+    },
+    {
+      "id": 17,
+      "inecCode": "17",
+      "name": "Jigawa",
+      "capital": "Dutse",
+      "geopoliticalZone": "North West",
+      "officialLgaCount": 27,
+      "officialWardCount": 287,
+      "officialPuCount": 4522
+    },
+    {
+      "id": 18,
+      "inecCode": "18",
+      "name": "Kaduna",
+      "capital": "Kaduna",
+      "geopoliticalZone": "North West",
+      "officialLgaCount": 23,
+      "officialWardCount": 255,
+      "officialPuCount": 8012
+    },
+    {
+      "id": 19,
+      "inecCode": "19",
+      "name": "Kano",
+      "capital": "Kano",
+      "geopoliticalZone": "North West",
+      "officialLgaCount": 44,
+      "officialWardCount": 484,
+      "officialPuCount": 11222
+    },
+    {
+      "id": 20,
+      "inecCode": "20",
+      "name": "Katsina",
+      "capital": "Katsina",
+      "geopoliticalZone": "North West",
+      "officialLgaCount": 34,
+      "officialWardCount": 361,
+      "officialPuCount": 6652
+    },
+    {
+      "id": 21,
+      "inecCode": "21",
+      "name": "Kebbi",
+      "capital": "Birnin Kebbi",
+      "geopoliticalZone": "North West",
+      "officialLgaCount": 21,
+      "officialWardCount": 225,
+      "officialPuCount": 3743
+    },
+    {
+      "id": 22,
+      "inecCode": "22",
+      "name": "Kogi",
+      "capital": "Lokoja",
+      "geopoliticalZone": "North Central",
+      "officialLgaCount": 21,
+      "officialWardCount": 239,
+      "officialPuCount": 3508
+    },
+    {
+      "id": 23,
+      "inecCode": "23",
+      "name": "Kwara",
+      "capital": "Ilorin",
+      "geopoliticalZone": "North Central",
+      "officialLgaCount": 16,
+      "officialWardCount": 193,
+      "officialPuCount": 2887
+    },
+    {
+      "id": 24,
+      "inecCode": "24",
+      "name": "Lagos",
+      "capital": "Ikeja",
+      "geopoliticalZone": "South West",
+      "officialLgaCount": 20,
+      "officialWardCount": 245,
+      "officialPuCount": 13325
+    },
+    {
+      "id": 25,
+      "inecCode": "25",
+      "name": "Nasarawa",
+      "capital": "Lafia",
+      "geopoliticalZone": "North Central",
+      "officialLgaCount": 13,
+      "officialWardCount": 147,
+      "officialPuCount": 3256
+    },
+    {
+      "id": 26,
+      "inecCode": "26",
+      "name": "Niger",
+      "capital": "Minna",
+      "geopoliticalZone": "North Central",
+      "officialLgaCount": 25,
+      "officialWardCount": 274,
+      "officialPuCount": 4950
+    },
+    {
+      "id": 27,
+      "inecCode": "27",
+      "name": "Ogun",
+      "capital": "Abeokuta",
+      "geopoliticalZone": "South West",
+      "officialLgaCount": 20,
+      "officialWardCount": 236,
+      "officialPuCount": 5042
+    },
+    {
+      "id": 28,
+      "inecCode": "28",
+      "name": "Ondo",
+      "capital": "Akure",
+      "geopoliticalZone": "South West",
+      "officialLgaCount": 18,
+      "officialWardCount": 203,
+      "officialPuCount": 3933
+    },
+    {
+      "id": 29,
+      "inecCode": "29",
+      "name": "Osun",
+      "capital": "Osogbo",
+      "geopoliticalZone": "South West",
+      "officialLgaCount": 30,
+      "officialWardCount": 332,
+      "officialPuCount": 3763
+    },
+    {
+      "id": 30,
+      "inecCode": "30",
+      "name": "Oyo",
+      "capital": "Ibadan",
+      "geopoliticalZone": "South West",
+      "officialLgaCount": 33,
+      "officialWardCount": 351,
+      "officialPuCount": 6390
+    },
+    {
+      "id": 31,
+      "inecCode": "31",
+      "name": "Plateau",
+      "capital": "Jos",
+      "geopoliticalZone": "North Central",
+      "officialLgaCount": 17,
+      "officialWardCount": 207,
+      "officialPuCount": 4989
+    },
+    {
+      "id": 32,
+      "inecCode": "32",
+      "name": "Rivers",
+      "capital": "Port Harcourt",
+      "geopoliticalZone": "South South",
+      "officialLgaCount": 23,
+      "officialWardCount": 319,
+      "officialPuCount": 6866
+    },
+    {
+      "id": 33,
+      "inecCode": "33",
+      "name": "Sokoto",
+      "capital": "Sokoto",
+      "geopoliticalZone": "North West",
+      "officialLgaCount": 23,
+      "officialWardCount": 244,
+      "officialPuCount": 3991
+    },
+    {
+      "id": 34,
+      "inecCode": "34",
+      "name": "Taraba",
+      "capital": "Jalingo",
+      "geopoliticalZone": "North East",
+      "officialLgaCount": 16,
+      "officialWardCount": 168,
+      "officialPuCount": 3570
+    },
+    {
+      "id": 35,
+      "inecCode": "35",
+      "name": "Yobe",
+      "capital": "Damaturu",
+      "geopoliticalZone": "North East",
+      "officialLgaCount": 17,
+      "officialWardCount": 178,
+      "officialPuCount": 2823
+    },
+    {
+      "id": 36,
+      "inecCode": "36",
+      "name": "Zamfara",
+      "capital": "Gusau",
+      "geopoliticalZone": "North West",
+      "officialLgaCount": 14,
+      "officialWardCount": 147,
+      "officialPuCount": 3529
+    },
+    {
+      "id": 37,
+      "inecCode": "37",
+      "name": "FCT Abuja",
+      "capital": "Abuja",
+      "geopoliticalZone": "North Central",
+      "officialLgaCount": 6,
+      "officialWardCount": 62,
+      "officialPuCount": 2822
+    }
+  ],
+  "constituencies": [
+    {
+      "id": 101,
+      "stateId": 24,
+      "category": "SENATORIAL",
+      "inecCode": "SD/070/LA",
+      "name": "Lagos Central Senatorial District"
+    },
+    {
+      "id": 102,
+      "stateId": 24,
+      "category": "SENATORIAL",
+      "inecCode": "SD/071/LA",
+      "name": "Lagos East Senatorial District"
+    },
+    {
+      "id": 103,
+      "stateId": 24,
+      "category": "SENATORIAL",
+      "inecCode": "SD/072/LA",
+      "name": "Lagos West Senatorial District"
+    },
+    {
+      "id": 104,
+      "stateId": 37,
+      "category": "SENATORIAL",
+      "inecCode": "SD/109/FC",
+      "name": "FCT Senatorial District"
+    },
+    {
+      "id": 105,
+      "stateId": 19,
+      "category": "SENATORIAL",
+      "inecCode": "SD/055/KN",
+      "name": "Kano Central Senatorial District"
+    },
+    {
+      "id": 106,
+      "stateId": 32,
+      "category": "SENATORIAL",
+      "inecCode": "SD/096/RV",
+      "name": "Rivers East Senatorial District"
+    },
+    {
+      "id": 201,
+      "stateId": 24,
+      "category": "HOUSE_OF_REPS",
+      "inecCode": "FC/207/LA",
+      "name": "Eti-Osa Federal Constituency"
+    },
+    {
+      "id": 202,
+      "stateId": 24,
+      "category": "HOUSE_OF_REPS",
+      "inecCode": "FC/210/LA",
+      "name": "Ikeja Federal Constituency"
+    },
+    {
+      "id": 203,
+      "stateId": 37,
+      "category": "HOUSE_OF_REPS",
+      "inecCode": "FC/360/FC",
+      "name": "Abuja Municipal / Bwari Federal Constituency"
+    },
+    {
+      "id": 204,
+      "stateId": 19,
+      "category": "HOUSE_OF_REPS",
+      "inecCode": "FC/172/KN",
+      "name": "Kano Municipal Federal Constituency"
+    },
+    {
+      "id": 301,
+      "stateId": 24,
+      "category": "STATE_HOUSE_OF_ASSEMBLY",
+      "inecCode": "SC/LA/015",
+      "name": "Eti-Osa I State Constituency"
+    },
+    {
+      "id": 302,
+      "stateId": 19,
+      "category": "STATE_HOUSE_OF_ASSEMBLY",
+      "inecCode": "SC/KN/021",
+      "name": "Kano Municipal State Constituency"
+    }
+  ],
+  "localGovernments": [
+    {
+      "id": 2401,
+      "stateId": 24,
+      "inecCode": "24-08",
+      "name": "Eti-Osa",
+      "officialWardCount": 10,
+      "officialPuCount": 706
+    },
+    {
+      "id": 2402,
+      "stateId": 24,
+      "inecCode": "24-11",
+      "name": "Ikeja",
+      "officialWardCount": 10,
+      "officialPuCount": 665
+    },
+    {
+      "id": 2403,
+      "stateId": 24,
+      "inecCode": "24-03",
+      "name": "Alimosho",
+      "officialWardCount": 11,
+      "officialPuCount": 1612
+    },
+    {
+      "id": 3701,
+      "stateId": 37,
+      "inecCode": "37-06",
+      "name": "Abuja Municipal Area Council (AMAC)",
+      "officialWardCount": 12,
+      "officialPuCount": 1401
+    },
+    {
+      "id": 3702,
+      "stateId": 37,
+      "inecCode": "37-02",
+      "name": "Bwari",
+      "officialWardCount": 10,
+      "officialPuCount": 485
+    },
+    {
+      "id": 1901,
+      "stateId": 19,
+      "inecCode": "19-21",
+      "name": "Kano Municipal",
+      "officialWardCount": 13,
+      "officialPuCount": 560
+    },
+    {
+      "id": 1902,
+      "stateId": 19,
+      "inecCode": "19-28",
+      "name": "Nassarawa",
+      "officialWardCount": 11,
+      "officialPuCount": 688
+    },
+    {
+      "id": 3201,
+      "stateId": 32,
+      "inecCode": "32-23",
+      "name": "Port Harcourt",
+      "officialWardCount": 20,
+      "officialPuCount": 912
+    },
+    {
+      "id": 3202,
+      "stateId": 32,
+      "inecCode": "32-15",
+      "name": "Obio/Akpor",
+      "officialWardCount": 17,
+      "officialPuCount": 1084
+    },
+    {
+      "id": 401,
+      "stateId": 4,
+      "inecCode": "04-07",
+      "name": "Awka South",
+      "officialWardCount": 20,
+      "officialPuCount": 412
+    },
+    {
+      "id": 801,
+      "stateId": 8,
+      "inecCode": "08-21",
+      "name": "Maiduguri",
+      "officialWardCount": 15,
+      "officialPuCount": 725
+    },
+    {
+      "id": 3001,
+      "stateId": 30,
+      "inecCode": "30-06",
+      "name": "Ibadan North",
+      "officialWardCount": 12,
+      "officialPuCount": 512
+    },
+    {
+      "id": 1801,
+      "stateId": 18,
+      "inecCode": "18-10",
+      "name": "Kaduna North",
+      "officialWardCount": 12,
+      "officialPuCount": 574
+    },
+    {
+      "id": 3101,
+      "stateId": 31,
+      "inecCode": "31-06",
+      "name": "Jos North",
+      "officialWardCount": 14,
+      "officialPuCount": 761
+    },
+    {
+      "id": 1401,
+      "stateId": 14,
+      "inecCode": "14-06",
+      "name": "Enugu North",
+      "officialWardCount": 13,
+      "officialPuCount": 342
+    },
+    {
+      "id": 1010,
+      "stateId": 1,
+      "inecCode": "01-15",
+      "name": "Umuahia North",
+      "officialWardCount": 12,
+      "officialPuCount": 318
+    }
+  ],
+  "wards": [
+    {
+      "id": 240101,
+      "localGovernmentId": 2401,
+      "stateId": 24,
+      "senatorialConstituencyId": 101,
+      "federalConstituencyId": 201,
+      "stateConstituencyId": 301,
+      "inecCode": "24-08-01",
+      "name": "Victoria Island I",
+      "officialPuCount": 74
+    },
+    {
+      "id": 240105,
+      "localGovernmentId": 2401,
+      "stateId": 24,
+      "senatorialConstituencyId": 101,
+      "federalConstituencyId": 201,
+      "stateConstituencyId": 301,
+      "inecCode": "24-08-05",
+      "name": "Ikoyi I",
+      "officialPuCount": 68
+    },
+    {
+      "id": 240108,
+      "localGovernmentId": 2401,
+      "stateId": 24,
+      "senatorialConstituencyId": 101,
+      "federalConstituencyId": 201,
+      "stateConstituencyId": 301,
+      "inecCode": "24-08-08",
+      "name": "Ajah / Sangotedo",
+      "officialPuCount": 96
+    },
+    {
+      "id": 240201,
+      "localGovernmentId": 2402,
+      "stateId": 24,
+      "senatorialConstituencyId": 103,
+      "federalConstituencyId": 202,
+      "inecCode": "24-11-01",
+      "name": "Alausa / Oregun / Olusosun",
+      "officialPuCount": 82
+    },
+    {
+      "id": 240301,
+      "localGovernmentId": 2403,
+      "stateId": 24,
+      "senatorialConstituencyId": 103,
+      "inecCode": "24-03-01",
+      "name": "Shasha / Akowonjo",
+      "officialPuCount": 148
+    },
+    {
+      "id": 370102,
+      "localGovernmentId": 3701,
+      "stateId": 37,
+      "senatorialConstituencyId": 104,
+      "federalConstituencyId": 203,
+      "inecCode": "37-06-02",
+      "name": "Wuse",
+      "officialPuCount": 165
+    },
+    {
+      "id": 370103,
+      "localGovernmentId": 3701,
+      "stateId": 37,
+      "senatorialConstituencyId": 104,
+      "federalConstituencyId": 203,
+      "inecCode": "37-06-03",
+      "name": "Garki",
+      "officialPuCount": 152
+    },
+    {
+      "id": 370201,
+      "localGovernmentId": 3702,
+      "stateId": 37,
+      "senatorialConstituencyId": 104,
+      "federalConstituencyId": 203,
+      "inecCode": "37-02-01",
+      "name": "Kubwa",
+      "officialPuCount": 118
+    },
+    {
+      "id": 190103,
+      "localGovernmentId": 1901,
+      "stateId": 19,
+      "senatorialConstituencyId": 105,
+      "federalConstituencyId": 204,
+      "stateConstituencyId": 302,
+      "inecCode": "19-21-03",
+      "name": "Jakara",
+      "officialPuCount": 42
+    },
+    {
+      "id": 190204,
+      "localGovernmentId": 1902,
+      "stateId": 19,
+      "senatorialConstituencyId": 105,
+      "inecCode": "19-28-04",
+      "name": "Bompai",
+      "officialPuCount": 64
+    },
+    {
+      "id": 320101,
+      "localGovernmentId": 3201,
+      "stateId": 32,
+      "senatorialConstituencyId": 106,
+      "inecCode": "32-23-01",
+      "name": "Orominieke / D-Line",
+      "officialPuCount": 58
+    },
+    {
+      "id": 320205,
+      "localGovernmentId": 3202,
+      "stateId": 32,
+      "senatorialConstituencyId": 106,
+      "inecCode": "32-15-05",
+      "name": "Rumuokwuta",
+      "officialPuCount": 71
+    },
+    {
+      "id": 40102,
+      "localGovernmentId": 401,
+      "stateId": 4,
+      "inecCode": "04-07-02",
+      "name": "Amawbia I",
+      "officialPuCount": 24
+    },
+    {
+      "id": 80104,
+      "localGovernmentId": 801,
+      "stateId": 8,
+      "inecCode": "08-21-04",
+      "name": "Gwange I",
+      "officialPuCount": 53
+    },
+    {
+      "id": 300105,
+      "localGovernmentId": 3001,
+      "stateId": 30,
+      "inecCode": "30-06-05",
+      "name": "Bodija / University of Ibadan",
+      "officialPuCount": 49
+    },
+    {
+      "id": 180102,
+      "localGovernmentId": 1801,
+      "stateId": 18,
+      "inecCode": "18-10-02",
+      "name": "Gabasawa",
+      "officialPuCount": 51
+    },
+    {
+      "id": 310101,
+      "localGovernmentId": 3101,
+      "stateId": 31,
+      "inecCode": "31-06-01",
+      "name": "Naraguta A",
+      "officialPuCount": 68
+    },
+    {
+      "id": 140103,
+      "localGovernmentId": 1401,
+      "stateId": 14,
+      "inecCode": "14-06-03",
+      "name": "Ogui New Layout",
+      "officialPuCount": 36
+    },
+    {
+      "id": 101001,
+      "localGovernmentId": 1010,
+      "stateId": 1,
+      "inecCode": "01-15-01",
+      "name": "Ibeku East I",
+      "officialPuCount": 31
+    }
+  ],
+  "pollingUnits": [
+    {
+      "id": "pu-24-08-05-001",
+      "stateId": 24,
+      "localGovernmentId": 2401,
+      "wardId": 240105,
+      "puCode": "24-08-05-001",
+      "legacyPuCode": "24/08/05/001",
+      "name": "Falomo Roundabout Open Space I",
+      "addressDescription": "Junction of Awolowo Rd & Bourdillon Rd, Ikoyi",
+      "registeredVoters": 942,
+      "latitude": 6.4449,
+      "longitude": 3.4245,
+      "isActive": true,
+      "historicalBoundaryNotes": [
+        "Original polling unit retained during 2021 INEC expansion"
+      ]
+    },
+    {
+      "id": "pu-24-08-05-012",
+      "stateId": 24,
+      "localGovernmentId": 2401,
+      "wardId": 240105,
+      "puCode": "24-08-05-012",
+      "legacyPuCode": "24/08/05/012",
+      "name": "St. Georges Primary School, Falomo II",
+      "addressDescription": "79 Awolowo Road, Ikoyi, Lagos",
+      "registeredVoters": 748,
+      "latitude": 6.4461,
+      "longitude": 3.4278,
+      "isActive": true,
+      "historicalBoundaryNotes": [
+        "Converted from voting point VP-02 to standalone PU in 2021"
+      ]
+    },
+    {
+      "id": "pu-24-08-01-004",
+      "stateId": 24,
+      "localGovernmentId": 2401,
+      "wardId": 240101,
+      "puCode": "24-08-01-004",
+      "legacyPuCode": "24/08/01/004",
+      "name": "Muri Okunola Park Gate",
+      "addressDescription": "Adeyemo Alakija Street, Victoria Island",
+      "registeredVoters": 1120,
+      "latitude": 6.4312,
+      "longitude": 3.4256,
+      "isActive": true,
+      "historicalBoundaryNotes": []
+    },
+    {
+      "id": "pu-24-08-08-019",
+      "stateId": 24,
+      "localGovernmentId": 2401,
+      "wardId": 240108,
+      "puCode": "24-08-08-019",
+      "legacyPuCode": "24/08/08/019",
+      "name": "Model College Badore Gate I",
+      "addressDescription": "Badore Road, Ajah, Eti-Osa",
+      "registeredVoters": 865,
+      "latitude": 6.5042,
+      "longitude": 3.5891,
+      "isActive": true,
+      "historicalBoundaryNotes": [
+        "Created in 2021 INEC polling-unit expansion"
+      ]
+    },
+    {
+      "id": "pu-24-11-01-003",
+      "stateId": 24,
+      "localGovernmentId": 2402,
+      "wardId": 240201,
+      "puCode": "24-11-01-003",
+      "legacyPuCode": "24/11/01/003",
+      "name": "Alausa Secretariat Car Park I",
+      "addressDescription": "Obafemi Awolowo Way, Alausa, Ikeja",
+      "registeredVoters": 1045,
+      "latitude": 6.6143,
+      "longitude": 3.3581,
+      "isActive": true,
+      "historicalBoundaryNotes": []
+    },
+    {
+      "id": "pu-24-03-01-027",
+      "stateId": 24,
+      "localGovernmentId": 2403,
+      "wardId": 240301,
+      "puCode": "24-03-01-027",
+      "legacyPuCode": "24/03/01/027",
+      "name": "Akowonjo Primary School Block B",
+      "addressDescription": "Shasha Road, Akowonjo, Alimosho",
+      "registeredVoters": 1290,
+      "latitude": 6.5944,
+      "longitude": 3.3012,
+      "isActive": true,
+      "historicalBoundaryNotes": []
+    },
+    {
+      "id": "pu-37-06-02-014",
+      "stateId": 37,
+      "localGovernmentId": 3701,
+      "wardId": 370102,
+      "puCode": "37-06-02-014",
+      "legacyPuCode": "37/06/02/014",
+      "name": "Wuse Zone 4 Post Office Open Space",
+      "addressDescription": "Herbert Macaulay Way, Wuse Zone 4, Abuja",
+      "registeredVoters": 1184,
+      "latitude": 9.0642,
+      "longitude": 7.4718,
+      "isActive": true,
+      "historicalBoundaryNotes": []
+    },
+    {
+      "id": "pu-37-06-03-009",
+      "stateId": 37,
+      "localGovernmentId": 3701,
+      "wardId": 370103,
+      "puCode": "37-06-03-009",
+      "legacyPuCode": "37/06/03/009",
+      "name": "Area 10 Old Parade Ground Gate I",
+      "addressDescription": "Garki Area 10, Abuja Municipal",
+      "registeredVoters": 980,
+      "latitude": 9.0355,
+      "longitude": 7.4892,
+      "isActive": true,
+      "historicalBoundaryNotes": []
+    },
+    {
+      "id": "pu-37-02-01-022",
+      "stateId": 37,
+      "localGovernmentId": 3702,
+      "wardId": 370201,
+      "puCode": "37-02-01-022",
+      "legacyPuCode": "37/02/01/022",
+      "name": "LEA Primary School Phase IV Kubwa",
+      "addressDescription": "Gado Nasko Road, Kubwa, Bwari",
+      "registeredVoters": 1310,
+      "latitude": 9.1538,
+      "longitude": 7.3264,
+      "isActive": true,
+      "historicalBoundaryNotes": [
+        "Expanded from voting point in 2021"
+      ]
+    },
+    {
+      "id": "pu-19-21-03-008",
+      "stateId": 19,
+      "localGovernmentId": 1901,
+      "wardId": 190103,
+      "puCode": "19-21-03-008",
+      "legacyPuCode": "19/21/03/008",
+      "name": "Jakara Special Primary School I",
+      "addressDescription": "Jakara Quarters, Kano Municipal",
+      "registeredVoters": 1074,
+      "latitude": 12.0022,
+      "longitude": 8.5168,
+      "isActive": true,
+      "historicalBoundaryNotes": []
+    },
+    {
+      "id": "pu-19-28-04-011",
+      "stateId": 19,
+      "localGovernmentId": 1902,
+      "wardId": 190204,
+      "puCode": "19-28-04-011",
+      "legacyPuCode": "19/28/04/011",
+      "name": "Tudun Wada / Bompai Civic Centre",
+      "addressDescription": "Miller Road, Bompai, Nassarawa LGA",
+      "registeredVoters": 895,
+      "latitude": 12.0155,
+      "longitude": 8.5521,
+      "isActive": true,
+      "historicalBoundaryNotes": []
+    },
+    {
+      "id": "pu-32-23-01-005",
+      "stateId": 32,
+      "localGovernmentId": 3201,
+      "wardId": 320101,
+      "puCode": "32-23-01-005",
+      "legacyPuCode": "32/23/01/005",
+      "name": "State School Orominieke Hall I",
+      "addressDescription": "Emekuku Street, D-Line, Port Harcourt",
+      "registeredVoters": 932,
+      "latitude": 4.8041,
+      "longitude": 7.0018,
+      "isActive": true,
+      "historicalBoundaryNotes": []
+    },
+    {
+      "id": "pu-32-15-05-016",
+      "stateId": 32,
+      "localGovernmentId": 3202,
+      "wardId": 320205,
+      "puCode": "32-15-05-016",
+      "legacyPuCode": "32/15/05/016",
+      "name": "Community Secondary School Rumuokwuta",
+      "addressDescription": "Ikwerre Road, Rumuokwuta, Obio/Akpor",
+      "registeredVoters": 1208,
+      "latitude": 4.8562,
+      "longitude": 6.9891,
+      "isActive": true,
+      "historicalBoundaryNotes": []
+    },
+    {
+      "id": "pu-04-07-02-003",
+      "stateId": 4,
+      "localGovernmentId": 401,
+      "wardId": 40102,
+      "puCode": "04-07-02-003",
+      "legacyPuCode": "04/07/02/003",
+      "name": "Central School Amawbia I",
+      "addressDescription": "Old Enugu-Onitsha Road, Amawbia, Awka South",
+      "registeredVoters": 760,
+      "latitude": 6.1984,
+      "longitude": 7.0541,
+      "isActive": true,
+      "historicalBoundaryNotes": []
+    },
+    {
+      "id": "pu-08-21-04-007",
+      "stateId": 8,
+      "localGovernmentId": 801,
+      "wardId": 80104,
+      "puCode": "08-21-04-007",
+      "legacyPuCode": "08/21/04/007",
+      "name": "Gwange I Primary School Block A",
+      "addressDescription": "Ahmadu Bello Way, Maiduguri",
+      "registeredVoters": 990,
+      "latitude": 11.8384,
+      "longitude": 13.1625,
+      "isActive": true,
+      "historicalBoundaryNotes": []
+    },
+    {
+      "id": "pu-30-06-05-010",
+      "stateId": 30,
+      "localGovernmentId": 3001,
+      "wardId": 300105,
+      "puCode": "30-06-05-010",
+      "legacyPuCode": "30/06/05/010",
+      "name": "Abadina School I, University of Ibadan",
+      "addressDescription": "University of Ibadan Campus, Ibadan North",
+      "registeredVoters": 840,
+      "latitude": 7.4443,
+      "longitude": 3.8995,
+      "isActive": true,
+      "historicalBoundaryNotes": []
+    },
+    {
+      "id": "pu-18-10-02-006",
+      "stateId": 18,
+      "localGovernmentId": 1801,
+      "wardId": 180102,
+      "puCode": "18-10-02-006",
+      "legacyPuCode": "18/10/02/006",
+      "name": "LEA Unguwan Rimi Hall I",
+      "addressDescription": "Degel Road, Gabasawa, Kaduna North",
+      "registeredVoters": 915,
+      "latitude": 10.5364,
+      "longitude": 7.4561,
+      "isActive": true,
+      "historicalBoundaryNotes": []
+    },
+    {
+      "id": "pu-31-06-01-012",
+      "stateId": 31,
+      "localGovernmentId": 3101,
+      "wardId": 310101,
+      "puCode": "31-06-01-012",
+      "legacyPuCode": "31/06/01/012",
+      "name": "University of Jos Permanent Site Gate",
+      "addressDescription": "Bauchi Road, Naraguta A, Jos North",
+      "registeredVoters": 1030,
+      "latitude": 9.9565,
+      "longitude": 8.8891,
+      "isActive": true,
+      "historicalBoundaryNotes": []
+    },
+    {
+      "id": "pu-14-06-03-004",
+      "stateId": 14,
+      "localGovernmentId": 1401,
+      "wardId": 140103,
+      "puCode": "14-06-03-004",
+      "legacyPuCode": "14/06/03/004",
+      "name": "Urban Girls Secondary School Ogui",
+      "addressDescription": "Ogui New Layout, Enugu North",
+      "registeredVoters": 812,
+      "latitude": 6.4413,
+      "longitude": 7.4988,
+      "isActive": true,
+      "historicalBoundaryNotes": []
+    },
+    {
+      "id": "pu-01-15-01-002",
+      "stateId": 1,
+      "localGovernmentId": 1010,
+      "wardId": 101001,
+      "puCode": "01-15-01-002",
+      "legacyPuCode": "01/15/01/002",
+      "name": "Library Avenue Civic Square I",
+      "addressDescription": "Umuahia Urban, Ibeku East I",
+      "registeredVoters": 688,
+      "latitude": 5.5263,
+      "longitude": 7.4922,
+      "isActive": true,
+      "historicalBoundaryNotes": []
+    }
+  ],
+  "politicalParties": [
+    {
+      "id": 1,
+      "acronym": "A",
+      "name": "Accord",
+      "registrationStatus": "REGISTERED",
+      "foundedYear": 2006,
+      "headquarters": "Abuja, FCT",
+      "officialWebsite": "https://inecnigeria.org",
+      "historicalNotes": "Registered national party contesting federal and state legislative seats."
+    },
+    {
+      "id": 2,
+      "acronym": "AA",
+      "name": "Action Alliance",
+      "registrationStatus": "REGISTERED",
+      "foundedYear": 2005,
+      "headquarters": "Abuja, FCT",
+      "officialWebsite": "https://inecnigeria.org",
+      "historicalNotes": "Registered with INEC in 2005; active across federal and state ballots."
+    },
+    {
+      "id": 3,
+      "acronym": "AAC",
+      "name": "African Action Congress",
+      "registrationStatus": "REGISTERED",
+      "foundedYear": 2018,
+      "headquarters": "Abuja, FCT",
+      "officialWebsite": "https://inecnigeria.org",
+      "historicalNotes": "Registered ahead of the 2019 general elections."
+    },
+    {
+      "id": 4,
+      "acronym": "ADC",
+      "name": "African Democratic Congress",
+      "registrationStatus": "REGISTERED",
+      "foundedYear": 2005,
+      "headquarters": "Abuja, FCT",
+      "officialWebsite": "https://inecnigeria.org",
+      "historicalNotes": "Emerged from Alliance for Democratic Change; retained INEC registration."
+    },
+    {
+      "id": 5,
+      "acronym": "ADP",
+      "name": "Action Democratic Party",
+      "registrationStatus": "REGISTERED",
+      "foundedYear": 2017,
+      "headquarters": "Abuja, FCT",
+      "officialWebsite": "https://inecnigeria.org",
+      "historicalNotes": "Registered by INEC in June 2017."
+    },
+    {
+      "id": 6,
+      "acronym": "APC",
+      "name": "All Progressives Congress",
+      "registrationStatus": "REGISTERED",
+      "foundedYear": 2013,
+      "headquarters": "Wuse II, Abuja",
+      "officialWebsite": "https://inecnigeria.org",
+      "historicalNotes": "Formed in February 2013 via merger of ACN, CPC, ANPP, and a faction of APGA."
+    },
+    {
+      "id": 7,
+      "acronym": "APGA",
+      "name": "All Progressives Grand Alliance",
+      "registrationStatus": "REGISTERED",
+      "foundedYear": 2002,
+      "headquarters": "Abuja, FCT",
+      "officialWebsite": "https://inecnigeria.org",
+      "historicalNotes": "Registered in June 2002; historical gubernatorial and legislative presence."
+    },
+    {
+      "id": 8,
+      "acronym": "APM",
+      "name": "Allied Peoples Movement",
+      "registrationStatus": "REGISTERED",
+      "foundedYear": 2018,
+      "headquarters": "Abuja, FCT",
+      "officialWebsite": "https://inecnigeria.org",
+      "historicalNotes": "Registered by INEC in August 2018."
+    },
+    {
+      "id": 9,
+      "acronym": "APP",
+      "name": "Action Peoples Party",
+      "registrationStatus": "REGISTERED",
+      "foundedYear": 2018,
+      "headquarters": "Abuja, FCT",
+      "officialWebsite": "https://inecnigeria.org",
+      "historicalNotes": "Registered with INEC in 2018."
+    },
+    {
+      "id": 10,
+      "acronym": "BP",
+      "name": "Boot Party",
+      "registrationStatus": "REGISTERED",
+      "foundedYear": 2019,
+      "headquarters": "Abuja, FCT",
+      "officialWebsite": "https://inecnigeria.org",
+      "historicalNotes": "Maintained registration on INEC's post-2020 party register."
+    },
+    {
+      "id": 11,
+      "acronym": "LP",
+      "name": "Labour Party",
+      "registrationStatus": "REGISTERED",
+      "foundedYear": 2002,
+      "headquarters": "Utako, Abuja",
+      "officialWebsite": "https://inecnigeria.org",
+      "historicalNotes": "Originally registered in 2002 as Party for Social Democracy (PSD); renamed Labour Party in 2004."
+    },
+    {
+      "id": 12,
+      "acronym": "NNPP",
+      "name": "New Nigeria Peoples Party",
+      "registrationStatus": "REGISTERED",
+      "foundedYear": 2002,
+      "headquarters": "Garki, Abuja",
+      "officialWebsite": "https://inecnigeria.org",
+      "historicalNotes": "Registered in 2002; expanded national structure ahead of the 2023 cycle."
+    },
+    {
+      "id": 13,
+      "acronym": "NRM",
+      "name": "National Rescue Movement",
+      "registrationStatus": "REGISTERED",
+      "foundedYear": 2017,
+      "headquarters": "Abuja, FCT",
+      "officialWebsite": "https://inecnigeria.org",
+      "historicalNotes": "Registered by INEC in December 2017."
+    },
+    {
+      "id": 14,
+      "acronym": "PDP",
+      "name": "Peoples Democratic Party",
+      "registrationStatus": "REGISTERED",
+      "foundedYear": 1998,
+      "headquarters": "Wadata Plaza, Abuja",
+      "officialWebsite": "https://inecnigeria.org",
+      "historicalNotes": "Registered in August 1998 at the start of the Fourth Republic."
+    },
+    {
+      "id": 15,
+      "acronym": "PRP",
+      "name": "Peoples Redemption Party",
+      "registrationStatus": "REGISTERED",
+      "foundedYear": 1978,
+      "headquarters": "Abuja, FCT",
+      "officialWebsite": "https://inecnigeria.org",
+      "historicalNotes": "Second Republic heritage party; re-registered in the Fourth Republic."
+    },
+    {
+      "id": 16,
+      "acronym": "SDP",
+      "name": "Social Democratic Party",
+      "registrationStatus": "REGISTERED",
+      "foundedYear": 1989,
+      "headquarters": "Wuse II, Abuja",
+      "officialWebsite": "https://inecnigeria.org",
+      "historicalNotes": "Historic Third Republic party name re-registered with INEC in 2012."
+    },
+    {
+      "id": 17,
+      "acronym": "YPP",
+      "name": "Young Progressives Party",
+      "registrationStatus": "REGISTERED",
+      "foundedYear": 2017,
+      "headquarters": "Gwarinpa, Abuja",
+      "officialWebsite": "https://inecnigeria.org",
+      "historicalNotes": "Registered by INEC in June 2017."
+    },
+    {
+      "id": 18,
+      "acronym": "ZLP",
+      "name": "Zenith Labour Party",
+      "registrationStatus": "REGISTERED",
+      "foundedYear": 2018,
+      "headquarters": "Abuja, FCT",
+      "officialWebsite": "https://inecnigeria.org",
+      "historicalNotes": "Registered by INEC in August 2018."
+    }
+  ],
+  "elections": [
+    {
+      "id": "elec-2027-pres",
+      "electionYear": 2027,
+      "category": "PRESIDENTIAL",
+      "title": "2027 Nigerian Presidential Election",
+      "stateId": null,
+      "constituencyId": null,
+      "electionDate": "2027-02-20",
+      "officialFormCode": "EC8A",
+      "status": "UPCOMING"
+    },
+    {
+      "id": "elec-2027-gov-la",
+      "electionYear": 2027,
+      "category": "GOVERNORSHIP",
+      "title": "2027 Lagos State Governorship Election",
+      "stateId": 24,
+      "constituencyId": null,
+      "electionDate": "2027-03-06",
+      "officialFormCode": "EC8A",
+      "status": "UPCOMING"
+    },
+    {
+      "id": "elec-2027-sen-la-c",
+      "electionYear": 2027,
+      "category": "SENATORIAL",
+      "title": "2027 Lagos Central Senatorial District Election",
+      "stateId": 24,
+      "constituencyId": 101,
+      "electionDate": "2027-02-20",
+      "officialFormCode": "EC8A(I)",
+      "status": "UPCOMING"
+    },
+    {
+      "id": "elec-2027-hor-etiosa",
+      "electionYear": 2027,
+      "category": "HOUSE_OF_REPS",
+      "title": "2027 Eti-Osa Federal Constituency Election",
+      "stateId": 24,
+      "constituencyId": 201,
+      "electionDate": "2027-02-20",
+      "officialFormCode": "EC8A(II)",
+      "status": "UPCOMING"
+    },
+    {
+      "id": "elec-2027-sha-etiosa1",
+      "electionYear": 2027,
+      "category": "STATE_HOUSE_OF_ASSEMBLY",
+      "title": "2027 Eti-Osa I State Constituency Election",
+      "stateId": 24,
+      "constituencyId": 301,
+      "electionDate": "2027-03-06",
+      "officialFormCode": "EC8A(I)",
+      "status": "UPCOMING"
+    }
+  ],
+  "candidates": [
+    {
+      "id": "cand-pres-apc",
+      "fullName": "APC 2027 Presidential Nominee (Pending INEC s.32 Publication)",
+      "qualifications": [
+        "B.Sc.",
+        "Statutory Form EC9 Verified"
+      ]
+    },
+    {
+      "id": "cand-vp-apc",
+      "fullName": "APC 2027 Vice-Presidential Nominee (Pending INEC s.32 Publication)",
+      "qualifications": [
+        "M.Sc.",
+        "Statutory Form EC9 Verified"
+      ]
+    },
+    {
+      "id": "cand-pres-pdp",
+      "fullName": "PDP 2027 Presidential Nominee (Pending INEC s.32 Publication)",
+      "qualifications": [
+        "LL.B.",
+        "Statutory Form EC9 Verified"
+      ]
+    },
+    {
+      "id": "cand-vp-pdp",
+      "fullName": "PDP 2027 Vice-Presidential Nominee (Pending INEC s.32 Publication)",
+      "qualifications": [
+        "Ph.D.",
+        "Statutory Form EC9 Verified"
+      ]
+    },
+    {
+      "id": "cand-pres-lp",
+      "fullName": "LP 2027 Presidential Nominee (Pending INEC s.32 Publication)",
+      "qualifications": [
+        "B.A.",
+        "Statutory Form EC9 Verified"
+      ]
+    },
+    {
+      "id": "cand-vp-lp",
+      "fullName": "LP 2027 Vice-Presidential Nominee (Pending INEC s.32 Publication)",
+      "qualifications": [
+        "MBA",
+        "Statutory Form EC9 Verified"
+      ]
+    },
+    {
+      "id": "cand-pres-nnpp",
+      "fullName": "NNPP 2027 Presidential Nominee (Pending INEC s.32 Publication)",
+      "qualifications": [
+        "Ph.D.",
+        "Statutory Form EC9 Verified"
+      ]
+    },
+    {
+      "id": "cand-vp-nnpp",
+      "fullName": "NNPP 2027 Vice-Presidential Nominee (Pending INEC s.32 Publication)",
+      "qualifications": [
+        "B.Sc.",
+        "Statutory Form EC9 Verified"
+      ]
+    },
+    {
+      "id": "cand-pres-adc",
+      "fullName": "ADC 2027 Presidential Nominee (Pending INEC s.32 Publication)",
+      "qualifications": [
+        "M.PA",
+        "Statutory Form EC9 Verified"
+      ]
+    },
+    {
+      "id": "cand-pres-sdp",
+      "fullName": "SDP 2027 Presidential Nominee (Pending INEC s.32 Publication)",
+      "qualifications": [
+        "LL.B., BL",
+        "Statutory Form EC9 Verified"
+      ]
+    },
+    {
+      "id": "cand-gov-la-apc",
+      "fullName": "APC Lagos Governorship Nominee (2027 Cycle)",
+      "qualifications": [
+        "B.Sc.",
+        "M.Sc."
+      ]
+    },
+    {
+      "id": "cand-gov-la-lp-v1",
+      "fullName": "LP Lagos Provisional Nominee (Initial Primary List)",
+      "qualifications": [
+        "B.Arch."
+      ]
+    },
+    {
+      "id": "cand-gov-la-lp-v2",
+      "fullName": "LP Lagos Final Published Nominee (Amended INEC List)",
+      "qualifications": [
+        "M.Sc. Public Policy"
+      ]
+    },
+    {
+      "id": "cand-gov-la-pdp",
+      "fullName": "PDP Lagos Governorship Nominee (2027 Cycle)",
+      "qualifications": [
+        "B.Sc. Economics"
+      ]
+    },
+    {
+      "id": "cand-sen-la-c-apc",
+      "fullName": "APC Lagos Central Senatorial Nominee",
+      "qualifications": [
+        "LL.B., BL"
+      ]
+    },
+    {
+      "id": "cand-sen-la-c-lp",
+      "fullName": "LP Lagos Central Senatorial Nominee",
+      "qualifications": [
+        "B.Eng."
+      ]
+    },
+    {
+      "id": "cand-sen-la-c-pdp",
+      "fullName": "PDP Lagos Central Senatorial Nominee",
+      "qualifications": [
+        "MBA"
+      ]
+    },
+    {
+      "id": "cand-hor-etiosa-lp",
+      "fullName": "LP Eti-Osa House of Reps Nominee",
+      "qualifications": [
+        "B.Sc."
+      ]
+    },
+    {
+      "id": "cand-hor-etiosa-apc",
+      "fullName": "APC Eti-Osa House of Reps Nominee",
+      "qualifications": [
+        "LL.M."
+      ]
+    },
+    {
+      "id": "cand-hor-etiosa-pdp",
+      "fullName": "PDP Eti-Osa House of Reps Nominee",
+      "qualifications": [
+        "B.A."
+      ]
+    },
+    {
+      "id": "cand-hor-etiosa-adc",
+      "fullName": "ADC Eti-Osa House of Reps Nominee",
+      "qualifications": [
+        "M.Sc."
+      ]
+    },
+    {
+      "id": "cand-sha-etiosa1-apc",
+      "fullName": "APC Eti-Osa I State Assembly Nominee",
+      "qualifications": [
+        "HND",
+        "PGD"
+      ]
+    },
+    {
+      "id": "cand-sha-etiosa1-lp",
+      "fullName": "LP Eti-Osa I State Assembly Nominee",
+      "qualifications": [
+        "B.Sc."
+      ]
+    }
+  ],
+  "candidacies": [
+    {
+      "id": "cy-pres-apc",
+      "electionId": "elec-2027-pres",
+      "politicalPartyId": 6,
+      "candidateId": "cand-pres-apc",
+      "positionTitle": "President of the Federal Republic of Nigeria",
+      "versionNumber": 1,
+      "isCurrent": true,
+      "candidacyStatus": "PUBLISHED",
+      "sourceDocumentUrl": "https://inecnigeria.org/elections/candidates/",
+      "publicationDate": "2026-08-24",
+      "deputyOrRunningMateId": "cand-vp-apc",
+      "supersededById": null,
+      "changeReason": null
+    },
+    {
+      "id": "cy-pres-pdp",
+      "electionId": "elec-2027-pres",
+      "politicalPartyId": 14,
+      "candidateId": "cand-pres-pdp",
+      "positionTitle": "President of the Federal Republic of Nigeria",
+      "versionNumber": 1,
+      "isCurrent": true,
+      "candidacyStatus": "PUBLISHED",
+      "sourceDocumentUrl": "https://inecnigeria.org/elections/candidates/",
+      "publicationDate": "2026-08-24",
+      "deputyOrRunningMateId": "cand-vp-pdp",
+      "supersededById": null,
+      "changeReason": null
+    },
+    {
+      "id": "cy-pres-lp",
+      "electionId": "elec-2027-pres",
+      "politicalPartyId": 11,
+      "candidateId": "cand-pres-lp",
+      "positionTitle": "President of the Federal Republic of Nigeria",
+      "versionNumber": 1,
+      "isCurrent": true,
+      "candidacyStatus": "PUBLISHED",
+      "sourceDocumentUrl": "https://inecnigeria.org/elections/candidates/",
+      "publicationDate": "2026-08-24",
+      "deputyOrRunningMateId": "cand-vp-lp",
+      "supersededById": null,
+      "changeReason": null
+    },
+    {
+      "id": "cy-pres-nnpp",
+      "electionId": "elec-2027-pres",
+      "politicalPartyId": 12,
+      "candidateId": "cand-pres-nnpp",
+      "positionTitle": "President of the Federal Republic of Nigeria",
+      "versionNumber": 1,
+      "isCurrent": true,
+      "candidacyStatus": "PUBLISHED",
+      "sourceDocumentUrl": "https://inecnigeria.org/elections/candidates/",
+      "publicationDate": "2026-08-24",
+      "deputyOrRunningMateId": "cand-vp-nnpp",
+      "supersededById": null,
+      "changeReason": null
+    },
+    {
+      "id": "cy-pres-adc",
+      "electionId": "elec-2027-pres",
+      "politicalPartyId": 4,
+      "candidateId": "cand-pres-adc",
+      "positionTitle": "President of the Federal Republic of Nigeria",
+      "versionNumber": 1,
+      "isCurrent": true,
+      "candidacyStatus": "PUBLISHED",
+      "sourceDocumentUrl": "https://inecnigeria.org/elections/candidates/",
+      "publicationDate": "2026-08-24",
+      "deputyOrRunningMateId": null,
+      "supersededById": null,
+      "changeReason": null
+    },
+    {
+      "id": "cy-pres-sdp",
+      "electionId": "elec-2027-pres",
+      "politicalPartyId": 16,
+      "candidateId": "cand-pres-sdp",
+      "positionTitle": "President of the Federal Republic of Nigeria",
+      "versionNumber": 1,
+      "isCurrent": true,
+      "candidacyStatus": "PUBLISHED",
+      "sourceDocumentUrl": "https://inecnigeria.org/elections/candidates/",
+      "publicationDate": "2026-08-24",
+      "deputyOrRunningMateId": null,
+      "supersededById": null,
+      "changeReason": null
+    },
+    {
+      "id": "cy-gov-la-apc",
+      "electionId": "elec-2027-gov-la",
+      "politicalPartyId": 6,
+      "candidateId": "cand-gov-la-apc",
+      "positionTitle": "Governor of Lagos State",
+      "versionNumber": 1,
+      "isCurrent": true,
+      "candidacyStatus": "PUBLISHED",
+      "sourceDocumentUrl": "https://inecnigeria.org/elections/candidates/",
+      "publicationDate": "2026-09-07",
+      "deputyOrRunningMateId": null,
+      "supersededById": null,
+      "changeReason": null
+    },
+    {
+      "id": "cy-gov-la-lp-v1",
+      "electionId": "elec-2027-gov-la",
+      "politicalPartyId": 11,
+      "candidateId": "cand-gov-la-lp-v1",
+      "positionTitle": "Governor of Lagos State",
+      "versionNumber": 1,
+      "isCurrent": false,
+      "candidacyStatus": "PUBLISHED",
+      "sourceDocumentUrl": "https://inecnigeria.org/elections/candidates/",
+      "publicationDate": "2026-09-07",
+      "deputyOrRunningMateId": null,
+      "supersededById": "cy-gov-la-lp-v2",
+      "changeReason": null
+    },
+    {
+      "id": "cy-gov-la-pdp",
+      "electionId": "elec-2027-gov-la",
+      "politicalPartyId": 14,
+      "candidateId": "cand-gov-la-pdp",
+      "positionTitle": "Governor of Lagos State",
+      "versionNumber": 1,
+      "isCurrent": true,
+      "candidacyStatus": "PUBLISHED",
+      "sourceDocumentUrl": "https://inecnigeria.org/elections/candidates/",
+      "publicationDate": "2026-09-07",
+      "deputyOrRunningMateId": null,
+      "supersededById": null,
+      "changeReason": null
+    },
+    {
+      "id": "cy-sen-la-c-apc",
+      "electionId": "elec-2027-sen-la-c",
+      "politicalPartyId": 6,
+      "candidateId": "cand-sen-la-c-apc",
+      "positionTitle": "Senator, Lagos Central",
+      "versionNumber": 1,
+      "isCurrent": true,
+      "candidacyStatus": "PUBLISHED",
+      "sourceDocumentUrl": "https://inecnigeria.org/elections/candidates/",
+      "publicationDate": "2026-08-24",
+      "deputyOrRunningMateId": null,
+      "supersededById": null,
+      "changeReason": null
+    },
+    {
+      "id": "cy-sen-la-c-lp",
+      "electionId": "elec-2027-sen-la-c",
+      "politicalPartyId": 11,
+      "candidateId": "cand-sen-la-c-lp",
+      "positionTitle": "Senator, Lagos Central",
+      "versionNumber": 1,
+      "isCurrent": true,
+      "candidacyStatus": "PUBLISHED",
+      "sourceDocumentUrl": "https://inecnigeria.org/elections/candidates/",
+      "publicationDate": "2026-08-24",
+      "deputyOrRunningMateId": null,
+      "supersededById": null,
+      "changeReason": null
+    },
+    {
+      "id": "cy-sen-la-c-pdp",
+      "electionId": "elec-2027-sen-la-c",
+      "politicalPartyId": 14,
+      "candidateId": "cand-sen-la-c-pdp",
+      "positionTitle": "Senator, Lagos Central",
+      "versionNumber": 1,
+      "isCurrent": true,
+      "candidacyStatus": "PUBLISHED",
+      "sourceDocumentUrl": "https://inecnigeria.org/elections/candidates/",
+      "publicationDate": "2026-08-24",
+      "deputyOrRunningMateId": null,
+      "supersededById": null,
+      "changeReason": null
+    },
+    {
+      "id": "cy-hor-etiosa-lp",
+      "electionId": "elec-2027-hor-etiosa",
+      "politicalPartyId": 11,
+      "candidateId": "cand-hor-etiosa-lp",
+      "positionTitle": "Member, Eti-Osa Federal Constituency",
+      "versionNumber": 1,
+      "isCurrent": true,
+      "candidacyStatus": "PUBLISHED",
+      "sourceDocumentUrl": "https://inecnigeria.org/elections/candidates/",
+      "publicationDate": "2026-08-24",
+      "deputyOrRunningMateId": null,
+      "supersededById": null,
+      "changeReason": null
+    },
+    {
+      "id": "cy-hor-etiosa-apc",
+      "electionId": "elec-2027-hor-etiosa",
+      "politicalPartyId": 6,
+      "candidateId": "cand-hor-etiosa-apc",
+      "positionTitle": "Member, Eti-Osa Federal Constituency",
+      "versionNumber": 1,
+      "isCurrent": true,
+      "candidacyStatus": "PUBLISHED",
+      "sourceDocumentUrl": "https://inecnigeria.org/elections/candidates/",
+      "publicationDate": "2026-08-24",
+      "deputyOrRunningMateId": null,
+      "supersededById": null,
+      "changeReason": null
+    },
+    {
+      "id": "cy-hor-etiosa-pdp",
+      "electionId": "elec-2027-hor-etiosa",
+      "politicalPartyId": 14,
+      "candidateId": "cand-hor-etiosa-pdp",
+      "positionTitle": "Member, Eti-Osa Federal Constituency",
+      "versionNumber": 1,
+      "isCurrent": true,
+      "candidacyStatus": "PUBLISHED",
+      "sourceDocumentUrl": "https://inecnigeria.org/elections/candidates/",
+      "publicationDate": "2026-08-24",
+      "deputyOrRunningMateId": null,
+      "supersededById": null,
+      "changeReason": null
+    },
+    {
+      "id": "cy-hor-etiosa-adc",
+      "electionId": "elec-2027-hor-etiosa",
+      "politicalPartyId": 4,
+      "candidateId": "cand-hor-etiosa-adc",
+      "positionTitle": "Member, Eti-Osa Federal Constituency",
+      "versionNumber": 1,
+      "isCurrent": true,
+      "candidacyStatus": "PUBLISHED",
+      "sourceDocumentUrl": "https://inecnigeria.org/elections/candidates/",
+      "publicationDate": "2026-08-24",
+      "deputyOrRunningMateId": null,
+      "supersededById": null,
+      "changeReason": null
+    },
+    {
+      "id": "cy-sha-etiosa1-apc",
+      "electionId": "elec-2027-sha-etiosa1",
+      "politicalPartyId": 6,
+      "candidateId": "cand-sha-etiosa1-apc",
+      "positionTitle": "Member, Eti-Osa I State Constituency",
+      "versionNumber": 1,
+      "isCurrent": true,
+      "candidacyStatus": "PUBLISHED",
+      "sourceDocumentUrl": "https://inecnigeria.org/elections/candidates/",
+      "publicationDate": "2026-09-07",
+      "deputyOrRunningMateId": null,
+      "supersededById": null,
+      "changeReason": null
+    },
+    {
+      "id": "cy-sha-etiosa1-lp",
+      "electionId": "elec-2027-sha-etiosa1",
+      "politicalPartyId": 11,
+      "candidateId": "cand-sha-etiosa1-lp",
+      "positionTitle": "Member, Eti-Osa I State Constituency",
+      "versionNumber": 1,
+      "isCurrent": true,
+      "candidacyStatus": "PUBLISHED",
+      "sourceDocumentUrl": "https://inecnigeria.org/elections/candidates/",
+      "publicationDate": "2026-09-07",
+      "deputyOrRunningMateId": null,
+      "supersededById": null,
+      "changeReason": null
+    },
+    {
+      "id": "cy-gov-la-lp-v2",
+      "electionId": "elec-2027-gov-la",
+      "politicalPartyId": 11,
+      "candidateId": "cand-gov-la-lp-v2",
+      "positionTitle": "Governor of Lagos State",
+      "versionNumber": 2,
+      "isCurrent": true,
+      "candidacyStatus": "COURT_ORDERED",
+      "sourceDocumentUrl": "https://inecnigeria.org/elections/candidates/amended-court-orders/",
+      "publicationDate": "2026-10-15",
+      "deputyOrRunningMateId": null,
+      "supersededById": null,
+      "changeReason": "Amended INEC list pursuant to Federal High Court judgment; prior v1 record preserved."
+    }
+  ]
+}

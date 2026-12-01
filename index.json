@@ -3,35 +3,33 @@
     "name": "VoteTrace Nigeria",
     "category": "AI-Powered Electoral Transparency and Citizen Reporting Infrastructure",
     "targetElectionCycle": "2027 Nigerian General Elections",
-    "status": "decisions_finalized_ready_for_schema_validation",
+    "status": "phase_1_and_landing_page_implemented",
+    "supabaseConnection": "deferred_using_local_inec_seed_adapter",
     "scheduleWeeks": 15,
     "stack": {
       "frontend": [
-        "Next.js (App Router)",
-        "React",
+        "Next.js 15 (App Router)",
+        "React 19",
         "TypeScript",
         "Tailwind CSS",
-        "shadcn/ui",
-        "PWA"
+        "DESIGN.md (#131313 dark canvas + Nigerian green-and-white #008751 / #2ED47A / #ffffff ramp)"
       ],
       "backend": [
-        "FastAPI (Python)",
-        "Next.js API Route Handlers"
+        "Next.js /api/v1 Route Handlers (Phase 1 live)",
+        "Python 3.12+ INEC Ingestion Engine & FastAPI Service (apps/backend-ai)"
       ],
       "database": [
-        "PostgreSQL 16 / Supabase",
-        "PostGIS",
-        "pg_trgm",
-        "pgcrypto"
+        "PostgreSQL 16 / Supabase Migrations Ready (packages/db/migrations)",
+        "Local Validated INEC Seed Adapter (packages/db/seed/nigeria-electoral-seed.json)"
       ],
       "authentication": [
-        "Supabase Auth (Email + Phone OTP + RBAC)"
+        "Supabase Auth (Email + Phone OTP + RBAC — Phase 2)"
       ],
       "ai_and_cv": [
-        "Python 3.12",
+        "Python 3.12+",
         "PaddleOCR",
         "OpenCV",
-        "OpenAI API (Structured Vision + Grounded Assistant)"
+        "Hybrid OpenAI API (zero-retention) + Self-Hosted Fallback"
       ],
       "backgroundProcessing": [
         "Redis",
@@ -42,12 +40,6 @@
       ],
       "maps": [
         "OpenStreetMap + MapLibre GL"
-      ],
-      "designSystem": [
-        "Verge-inspired #131313 dark canvas + Nigerian green-and-white (#008751 / #2ED47A / #ffffff) accent ramp (DESIGN.md)"
-      ],
-      "deployment": [
-        "Containerized Cloud Infrastructure + Automated GitHub Actions CI/CD + Edge CDN/WAF"
       ]
     }
   },
@@ -57,32 +49,51 @@
     "architecture": "architecture.md",
     "agentRules": ".agents/AGENTS.md"
   },
-  "plannedWorkspaces": {
+  "workspaces": {
     "web": "apps/web",
     "backendAi": "apps/backend-ai",
     "db": "packages/db",
-    "shared": "packages/shared",
-    "infra": "infra"
+    "shared": "packages/shared"
   },
+  "entrypoints": {
+    "landingPage": "apps/web/src/app/page.tsx",
+    "pollingUnitsPage": "apps/web/src/app/polling-units/page.tsx",
+    "partiesPage": "apps/web/src/app/parties/page.tsx",
+    "candidatesPage": "apps/web/src/app/candidates/page.tsx",
+    "electoralRepository": "apps/web/src/lib/electoral-repo.ts",
+    "sharedTypesAndTemplates": "packages/shared/src/index.ts",
+    "pythonInecIngester": "apps/backend-ai/app/ingestion/inec_ingester.py",
+    "seedDataset": "packages/db/seed/nigeria-electoral-seed.json"
+  },
+  "migrations": [
+    "packages/db/migrations/0001_votetrace_core.sql",
+    "packages/db/migrations/0002_hardening.sql",
+    "packages/db/migrations/0003_retention_and_holds.sql"
+  ],
   "phases": {
-    "phase_0": "Product Discovery & Technical Planning (Week 1)",
-    "phase_1": "National Electoral Data Infrastructure \u2014 Official INEC Geography, Parties & Versioned Candidacies (Weeks 1-2)",
-    "phase_2": "User Authentication & Saved Polling-Unit Profiles (Weeks 3-4)",
-    "phase_3": "Election Result Reporting Engine \u2014 Manual, Photo & Combined Modes + Receipts (Weeks 5-7, Reporting MVP)",
-    "phase_4": "AI Document Processing, Manual-vs-AI, Multi-Submission Consensus & Human Review Queue (Weeks 8-9)",
-    "phase_5": "Public Election Dashboard, Hierarchy Drill-Downs & Interactive Map (Weeks 10-11)",
-    "phase_6": "Official INEC Ingestion & Multi-Level Discrepancy Engine (Week 12)",
-    "phase_7": "Grounded Conversational AI Election Assistant & Analytics (Week 13)",
-    "phase_8": "Security Hardening, Performance/Queue Load Testing & Independent Audit (Week 14)",
-    "phase_9": "Pilot Deployment, Nationwide Rollout & Election-Day Command Centre (Week 15 + Pre-2027)"
+    "phase_0": "COMPLETED — Product Discovery, Architecture, DB/API/AI/Security Specs & DESIGN.md",
+    "phase_1": "COMPLETED (Local Seed Adapter; Supabase Deferred) — National Electoral Data Infrastructure, /api/v1 Reference APIs & Editorial Landing Page",
+    "phase_2": "NEXT — Supabase Provisioning, User Authentication & Saved Polling-Unit Profiles",
+    "phase_3": "PENDING — Election Result Reporting Engine (Manual, Photo & Combined Modes + Receipts)",
+    "phase_4": "PENDING — AI Document Processing, Manual-vs-AI, Multi-Submission Consensus & Human Review Queue",
+    "phase_5": "PENDING — Public Election Dashboard, Hierarchy Drill-Downs & Interactive Map",
+    "phase_6": "PENDING — Official INEC Ingestion & Multi-Level Discrepancy Engine",
+    "phase_7": "PENDING — Grounded Conversational AI Election Assistant & Analytics",
+    "phase_8": "PENDING — Security Hardening, Performance/Queue Load Testing & Independent Audit",
+    "phase_9": "PENDING — Pilot Deployment, Nationwide Rollout & Election-Day Command Centre"
   },
-  "appFlow": {
-    "onboardingAndSavedPU": "Register (Email/Phone OTP) -> Save Preferred PU in user_polling_units -> Auto-populate on Submit ('Use saved PU' vs 'Choose another PU')",
-    "resultReporting": "Select Election Category -> Load Participating Parties/Candidacies & Form Template -> Submit via MANUAL_ONLY | PHOTO_ONLY | COMBINED -> Dynamic Math & Image Preview Validation (Never Auto-Alter) -> Confirmation Summary -> Immediate Receipt + Async Celery Enqueue",
-    "aiVerificationAndReview": "Malware Scan & HEIC/PDF Normalization -> OpenCV Deskew -> PaddleOCR + OpenAI Vision Extraction -> Manual-vs-AI Comparison (Preserving Both) -> Independence-Weighted Multi-Submission Consensus -> Human Review Queue (reviewer_assignments)",
-    "inecReconciliation": "Ingest Official INEC PU & Collation Docs (PU/Ward/LGA/State/National) -> Detect Vote Changes, Missing/Duplicate Records, Geo/Version Diffs -> Generate Discrepancy Reports with Neutral AI Explanation",
-    "aiElectionAssistant": "POST /api/v1/assistant/query -> OpenAI Read-Only Grounded SQL/Analytics Tools -> Cited Records + Missing/Unverified Data Disclaimers"
-  },
+  "apiEndpointsImplemented": [
+    "GET /api/v1/states",
+    "GET /api/v1/lgas?state_id=",
+    "GET /api/v1/wards?lga_id=&state_id=",
+    "GET /api/v1/polling-units?ward_id=&lga_id=&state_id=",
+    "GET /api/v1/polling-units/search?q=",
+    "GET /api/v1/elections",
+    "GET /api/v1/elections/[id]/parties",
+    "GET /api/v1/elections/[id]/candidates?include_history=",
+    "GET /api/v1/parties?q=",
+    "GET /api/v1/candidates?category=&party_id=&state_id=&include_history=&q="
+  ],
   "dataShape": {
     "coreEntities22": [
       "users",
@@ -116,61 +127,9 @@
       "private_security.submission_location"
     ]
   },
-  "apiEndpointsV1": {
-    "authAndProfiles": [
-      "POST /api/v1/auth/register",
-      "POST /api/v1/auth/login",
-      "GET /api/v1/users/me",
-      "GET /api/v1/users/me/polling-units",
-      "POST /api/v1/users/me/polling-units",
-      "PATCH /api/v1/users/me/polling-units/{id}"
-    ],
-    "geography": [
-      "GET /api/v1/states",
-      "GET /api/v1/lgas",
-      "GET /api/v1/wards",
-      "GET /api/v1/polling-units",
-      "GET /api/v1/polling-units/search"
-    ],
-    "electionsAndCandidates": [
-      "GET /api/v1/elections",
-      "GET /api/v1/elections/{id}/parties",
-      "GET /api/v1/elections/{id}/candidates",
-      "GET /api/v1/parties",
-      "GET /api/v1/candidates"
-    ],
-    "reporting": [
-      "POST /api/v1/submissions",
-      "POST /api/v1/submissions/{id}/documents",
-      "GET /api/v1/submissions/{id}",
-      "GET /api/v1/users/me/submissions",
-      "POST /api/v1/submissions/{id}/confirm"
-    ],
-    "publicResultsAndVerification": [
-      "GET /api/v1/results",
-      "GET /api/v1/results/polling-unit/{id}",
-      "GET /api/v1/results/state/{id}",
-      "GET /api/v1/results/lga/{id}",
-      "GET /api/v1/verification/{submission_id}",
-      "GET /api/v1/discrepancies",
-      "GET /api/v1/discrepancies/{id}"
-    ],
-    "assistant": [
-      "POST /api/v1/assistant/query"
-    ]
-  },
-  "prompts": {
-    "ec8aExtraction": "Planned in apps/backend-ai/app/cv_ocr/ \u2014 OpenAI Structured Vision paired with PaddleOCR tokens to extract Form EC8A header, accreditation, and party votes without overwriting manual entries.",
-    "discrepancyNeutralSummary": "Planned in apps/backend-ai/app/reconciliation/ \u2014 Factual description of numerical/documentary deltas without concluding electoral fraud.",
-    "electionAssistantSystemPrompt": "Planned in apps/backend-ai/app/assistant/ \u2014 Strictly grounded in read-only platform records with mandatory citations and incomplete-data disclaimers; never projects winners."
-  },
   "tests": {
-    "planned": [
-      "15 Critical Reporting Rules automated enforcement suite",
-      "Dynamic form math & election-specific template validation tests",
-      "PaddleOCR + OpenAI Vision Form EC8A accuracy benchmark",
-      "Acknowledge-before-AI upload backpressure & 2G interruption load tests",
-      "Hash-chained audit_events & WORM immutability tests"
+    "implemented": [
+      "apps/backend-ai/tests/test_inec_ingester.py (PU code normalization, 37 States / 774 LGAs / 8,809 Wards / 176,846 PUs invariants, non-destructive candidacy versioning, FK integrity)"
     ]
   },
   "decisions": {
@@ -180,10 +139,5 @@
     "map": "OpenStreetMap data + MapLibre; tile host behind CDN",
     "aiHosting": "Hybrid: PaddleOCR+OpenCV, OpenAI under zero-retention, self-hosted open-weight fallback via AI_PROVIDER_POLICY",
     "rawGpsAndDeviceHashRetention": "90 days after election unless investigation or legal hold; encrypted, keyed HMAC, auto-purged"
-  },
-  "migrations": [
-    "0001_votetrace_core",
-    "0002_hardening",
-    "0003_retention_and_holds"
-  ]
+  }
 }

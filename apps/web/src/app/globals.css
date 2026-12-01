@@ -1,0 +1,114 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Core Surfaces */
+  --vt-canvas: #131313;
+  --vt-surface-slate: #2d2d2d;
+  --vt-image-frame: #313131;
+
+  /* Nigerian Emerald & White Brand Ramp (147deg - 156deg smooth flow) */
+  --vt-forest-rail: #0B6E45;
+  --vt-flag-green: #008751;
+  --vt-emerald-border: #19B368;
+  --vt-naija-green: #2ED47A;
+  --vt-hover-green: #9CF5C8;
+  --vt-flag-white: #ffffff;
+  --vt-black: #000000;
+
+  /* Typography Neutrals */
+  --vt-text-primary: #ffffff;
+  --vt-text-muted: #e9e9e9;
+  --vt-text-secondary: #949494;
+  --vt-text-inverted: #131313;
+
+  /* Semantic Civic & Accessibility Tokens */
+  --vt-focus-cyan: #1eaedb;
+  --vt-status-empty: #2d2d2d;
+  --vt-status-received: #ffffff;
+  --vt-status-pending: #FFB020;
+  --vt-status-corroborated: #2ED47A;
+  --vt-status-conflict: #FF7A1A;
+  --vt-status-error: #FF6B5E;
+
+  /* shadcn/ui Bridge */
+  --background: var(--vt-canvas);
+  --foreground: var(--vt-text-primary);
+  --card: var(--vt-canvas);
+  --card-foreground: var(--vt-text-primary);
+  --popover: var(--vt-surface-slate);
+  --popover-foreground: var(--vt-text-primary);
+  --primary: var(--vt-naija-green);
+  --primary-foreground: var(--vt-black);
+  --secondary: var(--vt-flag-green);
+  --secondary-foreground: var(--vt-flag-white);
+  --muted: var(--vt-surface-slate);
+  --muted-foreground: var(--vt-text-secondary);
+  --accent: var(--vt-hover-green);
+  --accent-foreground: var(--vt-black);
+  --destructive: var(--vt-status-error);
+  --destructive-foreground: var(--vt-black);
+  --border: #ffffff;
+  --input: #949494;
+  --ring: var(--vt-focus-cyan);
+}
+
+@layer base {
+  html {
+    background-color: #131313;
+    color: #ffffff;
+    color-scheme: dark;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: #131313;
+    color: #ffffff;
+    font-feature-settings: "kern" 1, "liga" 1;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  *:focus-visible {
+    outline: 2px solid #1eaedb;
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .vt-link {
+    @apply text-vt-white transition-colors duration-150 ease-out hover:text-vt-hover no-underline;
+  }
+
+  .vt-btn-primary {
+    @apply inline-flex min-h-[44px] items-center justify-center rounded-feature bg-vt-green px-6 py-2.5 font-mono text-xs font-bold uppercase tracking-[1.5px] text-vt-black transition-all duration-150 ease-out hover:bg-white/20 hover:text-vt-white hover:ring-1 hover:ring-vt-hover active:bg-[#8c8c8c]/85;
+  }
+
+  .vt-btn-secondary {
+    @apply inline-flex min-h-[44px] items-center justify-center rounded-feature bg-vt-slate px-6 py-2.5 font-sans text-sm font-normal text-vt-muted transition-all duration-150 ease-out hover:bg-white/20 hover:text-vt-white hover:ring-1 hover:ring-[#c2c2c2];
+  }
+
+  .vt-btn-outline {
+    @apply inline-flex min-h-[44px] items-center justify-center rounded-pill border border-vt-green bg-transparent px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-[1.5px] text-vt-green transition-colors duration-150 ease-out hover:bg-vt-green hover:text-vt-black;
+  }
+
+  .vt-btn-flag-outline {
+    @apply inline-flex min-h-[44px] items-center justify-center rounded-promo border border-vt-flag bg-transparent px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-[1.5px] text-vt-white transition-colors duration-150 ease-out hover:bg-vt-flag hover:text-vt-white;
+  }
+
+  .vt-input {
+    @apply min-h-[44px] rounded-ledger border border-vt-secondary bg-vt-canvas px-3.5 py-2 font-sans text-[15px] text-vt-white placeholder:text-vt-secondary transition-colors duration-150 focus:border-vt-green focus:outline-none;
+  }
+
+  .vt-mono-label {
+    @apply font-mono text-[11px] font-bold uppercase tracking-[1.5px];
+  }
+
+  .vt-whisper-eyebrow {
+    @apply font-sans text-[18px] md:text-[19px] font-light tracking-[1.9px] text-vt-muted;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}

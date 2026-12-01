@@ -1,0 +1,6 @@
+{
+  "name": "@votetrace/db",
+  "version": "0.1.0",
+  "private": true,
+  "description": "VoteTrace Nigeria SQL migrations and official INEC electoral seed dataset"
+}

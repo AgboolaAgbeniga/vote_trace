@@ -1,0 +1,120 @@
+import { electoralRepo } from "@/lib/electoral-repo";
+import { PuExplorerClient } from "@/components/pu-explorer-client";
+
+export const metadata = {
+  title: "Polling-Unit Directory — VoteTrace Nigeria",
+};
+
+export default async function PollingUnitsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string; state_id?: string }>;
+}) {
+  const sp = await searchParams;
+  const states = electoralRepo.getStates();
+  const lgas = electoralRepo.getLocalGovernments();
+  const wards = electoralRepo.getWards();
+  const pollingUnits = electoralRepo.getPollingUnits();
+  const meta = electoralRepo.getMetadata();
+
+  const initialStateId = sp.state_id ? Number(sp.state_id) : undefined;
+
+  return (
+    <div className="mx-auto max-w-[1280px] px-6 py-12 lg:px-12">
+      <div className="border-b border-vt-slate pb-8">
+        <span className="vt-mono-label text-vt-green">
+          MODULE A · ELECTORAL GEOGRAPHY HIERARCHY
+        </span>
+        <h1 className="mt-2 font-display text-[48px] uppercase leading-[0.94] tracking-[1px] text-vt-white sm:text-[68px]">
+          NATIONAL POLLING-UNIT REGISTER
+        </h1>
+        <p className="mt-3 max-w-3xl font-sans text-base leading-relaxed text-vt-muted">
+          Navigate Nigeria&apos;s five-tier electoral structure across{" "}
+          <strong className="text-vt-white">36 States + FCT</strong>,{" "}
+          <strong className="text-vt-white">
+            {meta.nationalSummary.totalLocalGovernments} LGAs
+          </strong>
+          ,{" "}
+          <strong className="text-vt-white">
+            {meta.nationalSummary.totalWards.toLocaleString()} Wards
+          </strong>
+          , and{" "}
+          <strong className="text-vt-green">
+            {meta.nationalSummary.totalPollingUnits.toLocaleString()} Polling
+            Units
+          </strong>
+          .
+        </p>
+      </div>
+
+      <div className="mt-8">
+        <PuExplorerClient
+          states={states}
+          lgas={lgas}
+          wards={wards}
+          pollingUnits={pollingUnits}
+          initialQuery={sp.q ?? ""}
+          initialStateId={
+            initialStateId && !Number.isNaN(initialStateId)
+              ? initialStateId
+              : undefined
+          }
+        />
+      </div>
+
+      {/* Complete 36 States + FCT Official Register Table */}
+      <section className="mt-16 border-t border-vt-slate pt-12">
+        <span className="vt-mono-label text-vt-green">
+          COMPLETE FEDERATION DIRECTORY
+        </span>
+        <h2 className="mt-2 font-sans text-2xl font-bold text-vt-white sm:text-3xl">
+          All 36 Nigerian States & FCT Official Delimitation Totals
+        </h2>
+
+        <div className="mt-6 overflow-x-auto rounded-tile border border-vt-frame">
+          <table className="w-full border-collapse text-left">
+            <thead>
+              <tr className="border-b border-vt-frame bg-vt-slate font-mono text-[11px] uppercase tracking-[1.5px] text-vt-green">
+                <th className="px-4 py-3.5">INEC CODE</th>
+                <th className="px-4 py-3.5">STATE / TERRITORY</th>
+                <th className="px-4 py-3.5">CAPITAL</th>
+                <th className="px-4 py-3.5">GEOPOLITICAL ZONE</th>
+                <th className="px-4 py-3.5 text-right">LGAS</th>
+                <th className="px-4 py-3.5 text-right">WARDS / RAS</th>
+                <th className="px-4 py-3.5 text-right">POLLING UNITS</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-vt-frame font-sans text-sm">
+              {states.map((st) => (
+                <tr
+                  key={st.id}
+                  className="bg-vt-canvas transition-colors hover:bg-vt-slate/50"
+                >
+                  <td className="px-4 py-3 font-mono text-xs font-bold text-vt-green tabular-nums">
+                    {st.inecCode}
+                  </td>
+                  <td className="px-4 py-3 font-bold text-vt-white">
+                    {st.name}
+                  </td>
+                  <td className="px-4 py-3 text-vt-muted">{st.capital}</td>
+                  <td className="px-4 py-3 font-mono text-[11px] uppercase tracking-[1.3px] text-vt-secondary">
+                    {st.geopoliticalZone}
+                  </td>
+                  <td className="px-4 py-3 text-right font-mono text-xs text-vt-muted tabular-nums">
+                    {st.officialLgaCount}
+                  </td>
+                  <td className="px-4 py-3 text-right font-mono text-xs text-vt-muted tabular-nums">
+                    {st.officialWardCount.toLocaleString()}
+                  </td>
+                  <td className="px-4 py-3 text-right font-mono text-xs font-bold text-vt-white tabular-nums">
+                    {st.officialPuCount.toLocaleString()}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  );
+}

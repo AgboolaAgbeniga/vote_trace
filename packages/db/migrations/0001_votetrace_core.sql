@@ -72,6 +72,7 @@ CREATE TABLE users (
   id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE RESTRICT,
   email TEXT UNIQUE,
   phone TEXT UNIQUE,
+  auth_provider VARCHAR(32) NOT NULL DEFAULT 'EMAIL',
   email_verified_at TIMESTAMPTZ,
   phone_verified_at TIMESTAMPTZ,
   role user_role NOT NULL DEFAULT 'CITIZEN',
@@ -87,6 +88,46 @@ CREATE TABLE user_profiles (
   submission_count INT NOT NULL DEFAULT 0,
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+-- Automatically provision public.users & public.user_profiles on Google OAuth / Email / Phone sign-up
+CREATE OR REPLACE FUNCTION public.handle_new_auth_user()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER SET search_path = public
+AS $$
+DECLARE
+  v_provider VARCHAR(32);
+  v_display  VARCHAR(120);
+BEGIN
+  v_provider := upper(coalesce(NEW.raw_app_meta_data ->> 'provider', 'EMAIL'));
+  v_display  := coalesce(
+    NEW.raw_user_meta_data ->> 'full_name',
+    NEW.raw_user_meta_data ->> 'name',
+    split_part(coalesce(NEW.email, 'Citizen Reporter'), '@', 1)
+  );
+
+  INSERT INTO public.users (id, email, phone, auth_provider, email_verified_at, phone_verified_at)
+  VALUES (
+    NEW.id,
+    NEW.email,
+    NEW.phone,
+    v_provider,
+    NEW.email_confirmed_at,
+    NEW.phone_confirmed_at
+  )
+  ON CONFLICT (id) DO NOTHING;
+
+  INSERT INTO public.user_profiles (user_id, display_name)
+  VALUES (NEW.id, left(v_display, 120))
+  ON CONFLICT (user_id) DO NOTHING;
+
+  RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER trg_on_auth_user_created
+  AFTER INSERT ON auth.users
+  FOR EACH ROW EXECUTE FUNCTION public.handle_new_auth_user();
 
 -- =========================================================
 -- 4-7. ELECTORAL GEOGRAPHY HIERARCHY (PHASE 1)

@@ -22,6 +22,7 @@ VoteTrace Nigeria is a nationwide, politically neutral citizen election reportin
 - **Decoupled Data Adapter (`apps/web/src/lib/electoral-repo.ts`):** Serves Phase 1 queries from `nigeria-electoral-seed.json` while `NEXT_PUBLIC_SUPABASE_URL` is unset, allowing immediate development and testing before Supabase provisioning in Phase 2.
 
 ## 3. Core Architectural Invariants & Final Decisions
+- **Fast Citizen Onboarding (Google OAuth + Email/Phone):** Mandatory authentication before confirming submissions supports **1-tap Google Sign-Up / Sign-In (OAuth 2.0 PKCE)** alongside Email/Password and Phone OTP, auto-provisioning `users` and `user_profiles` while keeping all personal identifiers strictly private.
 - **Three Supported Reporting Modes:** `MANUAL_ONLY`, `PHOTO_ONLY` (JPEG, PNG, HEIC conversion, PDF), and `COMBINED` (preferred workflow).
 - **Versioned Candidacies:** Withdrawals, substitutions, and court-ordered candidate changes append versioned rows in `candidacies` without overwriting historical records.
 - **Strict Separation of Records:** `party_vote_records` tags every tally row by `source` (`MANUAL_ENTRY`, `AI_EXTRACTED`, `OFFICIAL_INEC`, `OFFICIAL_COLLATION`) so AI extractions never mutate citizen manual entries and citizen reports never mix with official INEC figures.

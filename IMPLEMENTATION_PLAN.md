@@ -20,7 +20,7 @@
 | **UI & Design System** | **Tailwind CSS, shadcn/ui, `DESIGN.md`** | `#131313` editorial dark canvas, Nigerian green-and-white (`#008751` / `#2ED47A` / `#ffffff`) accent flow, `EvidenceStream` timeline, pill geometry, and accessible status tokens. |
 | **Backend APIs** | **FastAPI (Python) & Next.js API Route Handlers** | Versioned `/api/v1/*` REST APIs; independent horizontal scaling between citizen write ingestion, AI services, and public read dashboards. |
 | **Database & Geospatial** | **PostgreSQL 16 / Supabase (`PostGIS`, `pg_trgm`, `pgcrypto`)** | 22-table relational core + hardening/retention tables, spatial polling-unit queries, strict Row-Level Security (RLS), and append-only `audit_events`. |
-| **Authentication** | **Supabase Auth** | Email + Phone Number registration, OTP verification, session management, RBAC for Citizens, Independent Reviewers, Auditors, and Admins. |
+| **Authentication** | **Supabase Auth (Google OAuth + Email + Phone OTP)** | 1-tap Sign up / Sign in with Google (PKCE), Email/Password, and Phone OTP verification; RBAC for Citizens, Independent Reviewers, Auditors, and Admins. |
 | **Image & OCR Pipeline** | **Python 3.12, OpenCV, PaddleOCR** | Perspective deskewing, CLAHE low-light enhancement, quality gating, perceptual hashing (`pHash`), and table/layout OCR for `Form EC8A`+. |
 | **AI & Vision / Assistant** | **Hybrid: OpenAI API (Zero-Retention) + Self-Hosted Open-Weight Fallback** | Multimodal `Form EC8A` cross-verification, neutral discrepancy explanations, and citation-locked `/api/v1/assistant/query` analytics agent. |
 | **Background Queues** | **Redis & Celery** | Asynchronous decoupling so uploads are acknowledged, hashed, and preserved *before* AI extraction runs; isolates election-night queue spikes. |
@@ -242,6 +242,7 @@ CREATE TABLE users (
   id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE RESTRICT,
   email TEXT UNIQUE,
   phone TEXT UNIQUE,
+  auth_provider VARCHAR(32) NOT NULL DEFAULT 'EMAIL', -- 'GOOGLE', 'EMAIL', 'PHONE'
   email_verified_at TIMESTAMPTZ,
   phone_verified_at TIMESTAMPTZ,
   role user_role NOT NULL DEFAULT 'CITIZEN',
@@ -624,12 +625,14 @@ Every non-negotiable engineering rule from Section 5 is enforced across UI, API,
 All endpoints enforce JSON Schema / Pydantic / Zod validation, cursor pagination (`?cursor=&limit=50`), standard problem-details errors (`RFC 9457`), and tiered rate limiting.
 
 ### 4.1 Authentication, User Profile & Saved Polling Units
-- `POST /api/v1/auth/register` — Register via email + phone + password; triggers Supabase email & SMS OTP verification.
-- `POST /api/v1/auth/login` — Authenticate and issue JWT session tokens.
-- `GET /api/v1/users/me` — Return `users` + `user_profiles` + verification badge + submission count.
-- `GET /api/v1/users/me/polling-units` — List saved `user_polling_units` (primary default first, hydrated with State/LGA/Ward/PU names & codes).
-- `POST /api/v1/users/me/polling-units` — Save default polling unit during onboarding or settings.
-- `PATCH /api/v1/users/me/polling-units/{id}` — Update saved polling unit preference without affecting past `result_submissions`.
+- `POST /api/v1/auth/oauth/google` - Initiate 1-tap Google OAuth (PKCE) sign-up / sign-in for rapid citizen onboarding.
+- `GET /api/v1/auth/callback` - Exchange OAuth PKCE code for session, sync `users` + `user_profiles` (auto-marking Google-verified email), and route new users directly to Saved Polling-Unit onboarding (`/onboarding`).
+- `POST /api/v1/auth/register` - Register via email + phone + password; triggers Supabase email & SMS OTP verification.
+- `POST /api/v1/auth/login` - Authenticate via email/phone + password or OTP and issue JWT session tokens.
+- `GET /api/v1/users/me` - Return `users` + `user_profiles` + verification badge + submission count.
+- `GET /api/v1/users/me/polling-units` - List saved `user_polling_units` (primary default first, hydrated with State/LGA/Ward/PU names & codes).
+- `POST /api/v1/users/me/polling-units` - Save default polling unit during onboarding or settings.
+- `PATCH /api/v1/users/me/polling-units/{id}` - Update saved polling unit preference without affecting past `result_submissions`.
 
 ### 4.2 Electoral Geography & Search
 - `GET /api/v1/states` — List all 36 States + FCT (CDN cached).
@@ -710,7 +713,7 @@ flowchart TD
 | Schedule | Phase | Core Engineering Deliverables & Exit Gate | Priority Alignment |
 | :--- | :--- | :--- | :--- |
 | **Weeks 1–2** | **Phase 0 & Phase 1:** Discovery + National Electoral Data Infrastructure | Monorepo (`apps/web`, `apps/api` / `apps/ai-service`, `packages/db`), CI/CD, UI wireframes; Python INEC data ingester loading 36 States + FCT, 774 LGAs, ~8,809 Wards, ~176,846 Polling Units, Parties, and versioned `candidacies`; public Geography/Party/Candidate search APIs live. | Foundation |
-| **Weeks 3–4** | **Phase 2:** Auth, Profiles & Saved Polling Units | Supabase Auth (Email + Phone OTP), `users` / `user_profiles` / `user_polling_units`, onboarding saved-PU selector, 1-tap *"Use saved polling unit"* vs *"Choose another polling unit"* toggle, optional supplementary GPS capture. | Priority 2 (Reporting Simplicity) |
+| **Weeks 3–4** | **Phase 2:** Auth, Profiles & Saved Polling Units | Supabase Auth (**1-tap Google OAuth**, Email/Password, and Phone OTP), `users` / `user_profiles` / `user_polling_units`, onboarding saved-PU selector, 1-tap *"Use saved polling unit"* vs *"Choose another polling unit"* toggle, optional supplementary GPS capture. | Priority 2 (Reporting Simplicity) |
 | **Weeks 5–7** | **Phase 3:** Election Result Reporting Engine *(Working Reporting MVP Milestone)* | Election-specific form templates (`Presidential`, `Governorship`, `Senatorial`, `House of Reps`, `State Assembly`); Manual, Photo-only (JPEG/PNG/HEIC/PDF + client blur/dark/crop preview checks), and Combined workflows; non-destructive math validator; Confirmation summary; WORM S3 upload + SHA-256 Submission Receipt & shareable link. | **Priority 1 (Evidence Preservation)** & **Priority 2** |
 | **Weeks 8–9** | **Phase 4:** AI Document Processing & Verification | Redis + Celery worker pool, ClamAV scan, OpenCV deskew, PaddleOCR + OpenAI Vision `Form EC8A` extractor, Manual-vs-AI comparator, independence-weighted multi-submission consensus report, and RBAC Human Review Portal (`reviewer_assignments`). | **Priority 3 (AI-Assisted Verification)** |
 | **Weeks 10–11** | **Phase 5:** Public Election Dashboard & Interactive Map | National → State → LGA → Ward → Polling-Unit Detail pages (`DESIGN.md` `EvidenceStream` & Nigerian green-and-white tokens); OpenStreetMap + MapLibre GL 5-state clustered map; side-by-side evidence viewer; downloadable polling-unit evidence packages; Edge CDN caching. | **Priority 4 (Public Transparency)** |
@@ -1086,7 +1089,8 @@ These decisions resolve the five outstanding questions from the previous review.
 | 7 | Device hash retention | 90 days after the relevant election, subject to active investigation or legal hold |
 
 ### 14.1 Guest Submissions and Authentication
-- Users must authenticate before creating a **confirmed** result submission. Registration is low-friction; phone OTP is supported where appropriate.
+- Users must authenticate before creating a **confirmed** result submission. Registration prioritizes fast, low-friction onboarding: **1-tap Google Sign-Up / Sign-In (OAuth 2.0 PKCE)** alongside email/password and phone OTP verification.
+- Google OAuth sign-ups automatically populate `users` (with pre-verified email timestamp) and `user_profiles`, routing first-time citizens straight to Saved Polling-Unit selection while keeping all personal identifiers strictly hidden from public pages and public APIs.
 - Anonymous visitors can use public dashboards, maps, published reports and electoral information without registering.
 - A saved polling-unit profile is a convenience. It is **not** proof of physical presence at that polling unit.
 

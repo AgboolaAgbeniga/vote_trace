@@ -23,7 +23,7 @@
         "Local Validated INEC Seed Adapter (packages/db/seed/nigeria-electoral-seed.json)"
       ],
       "authentication": [
-        "Supabase Auth (Email + Phone OTP + RBAC — Phase 2)"
+        "Supabase Auth (1-tap Google OAuth PKCE + Email + Phone OTP + RBAC - Phase 2)"
       ],
       "ai_and_cv": [
         "Python 3.12+",
@@ -133,7 +133,7 @@
     ]
   },
   "decisions": {
-    "guestSubmissions": "Mandatory registration to submit; public browsing open",
+    "guestSubmissions": "Mandatory registration to submit (1-tap Google OAuth, Email, or Phone OTP); public browsing open",
     "evidenceStorage": "AWS S3 versioning + Object Lock Compliance; separate staging (30d lifecycle) and public-derivatives buckets",
     "evidenceRetention": "7 years minimum (legal review); drafts 30 days; temp files 30 days; legal hold until released",
     "map": "OpenStreetMap data + MapLibre; tile host behind CDN",

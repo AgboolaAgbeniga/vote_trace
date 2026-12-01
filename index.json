@@ -1,0 +1,138 @@
+{
+  "project": {
+    "name": "VoteTrace Nigeria",
+    "category": "AI-Powered Electoral Transparency and Citizen Reporting Infrastructure",
+    "targetElectionCycle": "2027 Nigerian General Elections",
+    "status": "unified_specification_complete_ready_for_phase_1",
+    "scheduleWeeks": 15,
+    "stack": {
+      "frontend": ["Next.js (App Router)", "React", "TypeScript", "Tailwind CSS", "shadcn/ui", "PWA"],
+      "backend": ["FastAPI (Python)", "Next.js API Route Handlers"],
+      "database": ["PostgreSQL 16 / Supabase", "PostGIS", "pg_trgm", "pgcrypto"],
+      "authentication": ["Supabase Auth (Email + Phone OTP + RBAC)"],
+      "ai_and_cv": ["Python 3.12", "PaddleOCR", "OpenCV", "OpenAI API (Structured Vision + Grounded Assistant)"],
+      "backgroundProcessing": ["Redis", "Celery"],
+      "storage": ["S3-Compatible Object Storage (WORM Object Lock + Malware Scanning + Public Derivatives)"],
+      "maps": ["Mapbox GL JS / OpenStreetMap"],
+      "deployment": ["Containerized Cloud Infrastructure + Automated GitHub Actions CI/CD + Edge CDN/WAF"]
+    }
+  },
+  "docs": {
+    "implementationPlan": "IMPLEMENTATION_PLAN.md",
+    "specification": "docs/IMPLEMENTATION_SPEC.md",
+    "architecture": "architecture.md",
+    "agentRules": ".agents/AGENTS.md"
+  },
+  "plannedWorkspaces": {
+    "web": "apps/web",
+    "backendAi": "apps/backend-ai",
+    "db": "packages/db",
+    "shared": "packages/shared",
+    "infra": "infra"
+  },
+  "phases": {
+    "phase_0": "Product Discovery & Technical Planning (Week 1)",
+    "phase_1": "National Electoral Data Infrastructure — Official INEC Geography, Parties & Versioned Candidacies (Weeks 1-2)",
+    "phase_2": "User Authentication & Saved Polling-Unit Profiles (Weeks 3-4)",
+    "phase_3": "Election Result Reporting Engine — Manual, Photo & Combined Modes + Receipts (Weeks 5-7, Reporting MVP)",
+    "phase_4": "AI Document Processing, Manual-vs-AI, Multi-Submission Consensus & Human Review Queue (Weeks 8-9)",
+    "phase_5": "Public Election Dashboard, Hierarchy Drill-Downs & Interactive Map (Weeks 10-11)",
+    "phase_6": "Official INEC Ingestion & Multi-Level Discrepancy Engine (Week 12)",
+    "phase_7": "Grounded Conversational AI Election Assistant & Analytics (Week 13)",
+    "phase_8": "Security Hardening, Performance/Queue Load Testing & Independent Audit (Week 14)",
+    "phase_9": "Pilot Deployment, Nationwide Rollout & Election-Day Command Centre (Week 15 + Pre-2027)"
+  },
+  "appFlow": {
+    "onboardingAndSavedPU": "Register (Email/Phone OTP) -> Save Preferred PU in user_polling_units -> Auto-populate on Submit ('Use saved PU' vs 'Choose another PU')",
+    "resultReporting": "Select Election Category -> Load Participating Parties/Candidacies & Form Template -> Submit via MANUAL_ONLY | PHOTO_ONLY | COMBINED -> Dynamic Math & Image Preview Validation (Never Auto-Alter) -> Confirmation Summary -> Immediate Receipt + Async Celery Enqueue",
+    "aiVerificationAndReview": "Malware Scan & HEIC/PDF Normalization -> OpenCV Deskew -> PaddleOCR + OpenAI Vision Extraction -> Manual-vs-AI Comparison (Preserving Both) -> Independence-Weighted Multi-Submission Consensus -> Human Review Queue (reviewer_assignments)",
+    "inecReconciliation": "Ingest Official INEC PU & Collation Docs (PU/Ward/LGA/State/National) -> Detect Vote Changes, Missing/Duplicate Records, Geo/Version Diffs -> Generate Discrepancy Reports with Neutral AI Explanation",
+    "aiElectionAssistant": "POST /api/v1/assistant/query -> OpenAI Read-Only Grounded SQL/Analytics Tools -> Cited Records + Missing/Unverified Data Disclaimers"
+  },
+  "dataShape": {
+    "coreEntities22": [
+      "users",
+      "user_profiles",
+      "user_polling_units",
+      "states",
+      "local_governments",
+      "wards",
+      "polling_units",
+      "elections",
+      "political_parties",
+      "candidates",
+      "candidacies",
+      "result_submissions",
+      "result_documents",
+      "extracted_results",
+      "party_vote_records",
+      "verification_records",
+      "discrepancy_reports",
+      "official_inec_results",
+      "collation_records",
+      "audit_events",
+      "reviewer_assignments",
+      "notifications"
+    ],
+    "supportingTables": [
+      "constituencies"
+    ]
+  },
+  "apiEndpointsV1": {
+    "authAndProfiles": [
+      "POST /api/v1/auth/register",
+      "POST /api/v1/auth/login",
+      "GET /api/v1/users/me",
+      "GET /api/v1/users/me/polling-units",
+      "POST /api/v1/users/me/polling-units",
+      "PATCH /api/v1/users/me/polling-units/{id}"
+    ],
+    "geography": [
+      "GET /api/v1/states",
+      "GET /api/v1/lgas",
+      "GET /api/v1/wards",
+      "GET /api/v1/polling-units",
+      "GET /api/v1/polling-units/search"
+    ],
+    "electionsAndCandidates": [
+      "GET /api/v1/elections",
+      "GET /api/v1/elections/{id}/parties",
+      "GET /api/v1/elections/{id}/candidates",
+      "GET /api/v1/parties",
+      "GET /api/v1/candidates"
+    ],
+    "reporting": [
+      "POST /api/v1/submissions",
+      "POST /api/v1/submissions/{id}/documents",
+      "GET /api/v1/submissions/{id}",
+      "GET /api/v1/users/me/submissions",
+      "POST /api/v1/submissions/{id}/confirm"
+    ],
+    "publicResultsAndVerification": [
+      "GET /api/v1/results",
+      "GET /api/v1/results/polling-unit/{id}",
+      "GET /api/v1/results/state/{id}",
+      "GET /api/v1/results/lga/{id}",
+      "GET /api/v1/verification/{submission_id}",
+      "GET /api/v1/discrepancies",
+      "GET /api/v1/discrepancies/{id}"
+    ],
+    "assistant": [
+      "POST /api/v1/assistant/query"
+    ]
+  },
+  "prompts": {
+    "ec8aExtraction": "Planned in apps/backend-ai/app/cv_ocr/ — OpenAI Structured Vision paired with PaddleOCR tokens to extract Form EC8A header, accreditation, and party votes without overwriting manual entries.",
+    "discrepancyNeutralSummary": "Planned in apps/backend-ai/app/reconciliation/ — Factual description of numerical/documentary deltas without concluding electoral fraud.",
+    "electionAssistantSystemPrompt": "Planned in apps/backend-ai/app/assistant/ — Strictly grounded in read-only platform records with mandatory citations and incomplete-data disclaimers; never projects winners."
+  },
+  "tests": {
+    "planned": [
+      "15 Critical Reporting Rules automated enforcement suite",
+      "Dynamic form math & election-specific template validation tests",
+      "PaddleOCR + OpenAI Vision Form EC8A accuracy benchmark",
+      "Acknowledge-before-AI upload backpressure & 2G interruption load tests",
+      "Hash-chained audit_events & WORM immutability tests"
+    ]
+  }
+}

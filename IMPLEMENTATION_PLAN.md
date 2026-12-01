@@ -790,15 +790,19 @@ REVOKE ALL ON SCHEMA private_security FROM anon, authenticated;
 
 CREATE TABLE private_security.submission_location (
   submission_id UUID PRIMARY KEY REFERENCES result_submissions(id) ON DELETE RESTRICT,
-  gps_latitude NUMERIC(9,6),
-  gps_longitude NUMERIC(9,6),
+  gps_encrypted BYTEA,                   -- envelope-encrypted {lat,lng}; KMS-managed key
+  encryption_key_id TEXT,
   accuracy_meters NUMERIC(8,1),
-  device_fingerprint_hash CHAR(64),      -- salted HMAC, not reversible
-  ip_asn_hash CHAR(64),                  -- salted HMAC of ASN/subnet
-  captured_at TIMESTAMPTZ
+  device_fingerprint_hash CHAR(64),      -- keyed HMAC, per-election key; not reversible
+  ip_asn_hash CHAR(64),                  -- keyed HMAC of ASN/subnet
+  captured_at TIMESTAMPTZ,
+  consent_text_version TEXT,             -- which location explanation the user saw
+  consent_at TIMESTAMPTZ,
+  purged_at TIMESTAMPTZ,
+  purge_reason TEXT
 );
 -- Public tables keep only distance_to_pu_meters + location_status.
--- Raw-coordinate retention period is set by the privacy/legal review (Phase 8).
+-- Raw coordinates and device hashes are purged 90 days after the election unless a legal hold applies (Section 14.5).
 
 -- =========================================================
 -- B. CONSTRAINTS REPLACING FREE-TEXT STATUS COLUMNS
@@ -973,7 +977,7 @@ CREATE POLICY auditor_audit_read ON audit_events FOR SELECT USING (
 
 ### 9.2 Integrity chain
 1. Client SHA-256 is compared with the server-recomputed SHA-256 on commit. A mismatch rejects the upload and asks for a retry; the bad copy is never stored as evidence.
-2. Originals are written to object storage with **Object Lock (compliance mode)**; the retention period is set by the legal review (the plan assumes it covers the full petition and appeal window).
+2. Originals are written to object storage with **Object Lock (compliance mode)**; retention is a minimum of seven years (Section 14.2), subject to legal review.
 3. Hashes of newly stored documents and `audit_events` checkpoints are batched into a **Merkle tree** on a schedule. The root is timestamped with an **RFC 3161** trusted timestamp authority and published, so any third party can prove a document existed at time *T* unchanged.
 4. Audit checkpoints (latest `event_hash`) are copied to an independent backup location outside the primary database account (Phase 8 "independent backups and integrity checkpoints").
 5. Public images are re-encoded derivatives with EXIF/GPS/device metadata stripped. The original stays in the locked bucket.
@@ -1059,7 +1063,7 @@ Language rules: every record carries a neutral `ai_explanation` that states the 
 - No NIN or national ID is collected. Phone numbers are stored only to deliver OTP and for abuse control.
 - The public share link exposes the submission, not the person.
 
-**Raw GPS and device data** live only in `private_security.submission_location` and are deleted after the retention period the privacy review sets. The public record keeps only distance and a location status.
+**Raw GPS and device data** live only in `private_security.submission_location` and are purged 90 days after the election unless a legal hold applies (Section 14.5). The public record keeps only distance and a location status.
 
 **AI vendor handling:** images sent to the OpenAI API must use zero-data-retention or equivalent no-training terms confirmed in the contract before any real result sheet is processed. The model name is configuration (`OPENAI_VISION_MODEL`), not hard-coded, and the extraction prompt and model version are recorded on every `extracted_results` row (`ocr_engine_version`). A self-hosted vision model remains the fallback if those terms cannot be met.
 
@@ -1067,10 +1071,224 @@ Language rules: every record carries a neutral `ai_explanation` that states the 
 
 ---
 
-## 14. Open Decisions for the Owner
+## 14. Final Architectural Decisions
 
-1. **Guest submissions:** keep mandatory registration (current), or also allow an unregistered "quick report" that is clearly marked lower-trust?
-2. **Storage provider** for Object Lock (AWS S3 compliance mode, or an S3-compatible provider with equivalent legal-hold guarantees) and the retention period.
-3. **Map provider:** OpenStreetMap with MapLibre (no per-load fees) or Mapbox.
-4. **AI hosting:** OpenAI under zero-retention terms, or self-hosted open-weights vision models.
-5. **Raw GPS retention period** after the election.
+These decisions resolve the five outstanding questions from the previous review. They supersede the earlier "Open Decisions" list and are reflected in the schema, API, storage configuration and operations below.
+
+| No. | Decision area | Adopted decision |
+| :-- | :--- | :--- |
+| 1 | Guest submissions | Mandatory registration for result submissions; public browsing remains open |
+| 2 | Evidence storage | AWS S3 with versioning and Object Lock Compliance mode |
+| 3 | Evidence retention | Seven-year minimum proposed retention for confirmed election evidence, subject to legal review |
+| 4 | Map provider | OpenStreetMap data with MapLibre |
+| 5 | AI hosting | Hybrid: PaddleOCR, OpenCV, OpenAI under approved zero-retention terms, and self-hosted open-weight models where appropriate |
+| 6 | Raw GPS retention | 90 days after the relevant election, subject to active investigation or legal hold |
+| 7 | Device hash retention | 90 days after the relevant election, subject to active investigation or legal hold |
+
+### 14.1 Guest Submissions and Authentication
+- Users must authenticate before creating a **confirmed** result submission. Registration is low-friction; phone OTP is supported where appropriate.
+- Anonymous visitors can use public dashboards, maps, published reports and electoral information without registering.
+- A saved polling-unit profile is a convenience. It is **not** proof of physical presence at that polling unit.
+
+### 14.2 Evidence Storage and Retention
+Confirmed evidence is stored in versioned S3 with Object Lock **Compliance** mode, subject to legal, contractual and operational approval. Originals are preserved; corrections, reprocessing and verification updates create new records.
+
+| Data | Retention |
+| :--- | :--- |
+| Confirmed election evidence and audit history | 7 years minimum, subject to legal review |
+| Unconfirmed drafts | 30 days after last activity |
+| Temporary processing files | 30 days maximum |
+| Evidence under legal hold | Until formally released |
+
+Public access to evidence is controlled independently of storage retention.
+
+**Storage layout that follows from these decisions**
+
+| Bucket | Purpose | Configuration |
+| :--- | :--- | :--- |
+| `evidence` (own AWS account) | Confirmed originals | Versioning on; Object Lock Compliance with default 7-year retention; SSE-KMS; block public access; replicated to a second Object Lock bucket in another region |
+| `staging` | Draft uploads and temporary processing files | SSE-KMS; lifecycle expiry at 30 days; block public access |
+| `public-derivatives` | EXIF-stripped preview copies served by CDN | Can be removed or replaced at any time without touching `evidence` |
+
+- A file is written to `evidence` only when its submission is **confirmed**, after the malware scan, so nothing unconfirmed or infected is ever locked. Drafts live in `staging` and expire.
+- Compliance mode cannot be shortened or removed, even by the account root user, until retention ends. If content that must not be retained (for example unlawful material) is uploaded and confirmed, it cannot be deleted. The recourse is to set `public_access_state` to `TAKEN_DOWN` and restrict internal access. The legal review must approve this procedure and the 7-year period against NDPA 2023 data-minimisation duties before launch.
+- A legal hold sets the S3 **Legal Hold** flag on the affected objects (independent of retention dates) and a row in `legal_holds`. Release removes both.
+
+### 14.3 Mapping Infrastructure
+- MapLibre GL with OpenStreetMap data. A tile host (hosted provider or self-hosted vector tiles) is chosen on usage, availability, coverage, licensing and cost, and is kept behind the CDN so it can be swapped.
+- The map layer supports polling-unit points, ward, LGA and state boundaries, submission density and discrepancy overlays. Official polling-unit coordinates come from the electoral database, not from OSM.
+
+### 14.4 AI Infrastructure
+- PaddleOCR and OpenCV prepare images and extract layout and text.
+- OpenAI services may support document interpretation and the election assistant, **only** under approved zero-retention terms and after data-protection review.
+- Self-hosted open-weight vision models handle workloads that need tighter control of data. A routing setting (`AI_PROVIDER_POLICY`) chooses the provider per workload, so a document-processing job can be moved off OpenAI without code changes.
+- Deterministic application code performs all arithmetic validation and consistency rules. Models never decide these.
+- AI output is a recommendation or an extraction that needs validation. AI never silently modifies an original submission, never certifies a result, and never declares malpractice.
+
+### 14.5 GPS and Device Identifier Retention
+Raw GPS and device identifiers are sensitive security-related personal data. Default retention is **90 days after the relevant election**; exceptions apply only for an active investigation, a documented security incident or a valid legal hold.
+
+The system will:
+- Collect the minimum, and explain location collection to the user before asking (consent text version is recorded).
+- Encrypt raw location data (application-level envelope encryption, KMS-managed keys).
+- Restrict access by role; no public role can read it.
+- Use **keyed HMAC** identifiers, with a key per election. Deleting the key after retention makes any surviving hashes unlinkable.
+- Delete automatically after the retention period (scheduled purge below).
+- Keep only the derived result (`distance_to_pu_meters`, `location_status`) where there is a lawful purpose.
+- Never display raw coordinates or device identifiers publicly.
+
+### 14.6 Where Each Decision Is Implemented
+
+| Decision | Schema | API / services | Operations |
+| :--- | :--- | :--- | :--- |
+| Mandatory registration | `result_submissions.user_id NOT NULL`; no guest path | Confirm endpoints require JWT; public `GET /results*` stay anonymous | OTP provider and abuse limits |
+| S3 Object Lock | `result_documents.evidence_retain_until`, `public_access_state` | Promote staging file to `evidence` at confirm | Bucket policy, replication, access reviews |
+| 7-year retention and legal hold | `legal_holds`, `evidence_retain_until` | `GET/POST /api/v1/admin/legal-holds`, `POST /api/v1/admin/legal-holds/{id}/release` (AUDITOR/ADMIN) | Hold register, release approvals |
+| Drafts 30 days | `last_activity_at`, `draft_payload`, `draft_uploads` | Document upload writes to staging only | Scheduled `purge_stale_drafts()`, staging lifecycle |
+| 90-day GPS and device hash | Encrypted `private_security.submission_location` with `purged_at` | Location consent captured in submission payload | Scheduled `purge_expired_private_location()`, key deletion |
+| Map | none | MapLibre client; tile host behind CDN | Tile provider review |
+| Hybrid AI | `extracted_results.ocr_engine_version` | `AI_PROVIDER_POLICY` routing | Vendor terms, DPIA |
+
+Retention periods and external service arrangements must go through Nigerian legal and data-protection review **before the nationwide pilot**.
+
+### 14.7 Migration `0003_retention_and_holds.sql`
+
+```sql
+-- Drafts: editable and expirable. Confirmed data stays frozen (see guard trigger below).
+ALTER TABLE result_submissions
+  ADD COLUMN last_activity_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  ADD COLUMN draft_payload JSONB;       -- unconfirmed form values live here, not in party_vote_records
+
+-- party_vote_records and result_documents rows are written only at confirm.
+-- Until then, uploads are tracked against the staging bucket:
+CREATE TABLE draft_uploads (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  submission_id UUID NOT NULL REFERENCES result_submissions(id) ON DELETE CASCADE,
+  staging_key TEXT UNIQUE NOT NULL,
+  sha256_hash CHAR(64) NOT NULL,
+  mime_type VARCHAR(60) NOT NULL,
+  file_size_bytes BIGINT NOT NULL,
+  client_quality_warnings JSONB DEFAULT '[]'::jsonb,
+  uploaded_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+ALTER TABLE notifications
+  DROP CONSTRAINT notifications_related_submission_id_fkey,
+  ADD CONSTRAINT notifications_related_submission_id_fkey
+    FOREIGN KEY (related_submission_id) REFERENCES result_submissions(id) ON DELETE SET NULL;
+
+-- Allow deleting DRAFT submissions only; confirmed submissions stay undeletable (Rule 11).
+CREATE OR REPLACE FUNCTION guard_result_submissions() RETURNS trigger
+LANGUAGE plpgsql AS $$
+BEGIN
+  IF TG_OP = 'DELETE' THEN
+    IF OLD.status <> 'DRAFT' THEN
+      RAISE EXCEPTION 'Confirmed submissions cannot be deleted, including conflicting ones';
+    END IF;
+    RETURN OLD;
+  END IF;
+  IF OLD.status <> 'DRAFT' AND (
+       NEW.user_id IS DISTINCT FROM OLD.user_id
+    OR NEW.election_id IS DISTINCT FROM OLD.election_id
+    OR NEW.polling_unit_id IS DISTINCT FROM OLD.polling_unit_id
+    OR NEW.evidence_reference_no IS DISTINCT FROM OLD.evidence_reference_no
+    OR NEW.server_received_at IS DISTINCT FROM OLD.server_received_at
+    OR NEW.manual_accredited_voters IS DISTINCT FROM OLD.manual_accredited_voters
+    OR NEW.manual_valid_votes IS DISTINCT FROM OLD.manual_valid_votes
+    OR NEW.manual_rejected_votes IS DISTINCT FROM OLD.manual_rejected_votes
+    OR NEW.manual_total_votes_cast IS DISTINCT FROM OLD.manual_total_votes_cast
+    OR NEW.manual_extra_fields IS DISTINCT FROM OLD.manual_extra_fields) THEN
+    RAISE EXCEPTION 'Confirmed submission is frozen; create a submission_revisions record instead';
+  END IF;
+  RETURN NEW;
+END $$;
+
+-- Evidence retention and public-access control (independent of each other)
+ALTER TABLE result_documents
+  ADD COLUMN evidence_retain_until DATE NOT NULL DEFAULT ((current_date + INTERVAL '7 years')::date),
+  ADD COLUMN public_access_state TEXT NOT NULL DEFAULT 'PUBLIC'
+    CHECK (public_access_state IN ('PUBLIC','RESTRICTED','TAKEN_DOWN'));
+
+-- Legal holds. SCOPE is limited to what the purge logic can match; ward/LGA/state holds
+-- are expanded to POLLING_UNIT holds by the API when created.
+CREATE TYPE legal_hold_scope AS ENUM ('SUBMISSION','POLLING_UNIT','ELECTION');
+CREATE TABLE legal_holds (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  scope legal_hold_scope NOT NULL,
+  scope_id UUID NOT NULL,
+  election_id UUID REFERENCES elections(id),        -- optional narrowing for POLLING_UNIT
+  reason TEXT NOT NULL,
+  authority_reference TEXT,                         -- court order / investigation ref
+  placed_by UUID NOT NULL REFERENCES users(id),
+  placed_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  released_by UUID REFERENCES users(id),
+  released_at TIMESTAMPTZ,
+  release_reason TEXT
+);
+CREATE INDEX idx_active_holds ON legal_holds(scope, scope_id) WHERE released_at IS NULL;
+ALTER TABLE legal_holds ENABLE ROW LEVEL SECURITY;  -- AUDITOR/ADMIN policies only
+
+-- Holds are never deleted or rewritten; only the release fields may be set, once.
+CREATE OR REPLACE FUNCTION guard_legal_holds() RETURNS trigger
+LANGUAGE plpgsql AS $$
+BEGIN
+  IF TG_OP = 'DELETE' THEN RAISE EXCEPTION 'Legal holds cannot be deleted'; END IF;
+  IF OLD.released_at IS NOT NULL
+     OR NEW.scope IS DISTINCT FROM OLD.scope OR NEW.scope_id IS DISTINCT FROM OLD.scope_id
+     OR NEW.reason IS DISTINCT FROM OLD.reason OR NEW.placed_by IS DISTINCT FROM OLD.placed_by
+     OR NEW.placed_at IS DISTINCT FROM OLD.placed_at THEN
+    RAISE EXCEPTION 'Legal holds are append-only; only a one-time release is allowed';
+  END IF;
+  RETURN NEW;
+END $$;
+CREATE TRIGGER trg_legal_holds_guard
+  BEFORE UPDATE OR DELETE ON legal_holds FOR EACH ROW EXECUTE FUNCTION guard_legal_holds();
+
+-- 90-day purge of raw GPS and device identifiers, skipping anything under an active hold.
+CREATE OR REPLACE FUNCTION purge_expired_private_location() RETURNS integer
+LANGUAGE plpgsql SECURITY DEFINER AS $$
+DECLARE n integer;
+BEGIN
+  UPDATE private_security.submission_location l
+     SET gps_encrypted = NULL, accuracy_meters = NULL,
+         device_fingerprint_hash = NULL, ip_asn_hash = NULL,
+         purged_at = now(), purge_reason = 'RETENTION_EXPIRED'
+    FROM result_submissions s
+    JOIN elections e ON e.id = s.election_id
+   WHERE l.submission_id = s.id
+     AND l.purged_at IS NULL
+     AND e.election_date + 90 < current_date
+     AND NOT EXISTS (
+       SELECT 1 FROM legal_holds h
+        WHERE h.released_at IS NULL AND (
+              (h.scope = 'SUBMISSION'   AND h.scope_id = s.id)
+           OR (h.scope = 'POLLING_UNIT' AND h.scope_id = s.polling_unit_id
+               AND (h.election_id IS NULL OR h.election_id = s.election_id))
+           OR (h.scope = 'ELECTION'     AND h.scope_id = s.election_id)));
+  GET DIAGNOSTICS n = ROW_COUNT;
+  INSERT INTO audit_events(actor_type, entity_table, entity_id, action, new_state)
+  VALUES ('SYSTEM', 'private_security.submission_location', gen_random_uuid(),
+          'RETENTION_PURGE', jsonb_build_object('rows_purged', n));
+  RETURN n;
+END $$;
+
+-- 30-day purge of stale drafts (their staging files also expire by S3 lifecycle rule).
+CREATE OR REPLACE FUNCTION purge_stale_drafts() RETURNS integer
+LANGUAGE plpgsql SECURITY DEFINER AS $$
+DECLARE n integer;
+BEGIN
+  DELETE FROM result_submissions
+   WHERE status = 'DRAFT' AND last_activity_at < now() - INTERVAL '30 days';
+  GET DIAGNOSTICS n = ROW_COUNT;
+  INSERT INTO audit_events(actor_type, entity_table, entity_id, action, new_state)
+  VALUES ('SYSTEM', 'result_submissions', gen_random_uuid(),
+          'DRAFT_PURGE', jsonb_build_object('rows_purged', n));
+  RETURN n;
+END $$;
+
+-- Schedules (pg_cron on Supabase)
+SELECT cron.schedule('purge-private-location', '15 2 * * *', 'SELECT purge_expired_private_location()');
+SELECT cron.schedule('purge-stale-drafts',     '30 2 * * *', 'SELECT purge_stale_drafts()');
+```
+
+**Additional acceptance tests:** a draft older than 30 days is deleted and a confirmed submission is not; GPS and device hashes are nulled 91 days after the election but not for a held submission, polling unit or election; releasing a hold allows the next purge to proceed; a legal hold cannot be deleted or edited; anonymous requests cannot confirm a submission but can read public results; no public API response or view contains GPS, device hash or user identifiers.

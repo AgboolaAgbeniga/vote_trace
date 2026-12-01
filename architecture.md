@@ -26,3 +26,10 @@ VoteTrace Nigeria is a nationwide, politically neutral citizen election reportin
 - **Strict Separation of Records:** `party_vote_records` tags every tally row by `source` (`MANUAL_ENTRY`, `AI_EXTRACTED`, `OFFICIAL_INEC`, `OFFICIAL_COLLATION`) so AI extractions never mutate citizen manual entries and citizen reports never mix with official INEC figures.
 - **Append-Only Auditability:** Every administrative, review, or state-changing action appends a hash-chained record to `audit_events`; conflicting or minority submissions are never deleted.
 - **Grounded AI Election Assistant:** `POST /api/v1/assistant/query` answers strictly via read-only analytical tools over verified platform tables, citing supporting Polling Unit / Discrepancy IDs and stating missing or unverified coverage explicitly.
+
+## 4. Final Decisions (see IMPLEMENTATION_PLAN.md Section 14)
+- Mandatory registration to submit; public browsing open.
+- Evidence in a versioned S3 bucket with Object Lock Compliance (7-year minimum, subject to legal review); drafts and temp files expire at 30 days; legal holds override.
+- OpenStreetMap + MapLibre maps; hybrid AI (PaddleOCR/OpenCV, OpenAI under zero-retention, self-hosted fallback).
+- Raw GPS and device hashes are encrypted, keyed-HMAC, and purged 90 days after the election unless held.
+- Confirmed submissions are frozen and undeletable; drafts hold unconfirmed values until confirm.

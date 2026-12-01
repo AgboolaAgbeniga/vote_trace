@@ -1,0 +1,140 @@
+# VoteTrace Nigeria: Master Task Logger, Setup Checklist & Execution Backlog
+
+> **Purpose:** Single source of truth tracking **(1) Completed Work Log**, **(2) External Infrastructure & Credentials Setup**, and **(3) Full Engineering Backlog (Phases 0 to 9)**.  
+> **CLI Commands:** Run `pnpm.cmd tasks:status` to view live completion metrics, or `pnpm.cmd tasks:log "<phase>" "<summary>"` to append a timestamped log entry.
+
+---
+
+## 1. Execution Log (What Was Done)
+
+<!-- TASK_LOG_START -->
+| Date (WAT) | Phase / Scope | Commit | Summary of Completed Work | Verification |
+| :--- | :--- | :--- | :--- | :--- |
+| 2026-12-01 | Phase 0 (Architecture) | `876724c` | Established initial `IMPLEMENTATION_PLAN.md`, `architecture.md`, `index.json`, and `.agents/AGENTS.md` integrating the Project Brief, 22 core tables, `/api/v1` endpoints, and 15 Critical Reporting Rules. | Spec review |
+| 2026-12-01 | Phase 0 (DB & Integrity Hardening) | `49f0b43` | Added Migration `0002` design (`submission_revisions`, `private_security.submission_location`, immutability triggers, hash-chained `audit_events`, RLS policies), offline PWA rules, EC8A digits-vs-words checks, independence-weighted consensus, discrepancy taxonomy, and Evidence Act s.84 bundle spec. | Automated spec audit |
+| 2026-12-01 | Phase 0 (Architectural Decisions) | `6d08f5f` | Adopted final Section 14 decisions: mandatory registration, AWS S3 versioning + Object Lock Compliance (7-year min retention), 30-day draft expiry, OpenStreetMap + MapLibre, hybrid AI routing, `legal_holds` table, and 90-day encrypted GPS / keyed-HMAC purge. | JSON & SQL audit |
+| 2026-12-01 | Phase 0 (Design System) | `74fc3e6` | Created `DESIGN.md` adapting the `#131313` editorial system to a smooth `147deg-156deg` Nigerian green-and-white palette (`#0B6E45` -> `#008751` -> `#19B368` -> `#2ED47A` -> `#9CF5C8` -> `#ffffff`) with color-blind-safe status pills and `shadcn/ui` CSS variables. | WCAG AA contrast script |
+| 2026-12-01 | Phase 1 + Landing Page | `e67e12f` | Built pnpm monorepo (`packages/db`, `packages/shared`, `apps/backend-ai`, `apps/web`), extracted SQL migrations `0001`-`0003`, built Python INEC ingester & validated seed (`37` States+FCT, `774` LGAs, `8,809` Wards, `176,846` PUs, `18` Parties, `v1->v2` versioned candidacies), implemented all 10 Phase 1 `/api/v1` endpoints, and built Landing Page + `/polling-units`, `/parties`, and `/candidates`. | `next build` (15/15 routes), `pytest` & `node --test` pass |
+| 2026-12-01 | Quality & Copy Guardrails | `05dd3f6` | Codified strict no-em-dash rule in `.agents/AGENTS.md` and `DESIGN.md`, cleaned all site copy in `apps/web`, and added automated source test guard in `phase1-seed.test.mjs`. | `4/4` Node tests & `tsc --noEmit` pass |
+| 2026-12-01 | Phase 2 Prep (Google OAuth Spec) | `ba7fb56` | Added 1-tap Google OAuth 2.0 (PKCE) sign-up/sign-in (`POST /api/v1/auth/oauth/google`, `GET /api/v1/auth/callback`) and `trg_on_auth_user_created` auto-profile trigger in `0001_votetrace_core.sql`. | SQL & JSON validation |
+| 2026-12-01 | Project Ops (Task Logger) | `ba7fb56` | Added TASKS.md master backlog, external setup checklist, and scripts/task-logger.mjs CLI tracker. | CLI & test suite |
+<!-- TASK_LOG_END -->
+
+---
+
+## 2. Infrastructure, Accounts & Credentials Setup Checklist (What Needs to Be Set Up)
+
+### 2.1 Source Control & CI/CD Setup
+- [ ] **GitHub Remote Repository:** Re-authenticate GitHub CLI (`gh auth login -h github.com`), add remote `origin` (`git remote add origin <repo-url>`), and push `main`.
+- [ ] **GitHub Branch Protection & Secrets:** Protect `main` branch and store CI/CD secrets (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `DATABASE_URL`, `OPENAI_API_KEY`, AWS S3 keys).
+- [ ] **GitHub Actions Pipeline:** Configure automated PR workflow running `pnpm.cmd typecheck`, `pnpm.cmd test`, `pnpm.cmd build`, and Python `pytest`.
+
+### 2.2 Supabase & Database Setup (Required Before Live Phase 2 Cutover)
+- [ ] **Create Supabase Project:** Provision a Supabase PostgreSQL 16 project (choose closest low-latency region, e.g. `eu-west-1` or `eu-central-1`).
+- [ ] **Enable PostgreSQL Extensions:** Enable `postgis`, `pg_trgm`, `pgcrypto`, and `pg_cron` in the Supabase SQL Editor / Dashboard.
+- [ ] **Apply Core Migrations:** Execute `0001_votetrace_core.sql`, `0002_hardening.sql`, and `0003_retention_and_holds.sql` in sequence and verify triggers + RLS policies.
+- [ ] **Load Official INEC Dataset into Supabase:** Run bulk ingestion loading full INEC polling-unit register (`176,846` rows with PostGIS points), `8,809` wards, `774` LGAs, `37` states, `18` parties, and constituencies.
+- [ ] **Configure `.env.local`:** Populate `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, and `DATABASE_URL`.
+
+### 2.3 Authentication Providers Setup (Phase 2)
+- [ ] **Google Cloud OAuth 2.0 Credentials:** Create OAuth 2.0 Web Client ID in Google Cloud Console, set authorized redirect URI to `https://<project-ref>.supabase.co/auth/v1/callback` (plus local Supabase callback if testing locally), and enable the **Google** provider in Supabase Auth.
+- [ ] **Email SMTP Provider:** Configure custom transactional SMTP (e.g. Resend, Postmark, or AWS SES) in Supabase Auth so email verification links avoid default rate limits.
+- [ ] **Nigerian SMS / Phone OTP Provider:** Configure SMS OTP gateway in Supabase Auth (e.g. Termii / Twilio with Nigerian DND-compliant sender route) and set per-IP/per-number OTP rate limits.
+
+### 2.4 Storage, Security & Evidence Integrity Setup (Phase 3 & Phase 8)
+- [ ] **AWS S3 `evidence` Bucket (WORM):** Create dedicated AWS account/bucket with **Bucket Versioning ON**, **S3 Object Lock (Compliance Mode, 7-year default retention)**, `SSE-KMS` encryption, Block Public Access ON, and cross-region Object Lock replication.
+- [ ] **AWS S3 `staging` Bucket:** Create private bucket for unconfirmed draft uploads and temporary OCR crops with **30-day S3 Lifecycle Expiration** and CORS rules allowing presigned browser `PUT` uploads.
+- [ ] **Public Derivatives Bucket & CDN:** Create `public-derivatives` bucket fronted by Cloudflare CDN (or CloudFront) for EXIF-stripped WebP inspection images.
+- [ ] **KMS Envelope Encryption Keys:** Provision KMS key for encrypting `private_security.submission_location.gps_encrypted` and per-election HMAC secret for `device_fingerprint_hash`.
+- [ ] **Malware Scanning Service:** Deploy ClamAV daemon container (`clamd`) accessible to Celery ingestion workers before files promote from `staging` to `evidence`.
+- [ ] **RFC 3161 Trusted Timestamping & Audit Backup:** Configure RFC 3161 TSA endpoint (e.g. FreeTSA / DigiCert TSA) for hourly Merkle root signing, plus an independent off-account bucket for daily `audit_events` hash checkpoints.
+
+### 2.5 AI, Queue, Map & Hosting Setup (Phases 4 to 9)
+- [ ] **Redis & Celery Worker Infrastructure:** Provision managed Redis (Upstash / AWS ElastiCache) and autoscaling container workers for `apps/backend-ai`.
+- [ ] **OpenAI Zero-Data-Retention Agreement:** Provision enterprise/API organization key with **Zero Data Retention (ZDR) / No-Training** enabled, and set `OPENAI_API_KEY` + `OPENAI_VISION_MODEL`.
+- [ ] **Self-Hosted Open-Weight Vision Fallback (Optional / Hybrid):** Configure GPU worker endpoint (e.g. `Qwen2.5-VL` / `vLLM`) behind `AI_PROVIDER_POLICY`.
+- [ ] **MapLibre Tile Hosting:** Provision OpenStreetMap vector tile source (Protomaps PMTiles on S3/CDN or MapTiler key) and Nigeria state/LGA/ward GeoJSON/MVT boundary tiles.
+- [ ] **Web & API Cloud Hosting:** Configure Vercel / containerized cloud deployment for `apps/web` and `apps/backend-ai` behind Cloudflare WAF & DDoS protection.
+- [ ] **Legal & NDPA 2023 Compliance Review:** Commission Nigerian legal counsel + Data Protection Impact Assessment (DPIA) approving the 7-year Object Lock retention, takedown workflow, 90-day GPS/HMAC purge, and Section 84 Evidence Act certificate template prior to pilot.
+
+---
+
+## 3. Full Engineering Task List (Phases 0 to 9)
+
+### Phase 0: Product Discovery & Technical Planning (Week 1)
+- [x] Document core user journeys, 15 Critical Reporting Rules, and non-partisan neutrality guardrails.
+- [x] Produce system architecture diagram, 22-table ERD, `/api/v1` REST contracts, and AI pipeline design (`IMPLEMENTATION_PLAN.md`).
+- [x] Finalize all 7 architectural decisions (Section 14: auth, S3 WORM, retention, MapLibre, hybrid AI, 90-day GPS/HMAC purge).
+- [x] Establish Nigerian green-and-white editorial design system (`DESIGN.md`) and strict no-em-dash copy rule.
+- [x] Initialize workspace memory system (`index.json`, `architecture.md`, `.agents/AGENTS.md`, `TASKS.md`).
+
+### Phase 1: National Electoral Data Infrastructure & Landing Page (Weeks 1 to 2)
+- [x] Scaffold `pnpm` monorepo (`apps/web`, `apps/backend-ai`, `packages/db`, `packages/shared`).
+- [x] Author SQL migrations `0001_votetrace_core.sql`, `0002_hardening.sql`, and `0003_retention_and_holds.sql`.
+- [x] Define shared TypeScript types, INEC PU code normalizer, and election-specific `Form EC8A` template schemas (`@votetrace/shared`).
+- [x] Build Python INEC ingestion & non-destructive candidacy versioning module (`inec_ingester.py`) + unit tests.
+- [x] Export validated Nigerian electoral seed (`36 States + FCT`, `774 LGAs`, `8,809 Wards`, `176,846 PUs`, `18 Parties`, versioned candidacies).
+- [x] Implement all 10 Phase 1 `/api/v1` REST endpoints (`/states`, `/lgas`, `/wards`, `/polling-units`, `/polling-units/search`, `/elections`, `/elections/[id]/parties`, `/elections/[id]/candidates`, `/parties`, `/candidates`).
+- [x] Build editorial Landing Page (`/`) and interactive Electoral Explorer pages (`/polling-units`, `/parties`, `/candidates`).
+- [ ] Validate `0001`-`0003` SQL migrations against a live local Docker PostGIS / Supabase instance and run SQL trigger + RLS assertions.
+- [ ] Build full-scale INEC CSV/GeoJSON bulk loader populating all `176,846` individual polling-unit rows into Supabase PostgreSQL.
+
+### Phase 2: User Authentication & Saved Polling-Unit Profiles (Weeks 3 to 4)
+- [ ] Implement Supabase SSR/Browser client factory + local-dev auth adapter fallback (`apps/web/src/lib/auth`).
+- [ ] Build **1-tap Continue with Google (OAuth PKCE)** button, `/api/v1/auth/oauth/google`, and `/api/v1/auth/callback` session exchange.
+- [ ] Build Email/Password and Phone Number registration + OTP verification screens (`/register`, `/login`, `/verify`) and `/api/v1/auth/register` + `/api/v1/auth/login`.
+- [ ] Build post-signup **Saved Polling-Unit Onboarding (`/onboarding`)** cascading selector (`State -> LGA -> Ward -> Polling Unit`).
+- [ ] Implement `GET / POST / PATCH /api/v1/users/me/polling-units` and `GET /api/v1/users/me`.
+- [ ] Build Citizen Profile & Settings page (`/profile`) displaying verification badges, saved default polling unit editor, and personal submission history.
+- [ ] Build reusable Reporting Location Switcher (**"Use saved polling unit"** 1-tap auto-fill vs **"Choose another polling unit"** without mutating saved profile).
+- [ ] Build explicit consent-first supplementary GPS helper (`GPS_NEAR_POLLING_UNIT`, `GPS_CAPTURED_DISTANT`, `PERMISSION_UNAVAILABLE`).
+
+### Phase 3: Election Result Reporting Engine - Core MVP (Weeks 5 to 7)
+- [ ] Build Election Category selector (`Presidential`, `Governorship`, `Senatorial`, `House of Reps`, `State House of Assembly`) loading strictly participating parties/candidacies.
+- [ ] Build dynamic `Form EC8A` manual result entry table (`tabular-nums`, zero-vote support, auto-calculated totals, non-destructive validation explanations).
+- [ ] Build client-side image/document upload guard supporting `JPEG`, `PNG`, `HEIC` conversion, and `PDF` with preview warnings (blur, dark, cropped, low-res).
+- [ ] Implement all 3 reporting workflows (`MANUAL_ONLY`, `PHOTO_ONLY`, and `COMBINED` preferred workflow) in `/submit`.
+- [ ] Build offline-first `IndexedDB` draft outbox + WebCrypto client `SHA-256` computation + resumable presigned `staging` bucket uploader.
+- [ ] Implement `POST /api/v1/submissions`, `POST /api/v1/submissions/[id]/documents`, `GET /api/v1/submissions/[id]`, and `GET /api/v1/users/me/submissions`.
+- [ ] Build Pre-Submission Confirmation Summary screen and `POST /api/v1/submissions/[id]/confirm` (promotes staging file to S3 `evidence` WORM bucket, writes `party_vote_records` + `audit_events`, and enqueues Celery job).
+- [ ] Build verifiable Submission Receipt page (`/submissions/[slug]`) with unique ID, `VTN-2027-...` reference, server timestamp, `SHA-256` digest, and shareable link.
+
+### Phase 4: AI Document Processing, Consensus & Human Review (Weeks 8 to 9)
+- [ ] Scaffold FastAPI + Celery + Redis worker service in `apps/backend-ai` with `AI_PROVIDER_POLICY` routing.
+- [ ] Implement ClamAV malware scan + `HEIC`/`PDF` normalization + EXIF-scrubbed public WebP derivative generator.
+- [ ] Implement OpenCV perspective deskewing, CLAHE low-light enhancement, and `Form EC8A` classifier.
+- [ ] Implement PaddleOCR + structured Vision-LLM extractor reading PU code, accreditation/valid/rejected/total figures, and **both digits and words** per party.
+- [ ] Implement deterministic Manual-vs-AI comparator (`EXACT_MATCH`, `PARTIAL_MATCH`, `NUMERICAL_DISCREPANCY`, `DOCUMENT_UNREADABLE`, `POLLING_UNIT_MISMATCH`, `HUMAN_REVIEW_REQUIRED`) preserving both records independently.
+- [ ] Implement `pHash`/ORB duplicate detector + independence-weighted multi-submission consensus engine per `(election_id, polling_unit_id)`.
+- [ ] Build RBAC **Independent Human Review Portal (`/review`)**, `reviewer_assignments` queue, anti-self-review enforcement, and `GET /api/v1/verification/[submission_id]`.
+
+### Phase 5: Public Election Dashboard, Hierarchy & Interactive Map (Weeks 10 to 11)
+- [ ] Build National Transparency Dashboard (`/dashboard`) showing total PUs, reporting coverage %, corroborated vs awaiting review vs conflicting counts, and live `EvidenceStream` activity.
+- [ ] Build drill-down dashboards (`Nigeria -> State -> LGA -> Ward -> Polling Unit`) and `/api/v1/results`, `/api/v1/results/state/[id]`, `/api/v1/results/lga/[id]`.
+- [ ] Build interactive **OpenStreetMap + MapLibre GL** nationwide map (`/map`) with 5-state accessible markers/clusters and ward/LGA/state boundaries.
+- [ ] Build dedicated **Polling-Unit Detail Page (`/results/polling-unit/[id]`)** displaying citizen consensus, all competing clusters, redacted original sheets, AI assessment, submission timeline, official INEC record, and discrepancy history.
+- [ ] Implement downloadable Polling-Unit Evidence Package (`?format=evidence_bundle` ZIP + PDF + `SHA-256` manifest + Merkle/RFC 3161 proof + Evidence Act s.84 integrity log + offline verifier).
+
+### Phase 6: Official INEC Ingestion & Discrepancy Detection (Week 12)
+- [ ] Build compliant official document ingestion service for INEC Polling-Unit (`EC8A`) and Ward/LGA/State/National collation records (`EC8B`-`EC8E`) with document version tracking.
+- [ ] Implement multi-tier reconciliation engine comparing citizen evidence against official records across PU, Ward, LGA, State, and National levels.
+- [ ] Generate structured `discrepancy_reports` (`DSC-2027-...`) with party-by-party deltas and strictly neutral factual `ai_explanation` (never alleging fraud).
+- [ ] Build Public Discrepancy Explorer (`/discrepancies` and `/discrepancies/[id]`) + `GET /api/v1/discrepancies`.
+
+### Phase 7: Grounded AI Election Assistant & Analytics (Week 13)
+- [ ] Build read-only analytical SQL/tool functions for coverage, candidate lookups, conflicting PUs, missing evidence uploads, and citizen-vs-INEC comparisons.
+- [ ] Implement `POST /api/v1/assistant/query` with mandatory record citations, missing/incomplete data disclaimers, and hard refusal on winner projections.
+- [ ] Build Conversational AI Election Assistant UI (`/assistant`) and State/LGA analytical charts.
+
+### Phase 8: Security, Performance & Independent Audit (Week 14)
+- [ ] Implement hourly Merkle root builder + RFC 3161 trusted timestamping + off-account `audit_events` checkpoint sync.
+- [ ] Implement Admin/Auditor Legal Hold APIs (`GET/POST /api/v1/admin/legal-holds`, release endpoint) and verify 30-day draft + 90-day GPS/HMAC purge jobs.
+- [ ] Execute high-concurrency load & 2G network chaos tests verifying immediate upload acknowledgement under Celery queue backpressure.
+- [ ] Add multi-language UI localization bundles (English, Hausa, Yoruba, Igbo, Nigerian Pidgin) and WCAG AA accessibility audit.
+- [ ] Complete external AppSec pentest, AI EC8A benchmark audit, and Nigerian NDPA 2023 / Evidence Act s.84 legal review.
+
+### Phase 9: Pilot Deployment & 2027 National Rollout (Week 15 + Ongoing)
+- [ ] Deploy staging & multi-state pilot environment and run end-to-end simulation using historical public `Form EC8A` sheets.
+- [ ] Train independent CSO reviewers and finalize escalation runbooks.
+- [ ] Sync final 2027 INEC Polling-Unit register and statutory s.32 Final List of Candidates.
+- [ ] Stand up Election-Day Operational Command Centre dashboards (uptime, upload rates, queue depth, security alerts, audit-chain health).

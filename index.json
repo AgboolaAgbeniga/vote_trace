@@ -45,9 +45,13 @@
   },
   "docs": {
     "implementationPlan": "IMPLEMENTATION_PLAN.md",
+    "taskTracker": "TASKS.md",
     "designSystem": "DESIGN.md",
     "architecture": "architecture.md",
     "agentRules": ".agents/AGENTS.md"
+  },
+  "scripts": {
+    "taskLogger": "scripts/task-logger.mjs"
   },
   "workspaces": {
     "web": "apps/web",

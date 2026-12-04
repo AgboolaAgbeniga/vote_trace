@@ -2,13 +2,10 @@
 /**
  * VoteTrace Nigeria | Automated PostgreSQL / Self-Hosted Supabase Bootstrap Runner
  *
+ * Automatically reads DATABASE_URL from process.env, apps/web/.env.local, or root .env.
  * Usage:
- *   Set DATABASE_URL in .env / environment (e.g. via SSH tunnel to OVHcloud VPS),
- *   then run: pnpm.cmd db:bootstrap
- *
- * Requires 'pg' when executing against a live Postgres server (installed in @votetrace/db
- * or dynamically imported). Supports '--dry-run' right now with zero DB connection to
- * validate SQL migration files and seed payload structure!
+ *   pnpm.cmd db:bootstrap              (applies migrations 0001-0003 + seeds Phase 1 INEC data)
+ *   pnpm.cmd db:bootstrap --dry-run    (validates SQL files & seed JSON without connecting)
  */
 
 import fs from "node:fs";
@@ -24,6 +21,31 @@ const MIGRATION_FILES = [
   "0003_retention_and_holds.sql",
 ];
 
+function loadEnvFile(filePath) {
+  if (!fs.existsSync(filePath)) return;
+  const lines = fs.readFileSync(filePath, "utf-8").split(/\r?\n/);
+  for (const raw of lines) {
+    const line = raw.trim();
+    if (!line || line.startsWith("#")) continue;
+    const eq = line.indexOf("=");
+    if (eq === -1) continue;
+    const key = line.slice(0, eq).trim();
+    let val = line.slice(eq + 1).trim();
+    if (
+      (val.startsWith('"') && val.endsWith('"')) ||
+      (val.startsWith("'") && val.endsWith("'"))
+    ) {
+      val = val.slice(1, -1);
+    }
+    if (!process.env[key] && val) {
+      process.env[key] = val;
+    }
+  }
+}
+
+loadEnvFile(path.join(repoRoot, "apps/web/.env.local"));
+loadEnvFile(path.join(repoRoot, ".env"));
+
 const isDryRun = process.argv.includes("--dry-run") || !process.env.DATABASE_URL;
 
 async function main() {
@@ -31,7 +53,6 @@ async function main() {
   console.log(" VOTETRACE NIGERIA | DATABASE MIGRATION & INEC SEED BOOTSTRAP");
   console.log("==================================================================");
 
-  // 1. Validate SQL migrations & Seed JSON exist and parse cleanly
   const migrations = MIGRATION_FILES.map((name) => {
     const fullPath = path.join(migrationsDir, name);
     if (!fs.existsSync(fullPath)) {
@@ -48,7 +69,7 @@ async function main() {
     console.log(`  - ${m.name} (${m.bytes.toLocaleString()} bytes)`);
   }
   console.log(
-    `Loaded INEC seed dataset (${seed.states.length} States+FCT, ${seed.politicalParties.length} Parties, ${seed.pollingUnits.length} sample PUs, ${seed.candidacies.length} versioned candidacies).`
+    `Loaded INEC seed dataset (${seed.states.length} States+FCT, ${seed.constituencies.length} Constituencies, ${seed.localGovernments.length} sample LGAs, ${seed.wards.length} sample Wards, ${seed.pollingUnits.length} sample PUs, ${seed.politicalParties.length} Parties, ${seed.elections.length} Elections, ${seed.candidacies.length} versioned candidacies).`
   );
 
   if (isDryRun) {
@@ -57,23 +78,14 @@ async function main() {
       " MODE: DRY-RUN VALIDATION (DATABASE_URL not set or --dry-run passed)."
     );
     console.log(
-      " Once your OVHcloud Self-Hosted Supabase is live, set DATABASE_URL"
+      " Set DATABASE_URL in apps/web/.env.local (or root .env) and run"
     );
-    console.log(" and re-run 'pnpm.cmd db:bootstrap' to apply all migrations & seed.");
+    console.log(" 'pnpm.cmd db:bootstrap' to apply all migrations and seed data.");
     console.log("==================================================================");
     return;
   }
 
-  let pg;
-  try {
-    pg = await import("pg");
-  } catch {
-    console.error(
-      "Missing 'pg' driver. Run 'pnpm.cmd add -D pg --filter @votetrace/db' before connecting to DATABASE_URL."
-    );
-    process.exit(1);
-  }
-
+  const pg = await import("pg");
   const Client = pg.default?.Client ?? pg.Client;
   const client = new Client({ connectionString: process.env.DATABASE_URL });
   await client.connect();
@@ -112,51 +124,134 @@ async function main() {
       }
     }
 
-    // Upsert core Phase 1 States & Registered Political Parties
-    console.log("  [SEED] Upserting 36 States + FCT & 18 Political Parties...");
+    console.log("  [SEED] Upserting Phase 1 INEC master reference tables...");
     await client.query("BEGIN");
-    for (const s of seed.states) {
-      await client.query(
-        `INSERT INTO public.states (id, inec_code, name, capital, geopolitical_zone, official_lga_count, official_ward_count, official_pu_count)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-         ON CONFLICT (id) DO UPDATE SET
-           official_lga_count = EXCLUDED.official_lga_count,
-           official_ward_count = EXCLUDED.official_ward_count,
-           official_pu_count = EXCLUDED.official_pu_count`,
-        [
-          s.id,
-          s.inecCode,
-          s.name,
-          s.capital,
-          s.geopoliticalZone,
-          s.officialLgaCount,
-          s.officialWardCount,
-          s.officialPuCount,
-        ]
-      );
+    try {
+      for (const s of seed.states) {
+        await client.query(
+          `INSERT INTO public.states (id, inec_code, name, capital, geopolitical_zone, official_lga_count, official_ward_count, official_pu_count)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+           ON CONFLICT (id) DO UPDATE SET
+             official_lga_count = EXCLUDED.official_lga_count,
+             official_ward_count = EXCLUDED.official_ward_count,
+             official_pu_count = EXCLUDED.official_pu_count`,
+          [
+            s.id,
+            s.inecCode,
+            s.name,
+            s.capital,
+            s.geopoliticalZone,
+            s.officialLgaCount,
+            s.officialWardCount,
+            s.officialPuCount,
+          ]
+        );
+      }
+
+      for (const c of seed.constituencies) {
+        await client.query(
+          `INSERT INTO public.constituencies (id, state_id, category, inec_code, name)
+           VALUES ($1, $2, $3::election_category, $4, $5)
+           ON CONFLICT (id) DO NOTHING`,
+          [c.id, c.stateId, c.category, c.inecCode, c.name]
+        );
+      }
+
+      for (const l of seed.localGovernments) {
+        await client.query(
+          `INSERT INTO public.local_governments (id, state_id, inec_code, name, official_ward_count, official_pu_count)
+           VALUES ($1, $2, $3, $4, $5, $6)
+           ON CONFLICT (id) DO NOTHING`,
+          [l.id, l.stateId, l.inecCode, l.name, l.officialWardCount, l.officialPuCount]
+        );
+      }
+
+      for (const w of seed.wards) {
+        await client.query(
+          `INSERT INTO public.wards (id, local_government_id, senatorial_constituency_id, federal_constituency_id, state_constituency_id, inec_code, name)
+           VALUES ($1, $2, $3, $4, $5, $6, $7)
+           ON CONFLICT (id) DO NOTHING`,
+          [
+            w.id,
+            w.localGovernmentId,
+            w.senatorialConstituencyId ?? null,
+            w.federalConstituencyId ?? null,
+            w.stateConstituencyId ?? null,
+            w.inecCode,
+            w.name,
+          ]
+        );
+      }
+
+      for (const pu of seed.pollingUnits) {
+        await client.query(
+          `INSERT INTO public.polling_units (state_id, local_government_id, ward_id, pu_code, legacy_pu_code, name, address_description, registered_voters, location, is_active, historical_boundary_notes)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8,
+             CASE WHEN $9::double precision IS NOT NULL AND $10::double precision IS NOT NULL
+               THEN ST_SetSRID(ST_MakePoint($10::double precision, $9::double precision), 4326)::geography
+               ELSE NULL END,
+             $11, $12::jsonb)
+           ON CONFLICT (pu_code) DO NOTHING`,
+          [
+            pu.stateId,
+            pu.localGovernmentId,
+            pu.wardId,
+            pu.puCode,
+            pu.legacyPuCode ?? null,
+            pu.name,
+            pu.addressDescription,
+            pu.registeredVoters,
+            pu.latitude ?? null,
+            pu.longitude ?? null,
+            pu.isActive,
+            JSON.stringify(pu.historicalBoundaryNotes ?? []),
+          ]
+        );
+      }
+
+      for (const p of seed.politicalParties) {
+        await client.query(
+          `INSERT INTO public.political_parties (id, acronym, name, registration_status, official_website, registration_info)
+           VALUES ($1, $2, $3, $4, $5, $6::jsonb)
+           ON CONFLICT (acronym) DO NOTHING`,
+          [
+            p.id,
+            p.acronym,
+            p.name,
+            p.registrationStatus,
+            p.officialWebsite ?? null,
+            JSON.stringify({
+              foundedYear: p.foundedYear,
+              headquarters: p.headquarters,
+              historicalNotes: p.historicalNotes,
+            }),
+          ]
+        );
+      }
+
+      await client.query("COMMIT");
+      console.log("  [OK] Phase 1 master reference tables seeded.");
+    } catch (err) {
+      await client.query("ROLLBACK");
+      throw err;
     }
 
-    for (const p of seed.politicalParties) {
-      await client.query(
-        `INSERT INTO public.political_parties (id, acronym, name, registration_status, official_website, registration_info)
-         VALUES ($1, $2, $3, $4, $5, $6)
-         ON CONFLICT (acronym) DO NOTHING`,
-        [
-          p.id,
-          p.acronym,
-          p.name,
-          p.registrationStatus,
-          p.officialWebsite ?? null,
-          JSON.stringify({
-            foundedYear: p.foundedYear,
-            headquarters: p.headquarters,
-            historicalNotes: p.historicalNotes,
-          }),
-        ]
-      );
+    // Print live row-count verification
+    const tables = [
+      "states",
+      "constituencies",
+      "local_governments",
+      "wards",
+      "polling_units",
+      "political_parties",
+    ];
+    console.log("------------------------------------------------------------------");
+    console.log(" LIVE POSTGRESQL ROW-COUNT VERIFICATION:");
+    for (const t of tables) {
+      const r = await client.query(`SELECT count(*)::int AS c FROM public.${t}`);
+      console.log(`  - public.${t}: ${r.rows[0].c}`);
     }
-    await client.query("COMMIT");
-    console.log("  [OK] Phase 1 master reference tables seeded.");
+    console.log("==================================================================");
   } finally {
     await client.end();
   }

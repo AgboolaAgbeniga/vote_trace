@@ -20,6 +20,7 @@
 | 2026-12-01 | Project Ops (Task Logger) | `ba7fb56` | Added TASKS.md master backlog, external setup checklist, and scripts/task-logger.mjs CLI tracker. | CLI & test suite |
 | 2026-12-04 | Phase 2 + OVH Bootstrap | `ca2e65d` | Implemented Phase 2 (1-tap Google OAuth PKCE, Email/Phone auth, OTP verify, Saved Polling-Unit onboarding, Citizen Profile, Reporting Location Switcher + GPS consent helper, 11 auth/profile /api/v1 endpoints) plus OVHcloud Dokploy Self-Hosted Supabase runbook and db:bootstrap script. | next build (28/28 routes) & 6/6 tests pass |
 | 2026-12-04 | Plan Update (Dataminal API) | `e3f96d4` | Integrated Dataminal official JSON API source, schema gap notes (qualifications from primary INEC lists), cross-cycle candidate linking rules, and ToS no-scraping/written-redistribution guardrails into Section 15 of IMPLEMENTATION_PLAN.md, TASKS.md, .env.example, architecture.md, and index.json. | ToS review & JSON check |
+| 2026-12-04 | Infra Hardening (OVH Runbook) | `0bdf777` | Audited and clarified infra/ovh-supabase-setup.md (Kong-only domain security rule, traefik.me HTTP note, reboot step, Postgres Docker port inspection) and upgraded migrate-and-seed.mjs with auto .env loading, full Phase 1 table seeding, and live row-count verification. | db:bootstrap --dry-run pass |
 <!-- TASK_LOG_END -->
 
 ---

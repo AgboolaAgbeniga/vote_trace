@@ -13,13 +13,14 @@ VoteTrace Nigeria is a nationwide, politically neutral citizen election reportin
 5. **Official Result Reconciliation:** Automated comparison against official INEC records across Polling Unit, Ward, LGA, State, and National collation levels (`official_inec_results`, `collation_records`, `discrepancy_reports`), generating factual explanations without concluding electoral fraud or declaring winners.
 6. **Nationwide Scalability:** Independently scalable Reporting API, Redis/Celery AI workers, S3-compatible WORM storage, and Edge-cached public dashboards.
 
-## 2. Current Runtime Implementation Status (Phase 1 + Landing Page)
+## 2. Current Runtime Implementation Status (Phases 1 & 2 + OVH Bootstrap)
 - **Monorepo (`pnpm` workspaces):**
+  - `infra/ovh-supabase-setup.md` & `packages/db/scripts/migrate-and-seed.mjs`: Turn-key OVHcloud `VPS-2` + Dokploy + Self-Hosted Supabase bootstrap runbook and automated Postgres migration/seed runner (`pnpm.cmd db:bootstrap`).
   - `packages/db`: Production PostgreSQL/PostGIS migrations (`0001_votetrace_core.sql`, `0002_hardening.sql`, `0003_retention_and_holds.sql`) + validated Nigerian electoral seed (`packages/db/seed/nigeria-electoral-seed.json`).
-  - `packages/shared`: Shared TypeScript models, canonical INEC PU code normalizer (`SS-LL-WW-PPP`), and election-specific `Form EC8A` template builders.
+  - `packages/shared`: Shared TypeScript models, canonical INEC PU code normalizer (`SS-LL-WW-PPP`), election-specific `Form EC8A` template builders, and Phase 2 auth/profile/GPS proximity models.
   - `apps/backend-ai`: Python INEC electoral data ingestion, national invariant validator (`37` States + FCT, `774` LGAs, `8,809` Wards, `176,846` Polling Units, `18` Political Parties), and non-destructive candidacy substitution versioning engine + unit tests.
-  - `apps/web`: Next.js 15 App Router application implementing the full `DESIGN.md` visual system (`#131313` canvas, `#008751` Flag Green, `#2ED47A` Naija Green, `#9CF5C8` Hover Green, `#ffffff` Flag White, `Anton` + `Space Grotesk` + `Space Mono` + `Newsreader`), the editorial Landing Page (`/`), interactive electoral directories (`/polling-units`, `/parties`, `/candidates`), and all 10 Phase 1 `/api/v1/*` REST endpoints.
-- **Decoupled Data Adapter (`apps/web/src/lib/electoral-repo.ts`):** Serves Phase 1 queries from `nigeria-electoral-seed.json` while `NEXT_PUBLIC_SUPABASE_URL` is unset, allowing immediate development and testing before Supabase provisioning in Phase 2.
+  - `apps/web`: Next.js 15 App Router application implementing `DESIGN.md`, Landing Page (`/`), Phase 1 directories (`/polling-units`, `/parties`, `/candidates`), Phase 2 Authentication & Onboarding (`/register`, `/login`, `/verify`, `/onboarding`, `/profile` with 1-tap Google OAuth, Reusable Reporting Location Switcher, and consent-first supplementary GPS check), and 21 `/api/v1/*` REST endpoints.
+- **Dual-Mode Adapters (`electoral-repo.ts` & `auth-repo.ts`):** Operate seamlessly in local dev mode right now and switch automatically to Self-Hosted Supabase (`@supabase/ssr`) once `NEXT_PUBLIC_SUPABASE_URL` & `NEXT_PUBLIC_SUPABASE_ANON_KEY` are populated from OVHcloud Dokploy.
 
 ## 3. Core Architectural Invariants & Final Decisions
 - **Fast Citizen Onboarding (Google OAuth + Email/Phone):** Mandatory authentication before confirming submissions supports **1-tap Google Sign-Up / Sign-In (OAuth 2.0 PKCE)** alongside Email/Password and Phone OTP, auto-provisioning `users` and `user_profiles` while keeping all personal identifiers strictly private.

@@ -1,0 +1,134 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useState } from "react";
+import { AlertCircle, CheckCircle2 } from "lucide-react";
+
+function VerifyOtpInner() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const devOtp = searchParams.get("dev_otp");
+
+  const [code, setCode] = useState(devOtp ?? "");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function handleVerify(e: React.FormEvent) {
+    e.preventDefault();
+    setLoading(true);
+    setError(null);
+
+    try {
+      const res = await fetch("/api/v1/auth/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        throw new Error(json?.error ?? "Verification failed.");
+      }
+
+      router.push("/onboarding");
+      router.refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Verification failed.");
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div className="rounded-feature border border-vt-white bg-vt-canvas p-6 lg:p-8">
+      {devOtp && (
+        <div className="mb-5 flex items-start gap-2 rounded-ledger border border-vt-emerald bg-vt-flag/25 p-3 font-mono text-xs uppercase tracking-[1.3px] text-vt-hover">
+          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-vt-green" />
+          <span>
+            LOCAL DEV ADAPTER ACTIVE: TEST VERIFICATION CODE PRE-FILLED ({devOtp}
+            ).
+          </span>
+        </div>
+      )}
+
+      {error && (
+        <div
+          role="alert"
+          className="mb-5 flex items-start gap-2 rounded-ledger border border-vt-error bg-vt-error/10 p-3 font-sans text-xs text-vt-white"
+        >
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-vt-error" />
+          <span>{error}</span>
+        </div>
+      )}
+
+      <form onSubmit={handleVerify} className="space-y-4">
+        <div>
+          <label
+            htmlFor="otp-code"
+            className="vt-mono-label mb-1.5 block text-vt-secondary"
+          >
+            6-DIGIT VERIFICATION CODE
+          </label>
+          <input
+            id="otp-code"
+            type="text"
+            inputMode="numeric"
+            required
+            maxLength={6}
+            value={code}
+            onChange={(e) => setCode(e.target.value)}
+            placeholder="123456"
+            className="vt-input w-full text-center font-mono text-xl tracking-[6px] tabular-nums"
+          />
+        </div>
+
+        <button
+          type="submit"
+          disabled={loading}
+          className="vt-btn-primary w-full disabled:opacity-60"
+        >
+          {loading ? "VERIFYING..." : "VERIFY & CONTINUE TO POLLING UNIT SETUP"}
+        </button>
+      </form>
+
+      <div className="mt-5 text-center">
+        <Link
+          href="/onboarding"
+          className="vt-link font-mono text-[11px] uppercase tracking-[1.4px] text-vt-secondary"
+        >
+          SKIP FOR NOW & SELECT DEFAULT POLLING UNIT →
+        </Link>
+      </div>
+    </div>
+  );
+}
+
+export default function VerifyPage() {
+  return (
+    <div className="mx-auto max-w-[1280px] px-6 py-12 lg:px-12 lg:py-16">
+      <div className="mx-auto max-w-xl">
+        <div className="mb-6 text-center">
+          <span className="vt-mono-label text-vt-green">
+            CONTACT VERIFICATION
+          </span>
+          <h1 className="mt-2 font-display text-[48px] uppercase leading-[0.94] tracking-[1px] text-vt-white sm:text-[60px]">
+            CONFIRM YOUR ACCOUNT
+          </h1>
+          <p className="mt-2 font-sans text-sm text-vt-muted">
+            Enter the verification code sent to your email or phone number to
+            upgrade your reporter verification badge.
+          </p>
+        </div>
+
+        <Suspense
+          fallback={
+            <div className="rounded-feature border border-vt-frame bg-vt-slate p-8 text-center font-mono text-xs uppercase tracking-[1.5px] text-vt-secondary">
+              LOADING VERIFICATION...
+            </div>
+          }
+        >
+          <VerifyOtpInner />
+        </Suspense>
+      </div>
+    </div>
+  );
+}

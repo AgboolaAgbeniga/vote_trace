@@ -10,7 +10,8 @@
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
     "tasks:status": "node scripts/task-logger.mjs status",
-    "tasks:log": "node scripts/task-logger.mjs log"
+    "tasks:log": "node scripts/task-logger.mjs log",
+    "db:bootstrap": "node packages/db/scripts/migrate-and-seed.mjs"
   },
   "packageManager": "pnpm@9.15.0",
   "engines": {

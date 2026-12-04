@@ -2,24 +2,54 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, Search, X } from "lucide-react";
-import { useState } from "react";
+import { Menu, Search, UserCheck, X } from "lucide-react";
+import { useEffect, useState } from "react";
 
 const NAV_ITEMS = [
   { href: "/polling-units", label: "POLLING UNITS" },
   { href: "/parties", label: "POLITICAL PARTIES" },
   { href: "/candidates", label: "2027 CANDIDATES" },
   { href: "/#evidence-stream", label: "EVIDENCE LEDGER" },
-  { href: "/#api-explorer", label: "OPEN API V1" },
 ];
+
+interface HeaderUserSummary {
+  displayName: string;
+  savedPuCode: string | null;
+}
 
 export function SiteHeader() {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [userSummary, setUserSummary] = useState<HeaderUserSummary | null>(
+    null
+  );
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/v1/users/me")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((json) => {
+        if (cancelled) return;
+        if (json?.data?.profile) {
+          setUserSummary({
+            displayName: json.data.profile.displayName,
+            savedPuCode:
+              json.data.primaryPollingUnit?.pollingUnit?.puCode ?? null,
+          });
+        } else {
+          setUserSummary(null);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setUserSummary(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [pathname]);
 
   return (
     <header className="sticky top-0 z-50 border-b border-vt-slate bg-vt-canvas">
-      {/* Nigerian Tricolor 3px Top Hairline Accent */}
       <div className="grid h-[3px] w-full grid-cols-3" aria-hidden="true">
         <div className="bg-vt-flag" />
         <div className="bg-vt-white" />
@@ -76,9 +106,29 @@ export function SiteHeader() {
           >
             <Search className="h-4 w-4" />
           </Link>
-          <Link href="/#phase-roadmap" className="vt-btn-primary">
-            PHASE 1 DIRECTORY LIVE
-          </Link>
+
+          {userSummary ? (
+            <Link href="/profile" className="vt-btn-primary gap-2">
+              <UserCheck className="h-4 w-4" />
+              <span>
+                {userSummary.savedPuCode
+                  ? `PU ${userSummary.savedPuCode}`
+                  : userSummary.displayName}
+              </span>
+            </Link>
+          ) : (
+            <>
+              <Link
+                href="/login"
+                className="vt-btn-secondary font-mono text-xs font-bold uppercase tracking-[1.4px]"
+              >
+                SIGN IN
+              </Link>
+              <Link href="/register" className="vt-btn-primary">
+                CITIZEN SIGN UP
+              </Link>
+            </>
+          )}
         </div>
 
         <button
@@ -105,13 +155,32 @@ export function SiteHeader() {
                 {item.label}
               </Link>
             ))}
-            <Link
-              href="/polling-units"
-              onClick={() => setMobileOpen(false)}
-              className="vt-btn-primary mt-2 w-full"
-            >
-              EXPLORE 176,846 POLLING UNITS
-            </Link>
+            {userSummary ? (
+              <Link
+                href="/profile"
+                onClick={() => setMobileOpen(false)}
+                className="vt-btn-primary mt-2 w-full"
+              >
+                MY PROFILE ({userSummary.displayName})
+              </Link>
+            ) : (
+              <div className="mt-2 grid gap-2 sm:grid-cols-2">
+                <Link
+                  href="/login"
+                  onClick={() => setMobileOpen(false)}
+                  className="vt-btn-secondary w-full font-mono text-xs font-bold uppercase tracking-[1.4px]"
+                >
+                  SIGN IN
+                </Link>
+                <Link
+                  href="/register"
+                  onClick={() => setMobileOpen(false)}
+                  className="vt-btn-primary w-full"
+                >
+                  CITIZEN SIGN UP
+                </Link>
+              </div>
+            )}
           </nav>
         </div>
       )}

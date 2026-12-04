@@ -18,6 +18,7 @@
 | 2026-12-01 | Quality & Copy Guardrails | `05dd3f6` | Codified strict no-em-dash rule in `.agents/AGENTS.md` and `DESIGN.md`, cleaned all site copy in `apps/web`, and added automated source test guard in `phase1-seed.test.mjs`. | `4/4` Node tests & `tsc --noEmit` pass |
 | 2026-12-01 | Phase 2 Prep (Google OAuth Spec) | `ba7fb56` | Added 1-tap Google OAuth 2.0 (PKCE) sign-up/sign-in (`POST /api/v1/auth/oauth/google`, `GET /api/v1/auth/callback`) and `trg_on_auth_user_created` auto-profile trigger in `0001_votetrace_core.sql`. | SQL & JSON validation |
 | 2026-12-01 | Project Ops (Task Logger) | `ba7fb56` | Added TASKS.md master backlog, external setup checklist, and scripts/task-logger.mjs CLI tracker. | CLI & test suite |
+| 2026-12-04 | Phase 2 + OVH Bootstrap | `ca2e65d` | Implemented Phase 2 (1-tap Google OAuth PKCE, Email/Phone auth, OTP verify, Saved Polling-Unit onboarding, Citizen Profile, Reporting Location Switcher + GPS consent helper, 11 auth/profile /api/v1 endpoints) plus OVHcloud Dokploy Self-Hosted Supabase runbook and db:bootstrap script. | next build (28/28 routes) & 6/6 tests pass |
 <!-- TASK_LOG_END -->
 
 ---
@@ -80,14 +81,14 @@
 - [ ] Build full-scale INEC CSV/GeoJSON bulk loader populating all `176,846` individual polling-unit rows into Supabase PostgreSQL.
 
 ### Phase 2: User Authentication & Saved Polling-Unit Profiles (Weeks 3 to 4)
-- [ ] Implement Supabase SSR/Browser client factory + local-dev auth adapter fallback (`apps/web/src/lib/auth`).
-- [ ] Build **1-tap Continue with Google (OAuth PKCE)** button, `/api/v1/auth/oauth/google`, and `/api/v1/auth/callback` session exchange.
-- [ ] Build Email/Password and Phone Number registration + OTP verification screens (`/register`, `/login`, `/verify`) and `/api/v1/auth/register` + `/api/v1/auth/login`.
-- [ ] Build post-signup **Saved Polling-Unit Onboarding (`/onboarding`)** cascading selector (`State -> LGA -> Ward -> Polling Unit`).
-- [ ] Implement `GET / POST / PATCH /api/v1/users/me/polling-units` and `GET /api/v1/users/me`.
-- [ ] Build Citizen Profile & Settings page (`/profile`) displaying verification badges, saved default polling unit editor, and personal submission history.
-- [ ] Build reusable Reporting Location Switcher (**"Use saved polling unit"** 1-tap auto-fill vs **"Choose another polling unit"** without mutating saved profile).
-- [ ] Build explicit consent-first supplementary GPS helper (`GPS_NEAR_POLLING_UNIT`, `GPS_CAPTURED_DISTANT`, `PERMISSION_UNAVAILABLE`).
+- [x] Implement Supabase SSR/Browser client factory + local-dev auth adapter fallback (`apps/web/src/lib/auth`).
+- [x] Build **1-tap Continue with Google (OAuth PKCE)** button, `/api/v1/auth/oauth/google`, and `/api/v1/auth/callback` session exchange.
+- [x] Build Email/Password and Phone Number registration + OTP verification screens (`/register`, `/login`, `/verify`) and `/api/v1/auth/register` + `/api/v1/auth/login`.
+- [x] Build post-signup **Saved Polling-Unit Onboarding (`/onboarding`)** cascading selector (`State -> LGA -> Ward -> Polling Unit`).
+- [x] Implement `GET / POST / PATCH /api/v1/users/me/polling-units` and `GET /api/v1/users/me`.
+- [x] Build Citizen Profile & Settings page (`/profile`) displaying verification badges, saved default polling unit editor, and personal submission history.
+- [x] Build reusable Reporting Location Switcher (**"Use saved polling unit"** 1-tap auto-fill vs **"Choose another polling unit"** without mutating saved profile).
+- [x] Build explicit consent-first supplementary GPS helper (`GPS_NEAR_POLLING_UNIT`, `GPS_CAPTURED_DISTANT`, `PERMISSION_UNAVAILABLE`).
 
 ### Phase 3: Election Result Reporting Engine - Core MVP (Weeks 5 to 7)
 - [ ] Build Election Category selector (`Presidential`, `Governorship`, `Senatorial`, `House of Reps`, `State House of Assembly`) loading strictly participating parties/candidacies.

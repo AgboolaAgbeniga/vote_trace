@@ -3,8 +3,8 @@
     "name": "VoteTrace Nigeria",
     "category": "AI-Powered Electoral Transparency and Citizen Reporting Infrastructure",
     "targetElectionCycle": "2027 Nigerian General Elections",
-    "status": "phase_1_and_landing_page_implemented",
-    "supabaseConnection": "deferred_using_local_inec_seed_adapter",
+    "status": "phase_2_implemented_awaiting_ovh_supabase_cutover",
+    "supabaseConnection": "dual_mode_ovh_self_hosted_supabase_and_local_dev_adapter",
     "scheduleWeeks": 15,
     "stack": {
       "frontend": [
@@ -47,11 +47,13 @@
     "implementationPlan": "IMPLEMENTATION_PLAN.md",
     "taskTracker": "TASKS.md",
     "designSystem": "DESIGN.md",
+    "ovhSupabaseRunbook": "infra/ovh-supabase-setup.md",
     "architecture": "architecture.md",
     "agentRules": ".agents/AGENTS.md"
   },
   "scripts": {
-    "taskLogger": "scripts/task-logger.mjs"
+    "taskLogger": "scripts/task-logger.mjs",
+    "dbBootstrap": "packages/db/scripts/migrate-and-seed.mjs"
   },
   "workspaces": {
     "web": "apps/web",
@@ -64,6 +66,14 @@
     "pollingUnitsPage": "apps/web/src/app/polling-units/page.tsx",
     "partiesPage": "apps/web/src/app/parties/page.tsx",
     "candidatesPage": "apps/web/src/app/candidates/page.tsx",
+    "registerPage": "apps/web/src/app/register/page.tsx",
+    "loginPage": "apps/web/src/app/login/page.tsx",
+    "verifyPage": "apps/web/src/app/verify/page.tsx",
+    "onboardingPage": "apps/web/src/app/onboarding/page.tsx",
+    "profilePage": "apps/web/src/app/profile/page.tsx",
+    "reportingLocationSwitcher": "apps/web/src/components/reporting-location-switcher.tsx",
+    "authRepository": "apps/web/src/lib/auth-repo.ts",
+    "supabaseServerClient": "apps/web/src/lib/supabase-server.ts",
     "electoralRepository": "apps/web/src/lib/electoral-repo.ts",
     "sharedTypesAndTemplates": "packages/shared/src/index.ts",
     "pythonInecIngester": "apps/backend-ai/app/ingestion/inec_ingester.py",
@@ -77,8 +87,8 @@
   "phases": {
     "phase_0": "COMPLETED — Product Discovery, Architecture, DB/API/AI/Security Specs & DESIGN.md",
     "phase_1": "COMPLETED (Local Seed Adapter; Supabase Deferred) — National Electoral Data Infrastructure, /api/v1 Reference APIs & Editorial Landing Page",
-    "phase_2": "NEXT — Supabase Provisioning, User Authentication & Saved Polling-Unit Profiles",
-    "phase_3": "PENDING — Election Result Reporting Engine (Manual, Photo & Combined Modes + Receipts)",
+    "phase_2": "COMPLETED (Dual-Mode OVH Supabase SSR + Local Dev Adapter) - Google OAuth, Email/Phone Auth, Saved Polling-Unit Onboarding & Profile",
+    "phase_3": "NEXT - Election Result Reporting Engine (Manual, Photo & Combined Modes + Receipts)",
     "phase_4": "PENDING — AI Document Processing, Manual-vs-AI, Multi-Submission Consensus & Human Review Queue",
     "phase_5": "PENDING — Public Election Dashboard, Hierarchy Drill-Downs & Interactive Map",
     "phase_6": "PENDING — Official INEC Ingestion & Multi-Level Discrepancy Engine",
@@ -87,6 +97,17 @@
     "phase_9": "PENDING — Pilot Deployment, Nationwide Rollout & Election-Day Command Centre"
   },
   "apiEndpointsImplemented": [
+    "POST /api/v1/auth/oauth/google",
+    "GET /api/v1/auth/callback",
+    "POST /api/v1/auth/register",
+    "POST /api/v1/auth/login",
+    "POST /api/v1/auth/logout",
+    "POST /api/v1/auth/verify",
+    "GET /api/v1/users/me",
+    "PATCH /api/v1/users/me",
+    "GET /api/v1/users/me/polling-units",
+    "POST /api/v1/users/me/polling-units",
+    "PATCH /api/v1/users/me/polling-units/[id]",
     "GET /api/v1/states",
     "GET /api/v1/lgas?state_id=",
     "GET /api/v1/wards?lga_id=&state_id=",

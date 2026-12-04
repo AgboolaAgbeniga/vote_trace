@@ -11,6 +11,8 @@
     "test": "node --test tests/*.test.mjs"
   },
   "dependencies": {
+    "@supabase/ssr": "^0.5.2",
+    "@supabase/supabase-js": "^2.49.1",
     "@votetrace/shared": "workspace:*",
     "clsx": "^2.1.1",
     "lucide-react": "^0.475.0",

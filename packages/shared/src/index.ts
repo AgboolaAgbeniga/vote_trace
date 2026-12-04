@@ -272,3 +272,120 @@ export function buildFormTemplate(
     ],
   };
 }
+
+// =========================================================
+// PHASE 2: AUTHENTICATION, USER PROFILES & SAVED POLLING UNITS
+// =========================================================
+
+export type AuthProvider = "GOOGLE" | "EMAIL" | "PHONE";
+
+export type UserRole =
+  | "CITIZEN"
+  | "VERIFIED_REPORTER"
+  | "INDEPENDENT_REVIEWER"
+  | "AUDITOR"
+  | "ADMIN";
+
+export type ReporterVerificationStatus =
+  | "STANDARD"
+  | "EMAIL_VERIFIED"
+  | "PHONE_VERIFIED"
+  | "ACCREDITED_OBSERVER";
+
+export type LocationVerificationStatus =
+  | "GPS_NEAR_POLLING_UNIT"
+  | "GPS_CAPTURED_DISTANT"
+  | "PERMISSION_UNAVAILABLE"
+  | "NOT_APPLICABLE_DESKTOP";
+
+export interface UserAccount {
+  id: string;
+  email: string | null;
+  phone: string | null;
+  authProvider: AuthProvider;
+  emailVerifiedAt: string | null;
+  phoneVerifiedAt: string | null;
+  role: UserRole;
+  isActive: boolean;
+  createdAt: string;
+}
+
+export interface UserProfile {
+  userId: string;
+  displayName: string;
+  reporterVerificationStatus: ReporterVerificationStatus;
+  preferredLanguage: "en" | "ha" | "yo" | "ig" | "pcm";
+  submissionCount: number;
+  updatedAt: string;
+}
+
+export interface SavedPollingUnit {
+  id: string;
+  userId: string;
+  pollingUnitId: string;
+  label: string;
+  isPrimary: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface HydratedSavedPollingUnit extends SavedPollingUnit {
+  pollingUnit: HydratedPollingUnit;
+}
+
+export interface AuthenticatedCitizen {
+  user: UserAccount;
+  profile: UserProfile;
+  savedPollingUnits: HydratedSavedPollingUnit[];
+  primaryPollingUnit: HydratedSavedPollingUnit | null;
+}
+
+export interface SubmissionHistoryItem {
+  id: string;
+  evidenceReferenceNo: string;
+  electionTitle: string;
+  pollingUnitCode: string;
+  pollingUnitName: string;
+  method: "MANUAL_ONLY" | "PHOTO_ONLY" | "COMBINED";
+  status: string;
+  serverReceivedAt: string;
+}
+
+export const LOCATION_CONSENT_VERSION = "2027.1-ndpa";
+
+export const LOCATION_CONSENT_DISCLOSURE =
+  "Optional supplementary evidence: if you grant location access, VoteTrace checks approximate distance to the selected polling unit. Raw coordinates are encrypted, never shown publicly, never treated as sole proof of presence, and automatically purged 90 days after the election. You can decline and still submit reports.";
+
+/**
+ * Great-circle Haversine distance in meters between two WGS84 coordinates.
+ */
+export function computeDistanceMeters(
+  lat1: number,
+  lon1: number,
+  lat2: number,
+  lon2: number
+): number {
+  const toRad = (deg: number) => (deg * Math.PI) / 180;
+  const R = 6371000;
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(toRad(lat1)) *
+      Math.cos(toRad(lat2)) *
+      Math.sin(dLon / 2) *
+      Math.sin(dLon / 2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return Math.round(R * c * 10) / 10;
+}
+
+export function classifyLocationProximity(
+  distanceMeters: number | null | undefined
+): LocationVerificationStatus {
+  if (distanceMeters === null || distanceMeters === undefined || Number.isNaN(distanceMeters)) {
+    return "PERMISSION_UNAVAILABLE";
+  }
+  return distanceMeters <= 500
+    ? "GPS_NEAR_POLLING_UNIT"
+    : "GPS_CAPTURED_DISTANT";
+}

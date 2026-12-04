@@ -1,0 +1,332 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import type {
+  AuthenticatedCitizen,
+  HydratedPollingUnit,
+  LocalGovernment,
+  NigerianState,
+  SubmissionHistoryItem,
+  Ward,
+} from "@votetrace/shared";
+import { LogOut, MapPin, Settings, ShieldCheck } from "lucide-react";
+import { StatusPill } from "@/components/status-pill";
+import { ReportingLocationSwitcher } from "@/components/reporting-location-switcher";
+
+interface ProfileClientProps {
+  citizen: AuthenticatedCitizen;
+  authMode: "SELF_HOSTED_SUPABASE" | "LOCAL_DEV_ADAPTER";
+  submissions: SubmissionHistoryItem[];
+  states: NigerianState[];
+  lgas: LocalGovernment[];
+  wards: Ward[];
+  pollingUnits: HydratedPollingUnit[];
+}
+
+export function ProfileClient({
+  citizen,
+  authMode,
+  submissions,
+  states,
+  lgas,
+  wards,
+  pollingUnits,
+}: ProfileClientProps) {
+  const router = useRouter();
+  const [displayName, setDisplayName] = useState(citizen.profile.displayName);
+  const [language, setLanguage] = useState(citizen.profile.preferredLanguage);
+  const [phone, setPhone] = useState(citizen.user.phone ?? "");
+  const [savingProfile, setSavingProfile] = useState(false);
+  const [profileSavedMsg, setProfileSavedMsg] = useState<string | null>(null);
+
+  async function handleUpdateProfile(e: React.FormEvent) {
+    e.preventDefault();
+    setSavingProfile(true);
+    setProfileSavedMsg(null);
+    const res = await fetch("/api/v1/users/me", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        displayName,
+        preferredLanguage: language,
+        phone,
+      }),
+    });
+    setSavingProfile(false);
+    if (res.ok) {
+      setProfileSavedMsg("Profile settings updated.");
+      router.refresh();
+    }
+  }
+
+  async function handleLogout() {
+    await fetch("/api/v1/auth/logout", { method: "POST" });
+    router.push("/");
+    router.refresh();
+  }
+
+  const primarySaved = citizen.primaryPollingUnit;
+
+  return (
+    <div className="space-y-10">
+      {/* Top Citizen Identity & Status Card */}
+      <div className="grid gap-6 lg:grid-cols-12">
+        <div className="rounded-feature border border-vt-white bg-vt-canvas p-6 lg:col-span-7 lg:p-8">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <StatusPill
+              variant="CORROBORATED_EVIDENCE"
+              customLabel={citizen.profile.reporterVerificationStatus.replaceAll(
+                "_",
+                " "
+              )}
+            />
+            <span className="font-mono text-[11px] uppercase tracking-[1.4px] text-vt-secondary">
+              PROVIDER: {citizen.user.authProvider} ({authMode})
+            </span>
+          </div>
+
+          <h2 className="mt-4 font-sans text-3xl font-bold text-vt-white">
+            {citizen.profile.displayName}
+          </h2>
+
+          <dl className="mt-5 grid gap-3 border-t border-vt-frame pt-4 font-mono text-xs uppercase tracking-[1.3px] sm:grid-cols-2">
+            <div>
+              <dt className="text-vt-secondary">ACCOUNT ID</dt>
+              <dd className="mt-0.5 truncate text-vt-white tabular-nums">
+                {citizen.user.id}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-vt-secondary">JOINED</dt>
+              <dd className="mt-0.5 text-vt-white tabular-nums">
+                {new Date(citizen.user.createdAt).toISOString().slice(0, 10)}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-vt-secondary">EMAIL</dt>
+              <dd className="mt-0.5 text-vt-white">
+                {citizen.user.email ?? "NOT SET"}{" "}
+                {citizen.user.emailVerifiedAt ? "(VERIFIED)" : "(UNVERIFIED)"}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-vt-secondary">PHONE</dt>
+              <dd className="mt-0.5 text-vt-white tabular-nums">
+                {citizen.user.phone ?? "NOT SET"}{" "}
+                {citizen.user.phoneVerifiedAt ? "(VERIFIED)" : ""}
+              </dd>
+            </div>
+          </dl>
+
+          <div className="mt-6 flex flex-wrap gap-3">
+            {!citizen.user.emailVerifiedAt && !citizen.user.phoneVerifiedAt && (
+              <Link href="/verify?dev_otp=123456" className="vt-btn-outline">
+                VERIFY CONTACT CODE
+              </Link>
+            )}
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="vt-btn-secondary gap-2 font-mono text-xs font-bold uppercase tracking-[1.4px]"
+            >
+              <LogOut className="h-4 w-4" />
+              <span>SIGN OUT</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Saved Default Polling Unit Card */}
+        <div className="rounded-feature bg-vt-flag p-6 text-vt-white lg:col-span-5 lg:p-8">
+          <div className="flex items-center justify-between">
+            <span className="font-mono text-[11px] font-bold uppercase tracking-[1.6px] text-vt-hover">
+              SAVED DEFAULT POLLING UNIT
+            </span>
+            <ShieldCheck className="h-5 w-5 text-vt-hover" />
+          </div>
+
+          {primarySaved ? (
+            <div className="mt-3">
+              <span className="inline-block rounded-ledger bg-vt-white px-2.5 py-0.5 font-mono text-xs font-bold uppercase tracking-[1.5px] text-vt-black tabular-nums">
+                PU {primarySaved.pollingUnit.puCode}
+              </span>
+              <p className="mt-3 font-mono text-[11px] uppercase tracking-[1.4px] text-vt-hover">
+                {primarySaved.pollingUnit.stateName} →{" "}
+                {primarySaved.pollingUnit.lgaName} →{" "}
+                {primarySaved.pollingUnit.wardName}
+              </p>
+              <h3 className="mt-1 font-sans text-2xl font-bold leading-snug text-vt-white">
+                {primarySaved.pollingUnit.name}
+              </h3>
+              <p className="mt-2 flex items-start gap-1.5 font-sans text-xs text-vt-white/90">
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-vt-hover" />
+                <span>{primarySaved.pollingUnit.addressDescription}</span>
+              </p>
+
+              <Link
+                href="/onboarding"
+                className="mt-6 inline-flex min-h-[42px] items-center justify-center rounded-feature bg-vt-white px-5 py-2 font-mono text-xs font-bold uppercase tracking-[1.5px] text-vt-black transition-colors hover:bg-vt-hover"
+              >
+                CHANGE SAVED POLLING UNIT
+              </Link>
+            </div>
+          ) : (
+            <div className="mt-4">
+              <p className="font-sans text-base font-medium text-vt-white">
+                You have not selected a default polling unit yet.
+              </p>
+              <p className="mt-2 font-sans text-xs leading-relaxed text-vt-white/85">
+                Save your polling unit once so election-day reporting opens
+                ready to submit in one tap.
+              </p>
+              <Link
+                href="/onboarding"
+                className="mt-5 inline-flex min-h-[42px] items-center justify-center rounded-feature bg-vt-green px-5 py-2 font-mono text-xs font-bold uppercase tracking-[1.5px] text-vt-black"
+              >
+                SELECT DEFAULT POLLING UNIT
+              </Link>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Live Preview of Phase 2.3 & 2.4 Reporting Location Switcher + GPS Helper */}
+      <ReportingLocationSwitcher
+        primarySavedPu={primarySaved}
+        states={states}
+        lgas={lgas}
+        wards={wards}
+        pollingUnits={pollingUnits}
+      />
+
+      {/* Profile Preferences Editor & Submission History */}
+      <div className="grid gap-6 lg:grid-cols-12">
+        <form
+          onSubmit={handleUpdateProfile}
+          className="rounded-feature border border-vt-frame bg-vt-slate/50 p-6 lg:col-span-6"
+        >
+          <div className="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-[1.5px] text-vt-green">
+            <Settings className="h-4 w-4" />
+            <span>ACCOUNT SETTINGS</span>
+          </div>
+
+          <div className="mt-4 space-y-4">
+            <div>
+              <label
+                htmlFor="pf-name"
+                className="vt-mono-label mb-1.5 block text-vt-secondary"
+              >
+                DISPLAY NAME
+              </label>
+              <input
+                id="pf-name"
+                type="text"
+                value={displayName}
+                onChange={(e) => setDisplayName(e.target.value)}
+                className="vt-input w-full"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="pf-phone"
+                className="vt-mono-label mb-1.5 block text-vt-secondary"
+              >
+                PHONE NUMBER
+              </label>
+              <input
+                id="pf-phone"
+                type="tel"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                placeholder="+2348012345678"
+                className="vt-input w-full font-mono text-sm"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="pf-lang"
+                className="vt-mono-label mb-1.5 block text-vt-secondary"
+              >
+                PREFERRED INTERFACE LANGUAGE
+              </label>
+              <select
+                id="pf-lang"
+                value={language}
+                onChange={(e) =>
+                  setLanguage(
+                    e.target.value as "en" | "ha" | "yo" | "ig" | "pcm"
+                  )
+                }
+                className="vt-input w-full"
+              >
+                <option value="en">English</option>
+                <option value="pcm">Nigerian Pidgin</option>
+                <option value="ha">Hausa</option>
+                <option value="yo">Yoruba</option>
+                <option value="ig">Igbo</option>
+              </select>
+            </div>
+
+            <button
+              type="submit"
+              disabled={savingProfile}
+              className="vt-btn-primary disabled:opacity-60"
+            >
+              {savingProfile ? "SAVING..." : "UPDATE PROFILE"}
+            </button>
+
+            {profileSavedMsg && (
+              <p className="font-mono text-xs uppercase tracking-[1.3px] text-vt-green">
+                {profileSavedMsg}
+              </p>
+            )}
+          </div>
+        </form>
+
+        {/* Submission History Panel */}
+        <div className="rounded-feature border border-vt-frame bg-vt-slate/50 p-6 lg:col-span-6">
+          <span className="vt-mono-label text-vt-green">
+            SUBMISSION HISTORY ({submissions.length})
+          </span>
+          <h3 className="mt-1.5 font-sans text-xl font-bold text-vt-white">
+            Your Documented Polling-Unit Reports
+          </h3>
+
+          {submissions.length === 0 ? (
+            <div className="mt-6 rounded-tile border border-vt-frame bg-vt-canvas p-6">
+              <p className="font-sans text-sm text-vt-muted">
+                No election result submissions recorded yet. Your saved polling
+                unit profile is ready for Phase 3 result reporting.
+              </p>
+            </div>
+          ) : (
+            <ul className="mt-4 space-y-3">
+              {submissions.map((sub) => (
+                <li
+                  key={sub.id}
+                  className="rounded-tile border border-vt-frame bg-vt-canvas p-4"
+                >
+                  <div className="flex items-center justify-between font-mono text-xs uppercase tracking-[1.4px]">
+                    <span className="font-bold text-vt-green">
+                      {sub.evidenceReferenceNo}
+                    </span>
+                    <span className="text-vt-secondary">{sub.status}</span>
+                  </div>
+                  <p className="mt-1 font-sans text-sm font-bold text-vt-white">
+                    {sub.electionTitle}
+                  </p>
+                  <p className="font-mono text-[11px] uppercase text-vt-secondary">
+                    PU {sub.pollingUnitCode} · {sub.pollingUnitName}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

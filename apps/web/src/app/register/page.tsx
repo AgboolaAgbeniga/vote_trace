@@ -1,0 +1,190 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { AlertCircle, Shield } from "lucide-react";
+import { GoogleOAuthButton } from "@/components/google-oauth-button";
+
+export default function RegisterPage() {
+  const router = useRouter();
+  const [displayName, setDisplayName] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setLoading(true);
+    setError(null);
+
+    try {
+      const res = await fetch("/api/v1/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ displayName, email, phone, password }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        throw new Error(json?.error ?? "Registration failed.");
+      }
+
+      const otpHint = json?.meta?.devOtpHint ? "?dev_otp=123456" : "";
+      router.push(`/verify${otpHint}`);
+      router.refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Registration failed.");
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div className="mx-auto max-w-[1280px] px-6 py-12 lg:px-12 lg:py-16">
+      <div className="mx-auto grid max-w-4xl gap-8 lg:grid-cols-12">
+        <div className="lg:col-span-5">
+          <span className="vt-mono-label text-vt-green">
+            PHASE 2 · CITIZEN ACCOUNT
+          </span>
+          <h1 className="mt-2 font-display text-[48px] uppercase leading-[0.94] tracking-[1px] text-vt-white sm:text-[60px]">
+            REGISTER TO REPORT
+          </h1>
+          <p className="mt-3 font-sans text-sm leading-relaxed text-vt-muted">
+            Create a verified account once, save your default polling unit, and
+            submit polling-unit results in seconds on election day.
+          </p>
+
+          <div className="mt-6 rounded-tile bg-vt-flag p-5 text-vt-white">
+            <div className="flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[1.5px] text-vt-hover">
+              <Shield className="h-4 w-4" />
+              <span>CITIZEN PRIVACY PROTECTION</span>
+            </div>
+            <p className="mt-2 font-sans text-xs leading-relaxed text-vt-white/95">
+              Your name, email, phone number, and account ID are never shown on
+              public polling-unit pages, public APIs, or downloadable evidence
+              bundles.
+            </p>
+          </div>
+        </div>
+
+        <div className="rounded-feature border border-vt-white bg-vt-canvas p-6 lg:col-span-7 lg:p-8">
+          <span className="vt-mono-label text-vt-green">
+            FASTEST ONBOARDING
+          </span>
+          <div className="mt-3">
+            <GoogleOAuthButton label="SIGN UP WITH GOOGLE (1 TAP)" />
+          </div>
+
+          <div className="my-6 flex items-center gap-3">
+            <div className="h-px flex-1 bg-vt-frame" />
+            <span className="font-mono text-[10px] uppercase tracking-[1.5px] text-vt-secondary">
+              OR REGISTER WITH EMAIL / PHONE
+            </span>
+            <div className="h-px flex-1 bg-vt-frame" />
+          </div>
+
+          {error && (
+            <div
+              role="alert"
+              className="mb-5 flex items-start gap-2 rounded-ledger border border-vt-error bg-vt-error/10 p-3 font-sans text-xs text-vt-white"
+            >
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-vt-error" />
+              <span>{error}</span>
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div>
+              <label
+                htmlFor="reg-name"
+                className="vt-mono-label mb-1.5 block text-vt-secondary"
+              >
+                DISPLAY NAME (PRIVATE TO YOUR ACCOUNT)
+              </label>
+              <input
+                id="reg-name"
+                type="text"
+                required
+                value={displayName}
+                onChange={(e) => setDisplayName(e.target.value)}
+                placeholder="e.g. Amina Bello"
+                className="vt-input w-full"
+              />
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label
+                  htmlFor="reg-email"
+                  className="vt-mono-label mb-1.5 block text-vt-secondary"
+                >
+                  EMAIL ADDRESS
+                </label>
+                <input
+                  id="reg-email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="you@example.com"
+                  className="vt-input w-full"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="reg-phone"
+                  className="vt-mono-label mb-1.5 block text-vt-secondary"
+                >
+                  PHONE NUMBER (+234...)
+                </label>
+                <input
+                  id="reg-phone"
+                  type="tel"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="+2348012345678"
+                  className="vt-input w-full font-mono text-sm"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label
+                htmlFor="reg-password"
+                className="vt-mono-label mb-1.5 block text-vt-secondary"
+              >
+                PASSWORD (MINIMUM 8 CHARACTERS)
+              </label>
+              <input
+                id="reg-password"
+                type="password"
+                required
+                minLength={8}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Create a strong password"
+                className="vt-input w-full"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="vt-btn-primary mt-2 w-full disabled:opacity-60"
+            >
+              {loading ? "CREATING ACCOUNT..." : "CREATE CITIZEN ACCOUNT"}
+            </button>
+          </form>
+
+          <p className="mt-6 text-center font-sans text-xs text-vt-secondary">
+            Already registered?{" "}
+            <Link href="/login" className="vt-link font-bold text-vt-green">
+              Sign in here
+            </Link>
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}

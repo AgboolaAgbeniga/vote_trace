@@ -19,6 +19,7 @@
 | 2026-12-01 | Phase 2 Prep (Google OAuth Spec) | `ba7fb56` | Added 1-tap Google OAuth 2.0 (PKCE) sign-up/sign-in (`POST /api/v1/auth/oauth/google`, `GET /api/v1/auth/callback`) and `trg_on_auth_user_created` auto-profile trigger in `0001_votetrace_core.sql`. | SQL & JSON validation |
 | 2026-12-01 | Project Ops (Task Logger) | `ba7fb56` | Added TASKS.md master backlog, external setup checklist, and scripts/task-logger.mjs CLI tracker. | CLI & test suite |
 | 2026-12-04 | Phase 2 + OVH Bootstrap | `ca2e65d` | Implemented Phase 2 (1-tap Google OAuth PKCE, Email/Phone auth, OTP verify, Saved Polling-Unit onboarding, Citizen Profile, Reporting Location Switcher + GPS consent helper, 11 auth/profile /api/v1 endpoints) plus OVHcloud Dokploy Self-Hosted Supabase runbook and db:bootstrap script. | next build (28/28 routes) & 6/6 tests pass |
+| 2026-12-04 | Plan Update (Dataminal API) | `e3f96d4` | Integrated Dataminal official JSON API source, schema gap notes (qualifications from primary INEC lists), cross-cycle candidate linking rules, and ToS no-scraping/written-redistribution guardrails into Section 15 of IMPLEMENTATION_PLAN.md, TASKS.md, .env.example, architecture.md, and index.json. | ToS review & JSON check |
 <!-- TASK_LOG_END -->
 
 ---
@@ -51,6 +52,7 @@
 - [ ] **RFC 3161 Trusted Timestamping & Audit Backup:** Configure RFC 3161 TSA endpoint (e.g. FreeTSA / DigiCert TSA) for hourly Merkle root signing, plus an independent off-account bucket for daily `audit_events` hash checkpoints.
 
 ### 2.5 AI, Queue, Map & Hosting Setup (Phases 4 to 9)
+- [ ] **Dataminal API Key & Licensing Agreement:** Request a `DATAMINAL_API_KEY` via Dataminal Settings -> API Access, and obtain written data-redistribution permission before enabling `DATAMINAL_PUBLIC_SYNC_ENABLED=true` (until then, use strictly for internal QA cross-verification against primary INEC lists).
 - [ ] **Redis & Celery Worker Infrastructure:** Provision managed Redis (Upstash / AWS ElastiCache) and autoscaling container workers for `apps/backend-ai`.
 - [ ] **OpenAI Zero-Data-Retention Agreement:** Provision enterprise/API organization key with **Zero Data Retention (ZDR) / No-Training** enabled, and set `OPENAI_API_KEY` + `OPENAI_VISION_MODEL`.
 - [ ] **Self-Hosted Open-Weight Vision Fallback (Optional / Hybrid):** Configure GPU worker endpoint (e.g. `Qwen2.5-VL` / `vLLM`) behind `AI_PROVIDER_POLICY`.
@@ -79,6 +81,7 @@
 - [x] Build editorial Landing Page (`/`) and interactive Electoral Explorer pages (`/polling-units`, `/parties`, `/candidates`).
 - [ ] Validate `0001`-`0003` SQL migrations against a live local Docker PostGIS / Supabase instance and run SQL trigger + RLS assertions.
 - [ ] Build full-scale INEC CSV/GeoJSON bulk loader populating all `176,846` individual polling-unit rows into Supabase PostgreSQL.
+- [ ] Build authorized Dataminal JSON API ingestion & cross-verification client (`apps/backend-ai/app/ingestion/dataminal_client.py`) with strict no-scraping, `DATAMINAL_PUBLIC_SYNC_ENABLED` licensing gate, and cross-cycle candidate identity matching.
 
 ### Phase 2: User Authentication & Saved Polling-Unit Profiles (Weeks 3 to 4)
 - [x] Implement Supabase SSR/Browser client factory + local-dev auth adapter fallback (`apps/web/src/lib/auth`).

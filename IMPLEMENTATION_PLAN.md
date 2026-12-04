@@ -1296,3 +1296,31 @@ SELECT cron.schedule('purge-stale-drafts',     '30 2 * * *', 'SELECT purge_stale
 ```
 
 **Additional acceptance tests:** a draft older than 30 days is deleted and a confirmed submission is not; GPS and device hashes are nulled 91 days after the election but not for a held submission, polling unit or election; releasing a hold allows the next purge to proceed; a legal hold cannot be deleted or edited; anonymous requests cannot confirm a submission but can read public results; no public API response or view contains GPS, device hash or user identifiers.
+
+---
+
+## 15. External Electoral Data Integration: Dataminal API & Provenance Policy
+
+VoteTrace Nigeria integrates **Dataminal** (`https://dataminal.com/nigeria/elections/candidates`) as a **structured secondary & cross-verification data source** alongside primary official INEC publications across Phase 1 (Electoral Database) and Phase 6 (Official Result Reconciliation).
+
+### 15.1 Covered Dataminal Datasets & Schema Mapping
+
+| Dataminal Dataset | Fields Provided | Mapping to VoteTrace Tables | Gaps Requiring Primary INEC Source |
+| :--- | :--- | :--- | :--- |
+| **Nigeria Election Candidates & Parties** | Candidate name, political party & acronym aliases, office, constituency, gender, published age, election cycle (`2023`, `2027` when published) | `political_parties`, `candidates`, `candidacies` (versioned) | Dataminal deliberately excludes **educational qualifications** and **disability status**. VoteTrace must still ingest official INEC candidate lists (`Form EC9` / final lists) directly for published educational qualifications and authoritative `source_document_url` provenance. |
+| **Elections & Calendar** | Official election schedules, offices, and cycle metadata | `elections` | Cross-checked against official INEC timetable notices. |
+| **Polling Units & Electoral Geography** | Delimitation metadata, state/LGA/ward/PU mappings | `states`, `local_governments`, `wards`, `polling_units` | Primary INEC National Register of Polling Units + GRID3 coordinates remain authoritative. |
+| **Election Results, Turnout & Result Sheet Reporting** | Historical & published election turnout, PVC/voter register stats, and result sheet reporting indicators | `official_inec_results`, `collation_records`, Phase 7 analytics | Official INEC IReV uploads and certified collation forms (`EC8A`-`EC8E`) remain primary evidentiary benchmarks. |
+
+### 15.2 Mandatory Terms of Service & Licensing Guardrails
+Per Dataminal's Terms of Service (`https://dataminal.com/terms`):
+1. **Official JSON API Only (Zero HTML Scraping):** VoteTrace must **never** scrape `dataminal.com` HTML pages or bypass rate limits. All programmatic access runs exclusively through the documented HTTPS JSON API using an authorized `DATAMINAL_API_KEY` within allocated query/pagination limits.
+2. **Written Redistribution Agreement Gate:** Dataminal's Terms forbid bulk copying, republishing, or redistributing a substantial part of a Dataminal dataset as a public dataset, feed, or competing service without written agreement. Therefore:
+   - **Before written licensing/partnership agreement:** Use Dataminal strictly for **internal QA cross-verification, party-acronym reconciliation, and primary INEC source-document discovery** (ingesting primary INEC PDFs/registers directly as VoteTrace's public record).
+   - **After written licensing/partnership agreement:** Enable scheduled API sync into VoteTrace's public electoral database with explicit source attribution distinguishing primary INEC figures from any Dataminal-calculated metrics.
+3. **Cross-Cycle Candidate Identity Linking Rule:** Because INEC publishes no persistent person ID across election cycles, VoteTrace adopts a strict evidence-based entity-linking rule: two candidacy entries across election years are linked to the same `candidates.id` **only** when normalized name tokens match exactly, gender matches, published ages agree with the elapsed years between lists, and state matches. Otherwise, each entry remains an independent candidate record.
+
+### 15.3 Ingestion Implementation (`apps/backend-ai/app/ingestion/dataminal_client.py`)
+- **Configuration:** `DATAMINAL_API_KEY`, `DATAMINAL_API_BASE_URL`, and `DATAMINAL_PUBLIC_SYNC_ENABLED` (defaults to `false` until written redistribution agreement is recorded).
+- **Pipeline Role:** Paginated HTTPS JSON client feeding an internal staging/reconciliation report (`apps/backend-ai/app/ingestion/dataminal_client.py`) that cross-checks VoteTrace's `political_parties`, `candidates`, and `candidacies` tables against Dataminal's records, flags missing substitutions or acronym mismatches for data-team review, and never overwrites primary INEC records without creating a versioned `candidacies` row and `audit_events` entry.
+

@@ -163,6 +163,7 @@
     "evidenceRetention": "7 years minimum (legal review); drafts 30 days; temp files 30 days; legal hold until released",
     "map": "OpenStreetMap data + MapLibre; tile host behind CDN",
     "aiHosting": "Hybrid: PaddleOCR+OpenCV, OpenAI under zero-retention, self-hosted open-weight fallback via AI_PROVIDER_POLICY",
-    "rawGpsAndDeviceHashRetention": "90 days after election unless investigation or legal hold; encrypted, keyed HMAC, auto-purged"
+    "rawGpsAndDeviceHashRetention": "90 days after election unless investigation or legal hold; encrypted, keyed HMAC, auto-purged",
+    "dataminalIntegration": "Official HTTPS JSON API only (no HTML scraping); internal cross-verification until written redistribution agreement is secured; primary INEC publications remain authoritative for qualifications & provenance"
   }
 }

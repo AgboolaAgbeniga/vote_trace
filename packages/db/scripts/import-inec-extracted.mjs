@@ -152,7 +152,7 @@ async function restUpsert(baseUrl, headers, table, rows, onConflict, chunkSize =
 
     if (!ok) throw lastErr;
     total += slice.length;
-    if (rows.length > chunkSize && (total % 1000 === 0 || total === rows.length)) {
+    if (rows.length > chunkSize && (total % 500 === 0 || total === rows.length)) {
       console.log(`    [${table}] ${total.toLocaleString()} / ${rows.length.toLocaleString()}`);
     }
   }
@@ -419,8 +419,8 @@ async function main() {
   }
 
   if (candidateRows.length > 0) {
-    await restUpsert(supabaseUrl, headers, "candidates", candidateRows, "id", 500);
-    await restUpsert(supabaseUrl, headers, "candidacies", candidacyRows, "id", 500);
+    await restUpsert(supabaseUrl, headers, "candidates", candidateRows, "id", 100);
+    await restUpsert(supabaseUrl, headers, "candidacies", candidacyRows, "id", 100);
     console.log(
       `  [OK] Upserted ${candidateRows.length.toLocaleString()} candidates and ${candidacyRows.length.toLocaleString()} versioned candidacies from official INEC PDFs.`
     );

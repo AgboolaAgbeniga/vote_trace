@@ -93,46 +93,18 @@ function writeLocalSubmissions(store: LocalSubmissionStore): void {
 }
 
 /**
- * Resolves a seed polling-unit ID or puCode to its live PostgreSQL UUID.
+ * Resolves any Polling Unit UUID or INEC pu_code across all 176,846 units to its live PostgreSQL UUID.
  */
 async function resolveLivePollingUnitUuid(
   pollingUnitIdOrCode: string
 ): Promise<{ liveUuid: string; seedPu: ReturnType<typeof electoralRepo.getPollingUnits>[number] }> {
-  const allPus = electoralRepo.getPollingUnits();
-  const seedPu = allPus.find(
-    (p) => p.id === pollingUnitIdOrCode || p.puCode === pollingUnitIdOrCode
+  const livePu = await electoralRepo.getPollingUnitByIdOrCodeLive(
+    pollingUnitIdOrCode
   );
-
-  if (isSupabaseServiceRoleConfigured()) {
-    const admin = createSupabaseAdminClient();
-    if (UUID_REGEX.test(pollingUnitIdOrCode)) {
-      const { data } = await admin
-        .from("polling_units")
-        .select("id, pu_code")
-        .eq("id", pollingUnitIdOrCode)
-        .maybeSingle();
-      if (data) {
-        const matchedSeed =
-          allPus.find((p) => p.puCode === data.pu_code) ?? allPus[0];
-        return { liveUuid: data.id, seedPu: matchedSeed };
-      }
-    }
-    if (seedPu) {
-      const { data } = await admin
-        .from("polling_units")
-        .select("id")
-        .eq("pu_code", seedPu.puCode)
-        .maybeSingle();
-      if (data) {
-        return { liveUuid: data.id, seedPu };
-      }
-    }
-  }
-
-  if (!seedPu) {
+  if (!livePu) {
     throw new Error(`Polling unit '${pollingUnitIdOrCode}' was not found.`);
   }
-  return { liveUuid: seedPu.id, seedPu };
+  return { liveUuid: livePu.id, seedPu: livePu };
 }
 
 async function resolveLiveElectionUuid(electionId: string) {
@@ -690,13 +662,9 @@ export const submissionRepo = {
 
       if (!sub) return null;
 
-      const [{ data: puRow }, { data: elecRow }, { data: docRows }, { data: voteRows }] =
+      const [hydratedPu, { data: elecRow }, { data: docRows }, { data: voteRows }] =
         await Promise.all([
-          admin
-            .from("polling_units")
-            .select("id, pu_code, name, state_id, local_government_id, ward_id")
-            .eq("id", sub.polling_unit_id)
-            .maybeSingle(),
+          electoralRepo.getPollingUnitByIdOrCodeLive(sub.polling_unit_id),
           admin
             .from("elections")
             .select("id, title, category")
@@ -716,9 +684,6 @@ export const submissionRepo = {
       const partyMap = new Map(
         electoralRepo.getPoliticalParties().map((p) => [p.id, p.acronym])
       );
-      const seedPu = electoralRepo
-        .getPollingUnits()
-        .find((p) => p.puCode === puRow?.pu_code);
 
       const extra = (sub.manual_extra_fields ?? {}) as {
         validationWarningsAcknowledged?: boolean;
@@ -734,11 +699,11 @@ export const submissionRepo = {
         electionTitle: elecRow?.title ?? "2027 Election",
         electionCategory: elecRow?.category ?? "PRESIDENTIAL",
         pollingUnitId: sub.polling_unit_id,
-        pollingUnitCode: puRow?.pu_code ?? seedPu?.puCode ?? "N/A",
-        pollingUnitName: puRow?.name ?? seedPu?.name ?? "Polling Unit",
-        stateName: seedPu?.stateName ?? "Nigeria",
-        lgaName: seedPu?.lgaName ?? "",
-        wardName: seedPu?.wardName ?? "",
+        pollingUnitCode: hydratedPu?.puCode ?? "N/A",
+        pollingUnitName: hydratedPu?.name ?? "Polling Unit",
+        stateName: hydratedPu?.stateName ?? "Nigeria",
+        lgaName: hydratedPu?.lgaName ?? "",
+        wardName: hydratedPu?.wardName ?? "",
         usedSavedPollingUnit: Boolean(sub.used_saved_polling_unit),
         method: sub.method,
         status: sub.status,

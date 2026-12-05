@@ -147,24 +147,12 @@ export const authRepo = {
       };
 
       const savedPuIds = (savedRows ?? []).map((r) => r.polling_unit_id);
-      const puCodeByUuid = new Map<string, string>();
-      if (savedPuIds.length > 0) {
-        const { data: puLookup } = await supabase
-          .from("polling_units")
-          .select("id, pu_code")
-          .in("id", savedPuIds);
-        for (const p of puLookup ?? []) {
-          puCodeByUuid.set(p.id, p.pu_code);
-        }
-      }
-
-      const allSeedPus = electoralRepo.getPollingUnits();
-      const seedByCode = new Map(allSeedPus.map((p) => [p.puCode, p]));
       const hydrated: HydratedSavedPollingUnit[] = [];
       for (const r of savedRows ?? []) {
-        const puCode = puCodeByUuid.get(r.polling_unit_id);
-        const seedPu = puCode ? seedByCode.get(puCode) : undefined;
-        if (seedPu) {
+        const livePu = await electoralRepo.getPollingUnitByIdOrCodeLive(
+          r.polling_unit_id
+        );
+        if (livePu) {
           hydrated.push({
             id: r.id,
             userId: r.user_id,
@@ -173,10 +161,11 @@ export const authRepo = {
             isPrimary: Boolean(r.is_primary),
             createdAt: r.created_at,
             updatedAt: r.updated_at,
-            pollingUnit: { ...seedPu, id: r.polling_unit_id },
+            pollingUnit: { ...livePu, id: r.polling_unit_id },
           });
         }
       }
+      void savedPuIds;
       hydrated.sort((a, b) => Number(b.isPrimary) - Number(a.isPrimary));
       return {
         user,
@@ -628,9 +617,9 @@ export const authRepo = {
     const citizen = await this.getCurrentCitizen();
     if (!citizen) throw new Error("Authentication required.");
 
-    const validPu = electoralRepo
-      .getPollingUnits()
-      .find((p) => p.id === input.pollingUnitId);
+    const validPu = await electoralRepo.getPollingUnitByIdOrCodeLive(
+      input.pollingUnitId
+    );
     if (!validPu) {
       throw new Error(`Unknown polling_unit_id '${input.pollingUnitId}'.`);
     }

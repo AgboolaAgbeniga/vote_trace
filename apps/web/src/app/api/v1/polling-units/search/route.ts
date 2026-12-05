@@ -8,7 +8,7 @@ export async function GET(request: NextRequest) {
   const lgaId = sp.get("lga_id") ? Number(sp.get("lga_id")) : undefined;
   const wardId = sp.get("ward_id") ? Number(sp.get("ward_id")) : undefined;
 
-  const matches = electoralRepo.searchPollingUnits(q, {
+  const matches = await electoralRepo.searchPollingUnitsLive(q, {
     stateId,
     lgaId,
     wardId,

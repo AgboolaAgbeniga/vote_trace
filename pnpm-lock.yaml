@@ -62,6 +62,9 @@ importers:
 
   packages/db:
     dependencies:
+      nigeria-inec-geo:
+        specifier: ^1.0.0
+        version: 1.0.0
       pg:
         specifier: ^8.13.3
         version: 8.23.1
@@ -561,6 +564,10 @@ packages:
         optional: true
       sass:
         optional: true
+
+  nigeria-inec-geo@1.0.0:
+    resolution: {integrity: sha512-jG+FnHKHnLytjzCfOKrhgoAvkkqK47MJ01q7KGmZH6njUKgeJu/5CG8SeZK2MSl9pLFZZ3fHvGvySN8JJV5KKg==}
+    engines: {node: '>=14'}
 
   node-releases@2.0.66:
     resolution: {integrity: sha512-uSMWN9/XtWzxaE0d9ZNHe00Hda6028AXH3WRjTsK71neiPCSeL5nGSD9MXTQX/6Qx0k7Op1AyyinmIUw9fBzrg==}
@@ -1230,6 +1237,8 @@ snapshots:
       - '@babel/core'
       - '@types/node'
       - babel-plugin-macros
+
+  nigeria-inec-geo@1.0.0: {}
 
   node-releases@2.0.66: {}
 

@@ -14,7 +14,7 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  const wards = electoralRepo.getWards(lgaId, stateId);
+  const wards = await electoralRepo.getWardsLive(lgaId, stateId);
   return NextResponse.json({
     meta: { count: wards.length, lgaId: lgaId ?? null, stateId: stateId ?? null },
     data: wards,

@@ -17,6 +17,52 @@ import {
   type PollingUnit,
   type Ward,
 } from "@votetrace/shared";
+import {
+  createSupabaseAdminClient,
+  isSupabaseServiceRoleConfigured,
+} from "./supabase-server";
+
+const UUID_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function hydrateSupabasePuRow(row: {
+  id: string;
+  state_id: number;
+  local_government_id: number;
+  ward_id: number;
+  pu_code: string;
+  legacy_pu_code?: string | null;
+  name: string;
+  address_description?: string | null;
+  registered_voters?: number | null;
+  is_active?: boolean | null;
+  historical_boundary_notes?: unknown;
+  states?: { name?: string } | Array<{ name?: string }> | null;
+  local_governments?: { name?: string } | Array<{ name?: string }> | null;
+  wards?: { name?: string } | Array<{ name?: string }> | null;
+}): HydratedPollingUnit {
+  const unwrap = (v?: { name?: string } | Array<{ name?: string }> | null) =>
+    Array.isArray(v) ? v[0]?.name : v?.name;
+
+  return {
+    id: row.id,
+    stateId: row.state_id,
+    localGovernmentId: row.local_government_id,
+    wardId: row.ward_id,
+    puCode: row.pu_code,
+    legacyPuCode: row.legacy_pu_code ?? undefined,
+    name: row.name,
+    addressDescription: row.address_description ?? row.name,
+    registeredVoters: row.registered_voters ?? 0,
+    isActive: row.is_active ?? true,
+    historicalBoundaryNotes: Array.isArray(row.historical_boundary_notes)
+      ? (row.historical_boundary_notes as string[])
+      : [],
+    stateName: unwrap(row.states) ?? "Unknown State",
+    lgaName: unwrap(row.local_governments) ?? "Unknown LGA",
+    wardName: unwrap(row.wards) ?? "Unknown Ward",
+  };
+}
 
 interface RawSeedFile {
   metadata: {
@@ -279,5 +325,217 @@ export const electoralRepo = {
             : undefined,
         };
       });
+  },
+
+  /**
+   * Live Supabase PostgreSQL Geography Queries (37 States, 774 LGAs, 8,809 Wards, 176,846 PUs).
+   * Falls back seamlessly to the local INEC seed JSON when Supabase is not configured.
+   */
+  async getStatesLive(zone?: string): Promise<NigerianState[]> {
+    if (isSupabaseServiceRoleConfigured()) {
+      try {
+        const admin = createSupabaseAdminClient();
+        let query = admin
+          .from("states")
+          .select(
+            "id, inec_code, name, capital, geopolitical_zone, official_lga_count, official_ward_count, official_pu_count"
+          )
+          .order("id", { ascending: true });
+        if (zone) {
+          query = query.ilike("geopolitical_zone", zone);
+        }
+        const { data, error } = await query;
+        if (!error && data && data.length > 0) {
+          return data.map((s) => ({
+            id: s.id,
+            inecCode: s.inec_code,
+            name: s.name,
+            capital: s.capital,
+            geopoliticalZone: s.geopolitical_zone,
+            officialLgaCount: s.official_lga_count,
+            officialWardCount: s.official_ward_count,
+            officialPuCount: s.official_pu_count,
+          }));
+        }
+      } catch {
+        // Fallback to local seed
+      }
+    }
+    return this.getStates(zone);
+  },
+
+  async getLocalGovernmentsLive(stateId?: number): Promise<LocalGovernment[]> {
+    if (isSupabaseServiceRoleConfigured()) {
+      try {
+        const admin = createSupabaseAdminClient();
+        let query = admin
+          .from("local_governments")
+          .select(
+            "id, state_id, inec_code, name, official_ward_count, official_pu_count"
+          )
+          .order("name", { ascending: true })
+          .limit(800);
+        if (stateId) {
+          query = query.eq("state_id", stateId);
+        }
+        const { data, error } = await query;
+        if (!error && data && data.length > 0) {
+          return data.map((l) => ({
+            id: l.id,
+            stateId: l.state_id,
+            inecCode: l.inec_code,
+            name: l.name,
+            officialWardCount: l.official_ward_count ?? 0,
+            officialPuCount: l.official_pu_count ?? 0,
+          }));
+        }
+      } catch {
+        // Fallback to local seed
+      }
+    }
+    return this.getLocalGovernments(stateId);
+  },
+
+  async getWardsLive(lgaId?: number, stateId?: number): Promise<Ward[]> {
+    if (isSupabaseServiceRoleConfigured()) {
+      try {
+        const admin = createSupabaseAdminClient();
+        let query = admin
+          .from("wards")
+          .select(
+            "id, local_government_id, senatorial_constituency_id, federal_constituency_id, state_constituency_id, inec_code, name, local_governments!inner(state_id)"
+          )
+          .order("name", { ascending: true })
+          .limit(500);
+        if (lgaId) {
+          query = query.eq("local_government_id", lgaId);
+        } else if (stateId) {
+          query = query.eq("local_governments.state_id", stateId);
+        }
+        const { data, error } = await query;
+        if (!error && data && data.length > 0) {
+          return data.map((w) => {
+            const lg = Array.isArray(w.local_governments)
+              ? w.local_governments[0]
+              : w.local_governments;
+            return {
+              id: w.id,
+              localGovernmentId: w.local_government_id,
+              stateId: (lg as { state_id?: number } | null)?.state_id ?? stateId ?? 0,
+              senatorialConstituencyId: w.senatorial_constituency_id ?? undefined,
+              federalConstituencyId: w.federal_constituency_id ?? undefined,
+              stateConstituencyId: w.state_constituency_id ?? undefined,
+              inecCode: w.inec_code,
+              name: w.name,
+              officialPuCount: 0,
+            };
+          });
+        }
+      } catch {
+        // Fallback to local seed
+      }
+    }
+    return this.getWards(lgaId, stateId);
+  },
+
+  async getPollingUnitsLive(filters?: {
+    wardId?: number;
+    lgaId?: number;
+    stateId?: number;
+    limit?: number;
+  }): Promise<HydratedPollingUnit[]> {
+    if (isSupabaseServiceRoleConfigured()) {
+      try {
+        const admin = createSupabaseAdminClient();
+        const maxRows = filters?.limit ?? (filters?.wardId ? 250 : 100);
+        let query = admin
+          .from("polling_units")
+          .select(
+            "id, state_id, local_government_id, ward_id, pu_code, legacy_pu_code, name, address_description, registered_voters, is_active, historical_boundary_notes, states(name), local_governments(name), wards(name)"
+          )
+          .order("pu_code", { ascending: true })
+          .limit(maxRows);
+        if (filters?.wardId) query = query.eq("ward_id", filters.wardId);
+        if (filters?.lgaId) query = query.eq("local_government_id", filters.lgaId);
+        if (filters?.stateId) query = query.eq("state_id", filters.stateId);
+
+        const { data, error } = await query;
+        if (!error && data && data.length > 0) {
+          return data.map(hydrateSupabasePuRow);
+        }
+      } catch {
+        // Fallback to local seed
+      }
+    }
+    return this.getPollingUnits(filters);
+  },
+
+  async searchPollingUnitsLive(
+    queryText: string,
+    filters?: { stateId?: number; lgaId?: number; wardId?: number; limit?: number }
+  ): Promise<HydratedPollingUnit[]> {
+    if (isSupabaseServiceRoleConfigured()) {
+      try {
+        const admin = createSupabaseAdminClient();
+        const trimmed = queryText.trim();
+        const maxRows = filters?.limit ?? 60;
+        let query = admin
+          .from("polling_units")
+          .select(
+            "id, state_id, local_government_id, ward_id, pu_code, legacy_pu_code, name, address_description, registered_voters, is_active, historical_boundary_notes, states(name), local_governments(name), wards(name)"
+          )
+          .order("pu_code", { ascending: true })
+          .limit(maxRows);
+
+        if (filters?.wardId) query = query.eq("ward_id", filters.wardId);
+        if (filters?.lgaId) query = query.eq("local_government_id", filters.lgaId);
+        if (filters?.stateId) query = query.eq("state_id", filters.stateId);
+
+        if (trimmed) {
+          const safeQ = trimmed.replace(/[,()%]/g, " ").trim();
+          const codePattern = safeQ.replace(/[\/\.\s_]+/g, "-").toUpperCase();
+          query = query.or(
+            `pu_code.ilike.%${codePattern}%,legacy_pu_code.ilike.%${safeQ}%,name.ilike.%${safeQ}%,address_description.ilike.%${safeQ}%`
+          );
+        }
+
+        const { data, error } = await query;
+        if (!error && data && data.length > 0) {
+          return data.map(hydrateSupabasePuRow);
+        }
+      } catch {
+        // Fallback to local seed
+      }
+    }
+    return this.searchPollingUnits(queryText, filters);
+  },
+
+  async getPollingUnitByIdOrCodeLive(
+    idOrCode: string
+  ): Promise<HydratedPollingUnit | undefined> {
+    if (isSupabaseServiceRoleConfigured()) {
+      try {
+        const admin = createSupabaseAdminClient();
+        const base = admin
+          .from("polling_units")
+          .select(
+            "id, state_id, local_government_id, ward_id, pu_code, legacy_pu_code, name, address_description, registered_voters, is_active, historical_boundary_notes, states(name), local_governments(name), wards(name)"
+          );
+        const { data, error } = UUID_REGEX.test(idOrCode)
+          ? await base.eq("id", idOrCode).maybeSingle()
+          : await base
+              .eq("pu_code", idOrCode.replace(/[\/\.\s_]+/g, "-").toUpperCase())
+              .maybeSingle();
+
+        if (!error && data) {
+          return hydrateSupabasePuRow(data);
+        }
+      } catch {
+        // Fallback to local seed
+      }
+    }
+    return this.getPollingUnits().find(
+      (p) => p.id === idOrCode || p.puCode === idOrCode
+    );
   },
 };

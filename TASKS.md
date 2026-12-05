@@ -24,6 +24,7 @@
 | 2026-12-05 | Infra Milestone (OVH Supabase Live) | `e86bfb1` | Deployed Self-Hosted Supabase on OVHcloud VPS-2 via Dokploy, executed migrations 0001-0003 cleanly against live PostgreSQL 16 + PostGIS, and seeded Phase 1 INEC master tables via db:bootstrap. | Live Postgres migrations & seed succeeded |
 | 2026-12-05 | Phase 2 Live Verification | `691ee1d` | Verified live citizen account registration, trg_on_auth_user_created profile auto-provisioning, and saved polling-unit flow against OVHcloud Self-Hosted Supabase after enabling dev email auto-confirm (ENABLE_EMAIL_AUTOCONFIRM & GOTRUE_MAILER_AUTOCONFIRM); documented fix in infra/ovh-supabase-setup.md. | End-to-end live signup & DB verified |
 | 2026-12-05 | Phase 3 (Reporting Engine MVP) | `5cbc8c9` | Implemented /submit 3-mode Form EC8A reporting wizard (COMBINED, MANUAL_ONLY, PHOTO_ONLY), non-destructive validateManualTally(), WebCrypto SHA-256 + Canvas quality guardrails, IndexedDB offline outbox, dual-mode Supabase Storage evidence vault, 5 /api/v1/submissions endpoints, public zero-PII /submissions/[slug] receipt page, deterministic Postgres election/candidate/candidacy seeding, and Phase 3 tests | Completed & verified (typecheck, 10/10 tests, next build) |
+| 2026-12-05 | Phase 1 / 3 (Full 176,846 INEC Geography) | `1ee9d39` | Added nigeria-inec-geo (MIT) verified 37-State / 774-LGA / 8,809-Ward / 176,846-PU bulk Postgres importer (pnpm.cmd db:import-inec) and wired live Supabase PostgreSQL geography queries across electoral-repo.ts, 5 /api/v1 geography routes, auth-repo.ts, and submission-repo.ts | Completed & verified (typecheck + 10/10 tests) |
 <!-- TASK_LOG_END -->
 
 ---
@@ -84,7 +85,7 @@
 - [x] Implement all 10 Phase 1 `/api/v1` REST endpoints (`/states`, `/lgas`, `/wards`, `/polling-units`, `/polling-units/search`, `/elections`, `/elections/[id]/parties`, `/elections/[id]/candidates`, `/parties`, `/candidates`).
 - [x] Build editorial Landing Page (`/`) and interactive Electoral Explorer pages (`/polling-units`, `/parties`, `/candidates`).
 - [x] Validate `0001`-`0003` SQL migrations against a live local Docker PostGIS / Supabase instance and run SQL trigger + RLS assertions.
-- [ ] Build full-scale INEC CSV/GeoJSON bulk loader populating all `176,846` individual polling-unit rows into Supabase PostgreSQL.
+- [x] Build full-scale INEC CSV/GeoJSON bulk loader populating all `176,846` individual polling-unit rows into Supabase PostgreSQL (`packages/db/scripts/import-full-inec.mjs` via `nigeria-inec-geo` MIT dataset + live Supabase Postgres queries in `electoral-repo.ts`).
 - [ ] Build authorized Dataminal JSON API ingestion & cross-verification client (`apps/backend-ai/app/ingestion/dataminal_client.py`) with strict no-scraping, `DATAMINAL_PUBLIC_SYNC_ENABLED` licensing gate, and cross-cycle candidate identity matching.
 
 ### Phase 2: User Authentication & Saved Polling-Unit Profiles (Weeks 3 to 4)

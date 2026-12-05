@@ -12,7 +12,7 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  const lgas = electoralRepo.getLocalGovernments(stateId);
+  const lgas = await electoralRepo.getLocalGovernmentsLive(stateId);
   return NextResponse.json({
     meta: { count: lgas.length, stateId: stateId ?? null },
     data: lgas,

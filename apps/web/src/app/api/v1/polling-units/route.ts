@@ -18,7 +18,7 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  const pollingUnits = electoralRepo.getPollingUnits({ wardId, lgaId, stateId });
+  const pollingUnits = await electoralRepo.getPollingUnitsLive({ wardId, lgaId, stateId });
   return NextResponse.json({
     meta: { count: pollingUnits.length, wardId: wardId ?? null },
     data: pollingUnits,

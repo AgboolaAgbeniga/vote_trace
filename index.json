@@ -53,7 +53,8 @@
   },
   "scripts": {
     "taskLogger": "scripts/task-logger.mjs",
-    "dbBootstrap": "packages/db/scripts/migrate-and-seed.mjs"
+    "dbBootstrap": "packages/db/scripts/migrate-and-seed.mjs",
+    "dbImportFullInec": "packages/db/scripts/import-full-inec.mjs"
   },
   "workspaces": {
     "web": "apps/web",

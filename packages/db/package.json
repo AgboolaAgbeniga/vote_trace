@@ -4,6 +4,7 @@
   "private": true,
   "description": "VoteTrace Nigeria SQL migrations and official INEC electoral seed dataset",
   "dependencies": {
+    "nigeria-inec-geo": "^1.0.0",
     "pg": "^8.13.3"
   }
 }

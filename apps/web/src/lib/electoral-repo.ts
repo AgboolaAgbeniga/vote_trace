@@ -538,4 +538,66 @@ export const electoralRepo = {
       (p) => p.id === idOrCode || p.puCode === idOrCode
     );
   },
+
+  /**
+   * Returns only the elections applicable to a given Polling Unit:
+   * Presidential (national) + the PU's State Governorship (if scheduled) +
+   * its Ward's Senatorial, House of Reps, and State Assembly constituencies.
+   */
+  async getElectionsForPollingUnitLive(
+    pollingUnitIdOrCode: string
+  ): Promise<Election[]> {
+    const pu = await this.getPollingUnitByIdOrCodeLive(pollingUnitIdOrCode);
+    if (!pu) return this.getElections();
+
+    const allElections = this.getElections();
+    let constituencyIds = new Set<number>();
+
+    if (isSupabaseServiceRoleConfigured()) {
+      try {
+        const admin = createSupabaseAdminClient();
+        const { data: wardRow } = await admin
+          .from("wards")
+          .select(
+            "senatorial_constituency_id, federal_constituency_id, state_constituency_id"
+          )
+          .eq("id", pu.wardId)
+          .maybeSingle();
+
+        if (wardRow) {
+          for (const cid of [
+            wardRow.senatorial_constituency_id,
+            wardRow.federal_constituency_id,
+            wardRow.state_constituency_id,
+          ]) {
+            if (typeof cid === "number") constituencyIds.add(cid);
+          }
+        }
+      } catch {
+        // Fallback to seed ward
+      }
+    }
+
+    if (constituencyIds.size === 0) {
+      const seedWard = loadSeed().wards.find((w) => w.id === pu.wardId);
+      if (seedWard) {
+        for (const cid of [
+          seedWard.senatorialConstituencyId,
+          seedWard.federalConstituencyId,
+          seedWard.stateConstituencyId,
+        ]) {
+          if (typeof cid === "number") constituencyIds.add(cid);
+        }
+      }
+    }
+
+    return allElections.filter((e) => {
+      if (e.category === "PRESIDENTIAL") return true;
+      if (e.category === "GOVERNORSHIP") return e.stateId === pu.stateId;
+      if (e.constituencyId && constituencyIds.size > 0) {
+        return constituencyIds.has(e.constituencyId);
+      }
+      return e.stateId === pu.stateId;
+    });
+  },
 };

@@ -100,7 +100,10 @@ curl -sSL https://dokploy.com/install.sh | sh
      SITE_URL=http://localhost:3000
      API_EXTERNAL_URL=<SUPABASE_URL>
      SUPABASE_PUBLIC_URL=<SUPABASE_URL>
-     ADDITIONAL_REDIRECT_URLS=http://localhost:3000/api/v1/auth/callback
+     ADDITIONAL_REDIRECT_URLS=http://localhost:3000/api/v1/auth/callback,http://localhost:3000/*
+     # For development before connecting Resend/Brevo SMTP (flip to false before public launch):
+     ENABLE_EMAIL_AUTOCONFIRM=true
+     GOTRUE_MAILER_AUTOCONFIRM=true
      ```
    - *(Optional now, required when you turn on live Google OAuth with an `https://` custom domain):*
      ```env

@@ -22,6 +22,7 @@
 | 2026-12-04 | Plan Update (Dataminal API) | `e3f96d4` | Integrated Dataminal official JSON API source, schema gap notes (qualifications from primary INEC lists), cross-cycle candidate linking rules, and ToS no-scraping/written-redistribution guardrails into Section 15 of IMPLEMENTATION_PLAN.md, TASKS.md, .env.example, architecture.md, and index.json. | ToS review & JSON check |
 | 2026-12-04 | Infra Hardening (OVH Runbook) | `0bdf777` | Audited and clarified infra/ovh-supabase-setup.md (Kong-only domain security rule, traefik.me HTTP note, reboot step, Postgres Docker port inspection) and upgraded migrate-and-seed.mjs with auto .env loading, full Phase 1 table seeding, and live row-count verification. | db:bootstrap --dry-run pass |
 | 2026-12-05 | Infra Milestone (OVH Supabase Live) | `e86bfb1` | Deployed Self-Hosted Supabase on OVHcloud VPS-2 via Dokploy, executed migrations 0001-0003 cleanly against live PostgreSQL 16 + PostGIS, and seeded Phase 1 INEC master tables via db:bootstrap. | Live Postgres migrations & seed succeeded |
+| 2026-12-05 | Phase 2 Live Verification | `691ee1d` | Verified live citizen account registration, trg_on_auth_user_created profile auto-provisioning, and saved polling-unit flow against OVHcloud Self-Hosted Supabase after enabling dev email auto-confirm (ENABLE_EMAIL_AUTOCONFIRM & GOTRUE_MAILER_AUTOCONFIRM); documented fix in infra/ovh-supabase-setup.md. | End-to-end live signup & DB verified |
 <!-- TASK_LOG_END -->
 
 ---
@@ -41,9 +42,9 @@
 - [x] **Configure `.env.local`:** Populate `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, and `DATABASE_URL`.
 
 ### 2.3 Authentication Providers Setup (Phase 2)
-- [ ] **Google Cloud OAuth 2.0 Credentials:** Create OAuth 2.0 Web Client ID in Google Cloud Console, set authorized redirect URI to `https://<project-ref>.supabase.co/auth/v1/callback` (plus local Supabase callback if testing locally), and enable the **Google** provider in Supabase Auth.
-- [ ] **Email SMTP Provider:** Configure custom transactional SMTP (e.g. Resend, Postmark, or AWS SES) in Supabase Auth so email verification links avoid default rate limits.
-- [ ] **Nigerian SMS / Phone OTP Provider:** Configure SMS OTP gateway in Supabase Auth (e.g. Termii / Twilio with Nigerian DND-compliant sender route) and set per-IP/per-number OTP rate limits.
+- [ ] **Google Cloud OAuth 2.0 Credentials:** Create OAuth 2.0 Web Client ID in Google Cloud Console, set authorized redirect URI to `https://<your-custom-supabase-domain>/auth/v1/callback`, and enable `GOTRUE_EXTERNAL_GOOGLE_ENABLED=true` in Dokploy Supabase Environment.
+- [ ] **Email SMTP Provider (Production):** Dev email auto-confirm (`ENABLE_EMAIL_AUTOCONFIRM=true` + `GOTRUE_MAILER_AUTOCONFIRM=true`) is verified and live on OVHcloud Self-Hosted Supabase; before public launch, flip to `false` and connect custom SMTP (Resend, Brevo, or AWS SES).
+- [ ] **Nigerian SMS / Phone OTP Provider:** Configure SMS OTP gateway in Self-Hosted Supabase Auth (e.g. Termii / Twilio with Nigerian DND-compliant sender route) and set per-IP/per-number OTP rate limits.
 
 ### 2.4 Storage, Security & Evidence Integrity Setup (Phase 3 & Phase 8)
 - [ ] **AWS S3 `evidence` Bucket (WORM):** Create dedicated AWS account/bucket with **Bucket Versioning ON**, **S3 Object Lock (Compliance Mode, 7-year default retention)**, `SSE-KMS` encryption, Block Public Access ON, and cross-region Object Lock replication.

@@ -160,12 +160,22 @@ async function restUpsert(baseUrl, headers, table, rows, onConflict, chunkSize =
 }
 
 async function restSelectAll(baseUrl, headers, table, select, limit = 1000) {
-  const res = await fetch(
-    `${baseUrl}/rest/v1/${table}?select=${encodeURIComponent(select)}&limit=${limit}`,
-    { headers }
-  );
-  if (!res.ok) throw new Error(`Select failed on ${table}: ${await res.text()}`);
-  return res.json();
+  let lastErr = null;
+  for (let attempt = 1; attempt <= 4; attempt++) {
+    try {
+      const res = await fetch(
+        `${baseUrl}/rest/v1/${table}?select=${encodeURIComponent(select)}&limit=${limit}`,
+        { headers }
+      );
+      if (res.ok) return res.json();
+      lastErr = new Error(`Select failed on ${table}: ${res.status} ${await res.text()}`);
+      if (res.status < 500 && res.status !== 429 && res.status !== 499 && res.status !== 408) break;
+    } catch (err) {
+      lastErr = err;
+    }
+    await new Promise((r) => setTimeout(r, 2000 * attempt));
+  }
+  throw lastErr;
 }
 
 async function main() {

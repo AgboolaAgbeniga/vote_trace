@@ -122,19 +122,39 @@ async function restUpsert(baseUrl, headers, table, rows, onConflict, chunkSize =
   for (let i = 0; i < rows.length; i += chunkSize) {
     const slice = rows.slice(i, i + chunkSize);
     const url = `${baseUrl}/rest/v1/${table}${onConflict ? `?on_conflict=${encodeURIComponent(onConflict)}` : ""}`;
-    const res = await fetch(url, {
-      method: "POST",
-      headers: {
-        ...headers,
-        Prefer: "resolution=merge-duplicates,return=minimal",
-      },
-      body: JSON.stringify(slice),
-    });
-    if (!res.ok) {
-      const txt = await res.text();
-      throw new Error(`PostgREST upsert failed on ${table} (batch ${i}): ${res.status} ${txt}`);
+    let ok = false;
+    let lastErr = null;
+
+    for (let attempt = 1; attempt <= 4; attempt++) {
+      try {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: {
+            ...headers,
+            Prefer: "resolution=merge-duplicates,return=minimal",
+          },
+          body: JSON.stringify(slice),
+        });
+        if (res.ok) {
+          ok = true;
+          break;
+        }
+        const txt = await res.text();
+        lastErr = new Error(
+          `PostgREST upsert failed on ${table} (batch ${i}): ${res.status} ${txt}`
+        );
+        if (res.status < 500 && res.status !== 429) break;
+      } catch (err) {
+        lastErr = err;
+      }
+      await new Promise((r) => setTimeout(r, 2000 * attempt));
     }
+
+    if (!ok) throw lastErr;
     total += slice.length;
+    if (rows.length > chunkSize && (total % 1000 === 0 || total === rows.length)) {
+      console.log(`    [${table}] ${total.toLocaleString()} / ${rows.length.toLocaleString()}`);
+    }
   }
   return total;
 }
@@ -184,19 +204,43 @@ async function main() {
   };
 
   // 1. Upsert all live registered political parties (e.g., 22 parties from inecnigeria.org/parties)
+  // Read existing parties first so we assign explicit IDs (> MAX(id)) for newly registered parties
+  // and never collide with an unadvanced SERIAL sequence.
+  const existingParties = await restSelectAll(
+    supabaseUrl,
+    headers,
+    "political_parties",
+    "id,acronym",
+    100
+  );
+  const existingIdByAcronym = new Map(
+    existingParties.map((p) => [p.acronym.toUpperCase(), p.id])
+  );
+  let nextPartyId =
+    existingParties.reduce((m, p) => Math.max(m, Number(p.id) || 0), 0) + 1;
+
   const validParties = partiesCsv.filter((p) => p.party_acronym && p.party_name_as_published);
   if (validParties.length > 0) {
-    const partyPayload = validParties.map((p) => ({
-      acronym: p.party_acronym.toUpperCase(),
-      name: p.party_name_as_published,
-      registration_status: "REGISTERED",
-      official_website: p.party_profile_url || "https://www.inecnigeria.org/parties",
-      registration_info: {
-        sourceAuthority: "INEC Nigeria",
-        sourcePageUrl: p.source_page_url,
-        retrievedAt: p.retrieved_at,
-      },
-    }));
+    const partyPayload = validParties.map((p) => {
+      const acro = p.party_acronym.toUpperCase();
+      let id = existingIdByAcronym.get(acro);
+      if (!id) {
+        id = nextPartyId++;
+        existingIdByAcronym.set(acro, id);
+      }
+      return {
+        id,
+        acronym: acro,
+        name: p.party_name_as_published,
+        registration_status: "REGISTERED",
+        official_website: p.party_profile_url || "https://www.inecnigeria.org/parties",
+        registration_info: {
+          sourceAuthority: "INEC Nigeria",
+          sourcePageUrl: p.source_page_url,
+          retrievedAt: p.retrieved_at,
+        },
+      };
+    });
     await restUpsert(supabaseUrl, headers, "political_parties", partyPayload, "acronym");
     console.log(`  [OK] Upserted ${partyPayload.length} registered political parties from INEC.`);
   }

@@ -86,7 +86,7 @@ DEFAULT_SOURCES = [
     {
         "cycle": "2027",
         "category": "STATE_HOUSE_OF_ASSEMBLY",
-        "url": "https://www.inecnigeria.org/press/updated-list-of-candidates-for-2027-state-houses-of-assembly-elections",
+        "url": "https://www.inecnigeria.org/press/final-list-of-candidates-for-2027-state-houses-of-assembly-elections",
     },
 ]
 
@@ -234,6 +234,42 @@ def is_header_row(row: list[str]) -> bool:
     )
 
 
+def _split_paired_cell(raw_val: Any) -> tuple[str, str | None]:
+    """Splits a newline-delimited INEC paired-ticket cell (Principal + Running Mate/Deputy)."""
+    if raw_val is None:
+        return "", None
+    lines = [
+        re.sub(r"\s+", " ", ln.replace("\x00", " ")).strip(" \r\t|")
+        for ln in str(raw_val).splitlines()
+    ]
+    lines = [ln for ln in lines if ln and ln not in ("E", "I")]
+    if not lines:
+        return "", None
+    if len(lines) == 1:
+        return lines[0], None
+    return lines[0], " ".join(lines[1:])
+
+
+def _parse_age(raw: str) -> tuple[int | None, list[str]]:
+    if not raw:
+        return None, []
+    if re.fullmatch(r"\d{1,3}", raw):
+        val = int(raw)
+        return val, ([] if 18 <= val <= 100 else ["age_out_of_expected_range"])
+    return None, ["age_not_numeric"]
+
+
+def _parse_gender(raw: str) -> tuple[str | None, list[str]]:
+    g = (raw or "").upper().strip()
+    if not g:
+        return None, []
+    if g in ("M", "MALE"):
+        return "MALE", []
+    if g in ("F", "FEMALE"):
+        return "FEMALE", []
+    return g, ["gender_unrecognised"]
+
+
 def candidate_row_from_table(
     row: list[Any],
     headers: list[str],
@@ -246,11 +282,30 @@ def candidate_row_from_table(
         return None
 
     mapped: dict[str, str] = {}
+    raw_mapped: dict[str, Any] = {}
     for i, val in enumerate(vals):
         key = headers[i] if i < len(headers) else f"column_{i + 1}"
         mapped[key] = val
+        raw_mapped[key] = row[i] if i < len(row) else None
 
-    name = mapped.get("candidate_name", "")
+    office_published = mapped.get("office", "")
+    is_paired_ticket = bool(
+        re.search(r"\b(vice|deputy)\b", office_published, re.IGNORECASE)
+    )
+
+    if is_paired_ticket:
+        name, running_mate_name = _split_paired_cell(raw_mapped.get("candidate_name"))
+        age_str, rm_age_str = _split_paired_cell(raw_mapped.get("age"))
+        gender_raw, rm_gender_raw = _split_paired_cell(raw_mapped.get("gender"))
+        qual_raw, rm_qual_raw = _split_paired_cell(raw_mapped.get("qualifications"))
+        state_clean, _ = _split_paired_cell(raw_mapped.get("state"))
+    else:
+        name, running_mate_name = mapped.get("candidate_name", ""), None
+        age_str, rm_age_str = mapped.get("age", ""), None
+        gender_raw, rm_gender_raw = mapped.get("gender", ""), None
+        qual_raw, rm_qual_raw = mapped.get("qualifications", ""), None
+        state_clean = mapped.get("state", "")
+
     party_raw = mapped.get("party_acronym", "")
 
     # Reject repeated headers, signature blocks, page banners, and blanks
@@ -271,26 +326,13 @@ def candidate_row_from_table(
     if not re.search(r"[A-Za-z]{2,}", name):
         flags.append("name_not_readable")
 
-    age_str = mapped.get("age", "")
-    age_val: int | None = None
-    if age_str:
-        if re.fullmatch(r"\d{1,3}", age_str):
-            age_val = int(age_str)
-            if not (18 <= age_val <= 100):
-                flags.append("age_out_of_expected_range")
-        else:
-            flags.append("age_not_numeric")
+    age_val, age_flags = _parse_age(age_str)
+    flags.extend(age_flags)
+    rm_age_val, _ = _parse_age(rm_age_str or "")
 
-    gender_raw = mapped.get("gender", "").upper()
-    gender_val: str | None = None
-    if gender_raw:
-        if gender_raw in ("M", "MALE"):
-            gender_val = "MALE"
-        elif gender_raw in ("F", "FEMALE"):
-            gender_val = "FEMALE"
-        else:
-            flags.append("gender_unrecognised")
-            gender_val = gender_raw
+    gender_val, g_flags = _parse_gender(gender_raw)
+    flags.extend(g_flags)
+    rm_gender_val, _ = _parse_gender(rm_gender_raw or "")
 
     if len(vals) < 3:
         flags.append("too_few_columns")
@@ -298,26 +340,36 @@ def candidate_row_from_table(
         flags.append("header_mapping_uncertain")
 
     confidence = max(0.05, round(0.98 - 0.17 * len(flags), 2))
-    office_published = mapped.get("office", "")
     resolved_category = (
         normalize_category(office_published, category)
         if office_published
         else normalize_category(category, category)
     )
 
-    qualifications = mapped.get("qualifications", "") or None
-    state_name = mapped.get("state", "") or None
+    qualifications = qual_raw or None
+    rm_qualifications = rm_qual_raw or None
+    state_name = state_clean or None
     constituency_name = mapped.get("constituency", "") or None
     remarks = mapped.get("remarks", "") or None
 
     return {
         "election_year": election_year,
         "election_category": resolved_category,
-        "office_as_published": office_published or None,
+        "office_as_published": (
+            "Presidential"
+            if is_paired_ticket and resolved_category == "PRESIDENTIAL"
+            else "Governorship"
+            if is_paired_ticket and resolved_category == "GOVERNORSHIP"
+            else (office_published or None)
+        ),
         "state": state_name,
         "constituency": constituency_name,
         "candidate_name_as_published": name,
         "candidate_name_normalized": re.sub(r"\s+", " ", name).strip().title(),
+        "running_mate_name_as_published": running_mate_name,
+        "running_mate_age_as_published": rm_age_val,
+        "running_mate_gender_as_published": rm_gender_val,
+        "running_mate_qualifications_as_published": rm_qualifications,
         "party_acronym": party,
         "age_as_published": age_val,
         "gender_as_published": gender_val,
@@ -815,6 +867,20 @@ def download_pdf(url: str, raw_dir: Path) -> tuple[Path, dict[str, Any]] | None:
     import requests
 
     raw_dir.mkdir(parents=True, exist_ok=True)
+    safe_name = re.sub(r"[^A-Za-z0-9._-]", "_", Path(urlparse(url).path).name or "inec.pdf")
+    # Reuse already-downloaded non-empty local PDF copy (avoids re-downloading 100+ PDFs)
+    existing = [p for p in raw_dir.glob(f"*_{safe_name}") if p.stat().st_size > 1000]
+    if existing:
+        dst = existing[0]
+        return dst, {
+            "source_url": url,
+            "retrieved_at": now_iso(),
+            "sha256": sha256_file(dst),
+            "file_name": dst.name,
+            "bytes": dst.stat().st_size,
+            "content_type": "application/pdf",
+        }
+
     try:
         r = requests.get(url, headers=HEADERS, timeout=TIMEOUT)
         r.raise_for_status()
@@ -823,9 +889,8 @@ def download_pdf(url: str, raw_dir: Path) -> tuple[Path, dict[str, Any]] | None:
             logging.warning("Skipping non-PDF response: %s (%s)", url, ct)
             return None
         digest = sha256_bytes(r.content)
-        safe_name = re.sub(r"[^A-Za-z0-9._-]", "_", Path(urlparse(url).path).name or "inec.pdf")
         dst = raw_dir / f"{digest[:12]}_{safe_name}"
-        if not dst.exists():
+        if not dst.exists() or dst.stat().st_size == 0:
             dst.write_bytes(r.content)
         return dst, {
             "source_url": url,

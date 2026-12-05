@@ -13,11 +13,10 @@ export default async function ProfilePage() {
     redirect("/login");
   }
 
-  const submissions = await authRepo.getMySubmissions();
-  const states = electoralRepo.getStates();
-  const lgas = electoralRepo.getLocalGovernments();
-  const wards = electoralRepo.getWards();
-  const pollingUnits = electoralRepo.getPollingUnits();
+  const [submissions, states] = await Promise.all([
+    authRepo.getMySubmissions(),
+    electoralRepo.getStatesLive(),
+  ]);
 
   return (
     <div className="mx-auto max-w-[1280px] px-6 py-12 lg:px-12">
@@ -35,9 +34,9 @@ export default async function ProfilePage() {
         authMode={authRepo.getMode()}
         submissions={submissions}
         states={states}
-        lgas={lgas}
-        wards={wards}
-        pollingUnits={pollingUnits}
+        lgas={[]}
+        wards={[]}
+        pollingUnits={[]}
       />
     </div>
   );

@@ -395,6 +395,28 @@ async function main() {
       });
     }
 
+    let deputyCandId = null;
+    if (c.running_mate_name_as_published) {
+      const rmKey = `${year}:${cat}:${stName}:${c.party_acronym}:rm:${c.running_mate_name_as_published}`.toLowerCase();
+      deputyCandId = deterministicUuid("inec-candidate", rmKey);
+      if (!seenCandIds.has(deputyCandId)) {
+        seenCandIds.add(deputyCandId);
+        candidateRows.push({
+          id: deputyCandId,
+          full_name: c.running_mate_name_as_published,
+          educational_qualifications: c.running_mate_qualifications_as_published
+            ? [c.running_mate_qualifications_as_published]
+            : [],
+          public_particulars: {
+            sourceAuthority: "INEC Nigeria",
+            role: cat === "PRESIDENTIAL" ? "Vice-Presidential Running Mate" : "Deputy Governorship Candidate",
+            genderAsPublished: c.running_mate_gender_as_published || null,
+            ageAsPublished: c.running_mate_age_as_published ? Number(c.running_mate_age_as_published) : null,
+          },
+        });
+      }
+    }
+
     if (!seenCyIds.has(cyId)) {
       seenCyIds.add(cyId);
       const row = {
@@ -402,6 +424,7 @@ async function main() {
         election_id: elecId,
         political_party_id: partyId,
         candidate_id: candId,
+        deputy_or_running_mate_id: deputyCandId,
         position_title: (
           c.office_as_published ||
           `${cat.replaceAll("_", " ")} (${c.constituency || stName || "National"})`

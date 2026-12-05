@@ -27,11 +27,13 @@ export default async function CandidatesPage({
   const activeCategory = sp.category;
   const includeHistory = sp.history === "true";
 
-  const elections = electoralRepo.getElections({ category: activeCategory });
-  const candidacies = await electoralRepo.getCandidaciesLive({
-    category: activeCategory,
-    includeHistory,
-  });
+  const [elections, candidacies] = await Promise.all([
+    electoralRepo.getElectionsLive({ category: activeCategory }),
+    electoralRepo.getCandidaciesLive({
+      category: activeCategory,
+      includeHistory,
+    }),
+  ]);
 
   return (
     <div className="mx-auto max-w-[1280px] px-6 py-12 lg:px-12">

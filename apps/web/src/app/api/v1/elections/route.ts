@@ -11,7 +11,7 @@ export async function GET(request: NextRequest) {
 
   const elections = pollingUnitId
     ? await electoralRepo.getElectionsForPollingUnitLive(pollingUnitId)
-    : electoralRepo.getElections({ year, category, stateId });
+    : await electoralRepo.getElectionsLive({ year, category, stateId });
   return NextResponse.json({
     meta: { count: elections.length, pollingUnitId: pollingUnitId ?? null },
     data: elections,

@@ -12,13 +12,14 @@ export default async function PollingUnitsPage({
   searchParams: Promise<{ q?: string; state_id?: string }>;
 }) {
   const sp = await searchParams;
-  const states = electoralRepo.getStates();
-  const lgas = electoralRepo.getLocalGovernments();
-  const wards = electoralRepo.getWards();
-  const pollingUnits = electoralRepo.getPollingUnits();
+  const states = await electoralRepo.getStatesLive();
   const meta = electoralRepo.getMetadata();
 
   const initialStateId = sp.state_id ? Number(sp.state_id) : undefined;
+  const initialPollingUnits =
+    initialStateId && !Number.isNaN(initialStateId)
+      ? await electoralRepo.getPollingUnitsLive({ stateId: initialStateId, limit: 60 })
+      : await electoralRepo.getPollingUnitsLive({ limit: 40 });
 
   return (
     <div className="mx-auto max-w-[1280px] px-6 py-12 lg:px-12">
@@ -58,9 +59,9 @@ export default async function PollingUnitsPage({
       <div className="mt-6">
         <PuExplorerClient
           states={states}
-          lgas={lgas}
-          wards={wards}
-          pollingUnits={pollingUnits}
+          lgas={[]}
+          wards={[]}
+          pollingUnits={initialPollingUnits}
           initialQuery={sp.q ?? ""}
           initialStateId={
             initialStateId && !Number.isNaN(initialStateId)

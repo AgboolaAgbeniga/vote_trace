@@ -13,17 +13,14 @@ export default async function SubmitPage() {
     redirect("/login");
   }
 
-  const states = electoralRepo.getStates();
-  const lgas = electoralRepo.getLocalGovernments();
-  const wards = electoralRepo.getWards();
-  const pollingUnits = electoralRepo.getPollingUnits();
-  const elections = electoralRepo.getElections();
+  const [states, elections, allParties] = await Promise.all([
+    electoralRepo.getStatesLive(),
+    electoralRepo.getElectionsLive(),
+    electoralRepo.getPoliticalPartiesLive(),
+  ]);
 
   const partiesByElection = Object.fromEntries(
-    elections.map((e) => [
-      e.id,
-      electoralRepo.getParticipatingPartiesForElection(e.id),
-    ])
+    elections.map((e) => [e.id, allParties])
   );
 
   return (
@@ -46,9 +43,9 @@ export default async function SubmitPage() {
       <SubmitWizardClient
         primarySavedPu={citizen.primaryPollingUnit}
         states={states}
-        lgas={lgas}
-        wards={wards}
-        pollingUnits={pollingUnits}
+        lgas={[]}
+        wards={[]}
+        pollingUnits={[]}
         elections={elections}
         partiesByElection={partiesByElection}
       />

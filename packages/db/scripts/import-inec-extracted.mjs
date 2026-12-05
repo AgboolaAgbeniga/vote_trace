@@ -143,7 +143,7 @@ async function restUpsert(baseUrl, headers, table, rows, onConflict, chunkSize =
         lastErr = new Error(
           `PostgREST upsert failed on ${table} (batch ${i}): ${res.status} ${txt}`
         );
-        if (res.status < 500 && res.status !== 429) break;
+        if (res.status < 500 && res.status !== 429 && res.status !== 499 && res.status !== 408) break;
       } catch (err) {
         lastErr = err;
       }
@@ -409,8 +409,8 @@ async function main() {
   }
 
   if (candidateRows.length > 0) {
-    await restUpsert(supabaseUrl, headers, "candidates", candidateRows, "id", 200);
-    await restUpsert(supabaseUrl, headers, "candidacies", candidacyRows, "id", 200);
+    await restUpsert(supabaseUrl, headers, "candidates", candidateRows, "id", 500);
+    await restUpsert(supabaseUrl, headers, "candidacies", candidacyRows, "id", 500);
     console.log(
       `  [OK] Upserted ${candidateRows.length.toLocaleString()} candidates and ${candidacyRows.length.toLocaleString()} versioned candidacies from official INEC PDFs.`
     );

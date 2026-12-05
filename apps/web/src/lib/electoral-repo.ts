@@ -780,22 +780,27 @@ export const electoralRepo = {
     }
 
     const admin = createSupabaseAdminClient();
-    const [{ data: cyRows }, allParties] = await Promise.all([
-      admin
+    const allParties = await this.getPoliticalPartiesLive();
+    const partyById = new Map(allParties.map((p) => [p.id, p]));
+    const partyIdsByElec = new Map<string, Set<number>>();
+
+    // Paginate in 1,000-row slices to bypass PostgREST's default 1,000-row max-rows cap
+    const pageSize = 1000;
+    for (let offset = 0; offset < 25000; offset += pageSize) {
+      const { data: cyRows, error } = await admin
         .from("candidacies")
         .select("election_id, political_party_id")
         .in("election_id", electionIds)
         .eq("is_current", true)
-        .limit(5000),
-      this.getPoliticalPartiesLive(),
-    ]);
+        .range(offset, offset + pageSize - 1);
 
-    const partyById = new Map(allParties.map((p) => [p.id, p]));
-    const partyIdsByElec = new Map<string, Set<number>>();
-    for (const r of cyRows ?? []) {
-      const set = partyIdsByElec.get(r.election_id) ?? new Set<number>();
-      set.add(r.political_party_id);
-      partyIdsByElec.set(r.election_id, set);
+      if (error || !cyRows || cyRows.length === 0) break;
+      for (const r of cyRows) {
+        const set = partyIdsByElec.get(r.election_id) ?? new Set<number>();
+        set.add(r.political_party_id);
+        partyIdsByElec.set(r.election_id, set);
+      }
+      if (cyRows.length < pageSize) break;
     }
 
     for (const [eid, idSet] of partyIdsByElec.entries()) {

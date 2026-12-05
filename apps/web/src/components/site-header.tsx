@@ -108,14 +108,22 @@ export function SiteHeader() {
           </Link>
 
           {userSummary ? (
-            <Link href="/profile" className="vt-btn-primary gap-2">
-              <UserCheck className="h-4 w-4" />
-              <span>
-                {userSummary.savedPuCode
-                  ? `PU ${userSummary.savedPuCode}`
-                  : userSummary.displayName}
-              </span>
-            </Link>
+            <>
+              <Link href="/submit" className="vt-btn-primary">
+                SUBMIT RESULT
+              </Link>
+              <Link
+                href="/profile"
+                className="vt-btn-outline gap-2"
+              >
+                <UserCheck className="h-4 w-4" />
+                <span>
+                  {userSummary.savedPuCode
+                    ? `PU ${userSummary.savedPuCode}`
+                    : userSummary.displayName}
+                </span>
+              </Link>
+            </>
           ) : (
             <>
               <Link

@@ -12,9 +12,12 @@ import type {
   UserProfile,
 } from "@votetrace/shared";
 import { electoralRepo } from "@/lib/electoral-repo";
+import { submissionRepo } from "@/lib/submission-repo";
 import {
+  createSupabaseAdminClient,
   createSupabaseServerClient,
   isSupabaseConfigured,
+  isSupabaseServiceRoleConfigured,
 } from "@/lib/supabase-server";
 
 export const DEV_SESSION_COOKIE = "vt_dev_session";
@@ -143,17 +146,38 @@ export const authRepo = {
         updatedAt: profileRow?.updated_at ?? new Date().toISOString(),
       };
 
-      const mappedSaved: SavedPollingUnit[] = (savedRows ?? []).map((r) => ({
-        id: r.id,
-        userId: r.user_id,
-        pollingUnitId: r.polling_unit_id,
-        label: r.label ?? "My Default Polling Unit",
-        isPrimary: Boolean(r.is_primary),
-        createdAt: r.created_at,
-        updatedAt: r.updated_at,
-      }));
+      const savedPuIds = (savedRows ?? []).map((r) => r.polling_unit_id);
+      const puCodeByUuid = new Map<string, string>();
+      if (savedPuIds.length > 0) {
+        const { data: puLookup } = await supabase
+          .from("polling_units")
+          .select("id, pu_code")
+          .in("id", savedPuIds);
+        for (const p of puLookup ?? []) {
+          puCodeByUuid.set(p.id, p.pu_code);
+        }
+      }
 
-      const hydrated = hydrateSavedUnits(mappedSaved);
+      const allSeedPus = electoralRepo.getPollingUnits();
+      const seedByCode = new Map(allSeedPus.map((p) => [p.puCode, p]));
+      const hydrated: HydratedSavedPollingUnit[] = [];
+      for (const r of savedRows ?? []) {
+        const puCode = puCodeByUuid.get(r.polling_unit_id);
+        const seedPu = puCode ? seedByCode.get(puCode) : undefined;
+        if (seedPu) {
+          hydrated.push({
+            id: r.id,
+            userId: r.user_id,
+            pollingUnitId: r.polling_unit_id,
+            label: r.label ?? "My Default Polling Unit",
+            isPrimary: Boolean(r.is_primary),
+            createdAt: r.created_at,
+            updatedAt: r.updated_at,
+            pollingUnit: { ...seedPu, id: r.polling_unit_id },
+          });
+        }
+      }
+      hydrated.sort((a, b) => Number(b.isPrimary) - Number(a.isPrimary));
       return {
         user,
         profile,
@@ -616,6 +640,17 @@ export const authRepo = {
 
     if (isSupabaseConfigured()) {
       const supabase = await createSupabaseServerClient();
+      let dbPuId = input.pollingUnitId;
+      if (isSupabaseServiceRoleConfigured() && !/^[0-9a-f-]{36}$/i.test(dbPuId)) {
+        const admin = createSupabaseAdminClient();
+        const { data: puRow } = await admin
+          .from("polling_units")
+          .select("id")
+          .eq("pu_code", validPu.puCode)
+          .maybeSingle();
+        if (puRow?.id) dbPuId = puRow.id;
+      }
+
       if (makePrimary) {
         await supabase
           .from("user_polling_units")
@@ -626,7 +661,7 @@ export const authRepo = {
 
       const { error } = await supabase.from("user_polling_units").insert({
         user_id: citizen.user.id,
-        polling_unit_id: input.pollingUnitId,
+        polling_unit_id: dbPuId,
         label,
         is_primary: makePrimary,
       });
@@ -747,38 +782,6 @@ export const authRepo = {
   async getMySubmissions(): Promise<SubmissionHistoryItem[]> {
     const citizen = await this.getCurrentCitizen();
     if (!citizen) return [];
-
-    if (isSupabaseConfigured()) {
-      const supabase = await createSupabaseServerClient();
-      const { data } = await supabase
-        .from("result_submissions")
-        .select(
-          "id, evidence_reference_no, method, status, server_received_at, polling_unit_id, election_id"
-        )
-        .eq("user_id", citizen.user.id)
-        .order("server_received_at", { ascending: false })
-        .limit(25);
-
-      const puMap = new Map(
-        electoralRepo.getPollingUnits().map((p) => [p.id, p])
-      );
-      const elecMap = new Map(
-        electoralRepo.getElections().map((e) => [e.id, e])
-      );
-
-      return (data ?? []).map((row) => ({
-        id: row.id,
-        evidenceReferenceNo: row.evidence_reference_no,
-        electionTitle: elecMap.get(row.election_id)?.title ?? "Election Report",
-        pollingUnitCode: puMap.get(row.polling_unit_id)?.puCode ?? "N/A",
-        pollingUnitName: puMap.get(row.polling_unit_id)?.name ?? "Polling Unit",
-        method: row.method,
-        status: row.status,
-        serverReceivedAt: row.server_received_at,
-      }));
-    }
-
-    // Phase 3 populates submissions; empty list returned cleanly in Phase 2
-    return [];
+    return submissionRepo.listUserSubmissions(citizen.user.id);
   },
 };

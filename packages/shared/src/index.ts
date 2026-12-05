@@ -389,3 +389,210 @@ export function classifyLocationProximity(
     ? "GPS_NEAR_POLLING_UNIT"
     : "GPS_CAPTURED_DISTANT";
 }
+
+// =========================================================
+// PHASE 3: ELECTION RESULT REPORTING ENGINE & VALIDATION
+// =========================================================
+
+export type SubmissionMethod = "MANUAL_ONLY" | "PHOTO_ONLY" | "COMBINED";
+
+export type SubmissionStatus =
+  | "DRAFT"
+  | "CONFIRMED_RECEIVED"
+  | "PROCESSING_AI"
+  | "VERIFIED"
+  | "FLAGGED_FOR_REVIEW";
+
+export interface PartyVoteInput {
+  partyId: number;
+  acronym: string;
+  votes: number;
+}
+
+export interface ManualTallyInput {
+  accreditedVoters: number | null;
+  totalValidVotes: number | null;
+  rejectedVotes: number | null;
+  totalVotesCast: number | null;
+  registeredVotersOnSheet?: number | null;
+  partyVotes: PartyVoteInput[];
+}
+
+export interface TallyValidationIssue {
+  code:
+    | "NEGATIVE_OR_INVALID_NUMBER"
+    | "REQUIRED_FIELD_MISSING"
+    | "UNREGISTERED_PARTY_FOR_ELECTION"
+    | "PARTY_SUM_MISMATCH"
+    | "BALLOT_SUM_MISMATCH"
+    | "OVER_VOTING_EXCEEDS_ACCREDITED";
+  field: string;
+  severity: "ERROR" | "WARNING";
+  message: string;
+}
+
+export interface TallyValidationResult {
+  isValid: boolean;
+  partyVotesSum: number;
+  errors: TallyValidationIssue[];
+  warnings: TallyValidationIssue[];
+}
+
+export interface SubmissionDocumentRecord {
+  id: string;
+  submissionId: string;
+  fileName: string;
+  mimeType: string;
+  fileSizeBytes: number;
+  sha256Hash: string;
+  storageKey: string;
+  publicPreviewUrl: string | null;
+  qualityWarnings: string[];
+  uploadedAt: string;
+}
+
+export interface SubmissionReceipt {
+  id: string;
+  evidenceReferenceNo: string;
+  publicShareSlug: string;
+  electionId: string;
+  electionTitle: string;
+  electionCategory: ElectionCategory;
+  pollingUnitId: string;
+  pollingUnitCode: string;
+  pollingUnitName: string;
+  stateName: string;
+  lgaName: string;
+  wardName: string;
+  usedSavedPollingUnit: boolean;
+  method: SubmissionMethod;
+  status: SubmissionStatus;
+  locationStatus: LocationVerificationStatus;
+  distanceToPuMeters: number | null;
+  manualTally: ManualTallyInput | null;
+  validationWarningsAcknowledged: boolean;
+  validationWarnings: TallyValidationIssue[];
+  documents: SubmissionDocumentRecord[];
+  serverReceivedAt: string;
+  userConfirmedAt: string | null;
+}
+
+function isValidNonNegativeInt(val: unknown): val is number {
+  return (
+    typeof val === "number" &&
+    Number.isFinite(val) &&
+    Number.isInteger(val) &&
+    val >= 0
+  );
+}
+
+/**
+ * Deterministic non-destructive Form EC8A validator (Phase 3.3 & Rule 9).
+ * Never mutates any user-entered number: hard errors block invalid syntax/negatives,
+ * while mathematical inconsistencies on the sheet itself produce explicit warnings
+ * that the citizen can either correct or confirm verbatim.
+ */
+export function validateManualTally(
+  input: ManualTallyInput,
+  participatingPartyIds?: number[]
+): TallyValidationResult {
+  const errors: TallyValidationIssue[] = [];
+  const warnings: TallyValidationIssue[] = [];
+  const allowedPartySet = participatingPartyIds
+    ? new Set(participatingPartyIds)
+    : null;
+
+  const requiredSummaryFields: Array<{
+    key: keyof ManualTallyInput;
+    label: string;
+  }> = [
+    { key: "accreditedVoters", label: "Number of Accredited Voters" },
+    { key: "totalValidVotes", label: "Total Valid Votes" },
+    { key: "rejectedVotes", label: "Rejected Ballots" },
+    { key: "totalVotesCast", label: "Total Votes Cast" },
+  ];
+
+  for (const field of requiredSummaryFields) {
+    const val = input[field.key];
+    if (val === null || val === undefined) {
+      errors.push({
+        code: "REQUIRED_FIELD_MISSING",
+        field: String(field.key),
+        severity: "ERROR",
+        message: `${field.label} is required for manual or combined reporting.`,
+      });
+    } else if (!isValidNonNegativeInt(val)) {
+      errors.push({
+        code: "NEGATIVE_OR_INVALID_NUMBER",
+        field: String(field.key),
+        severity: "ERROR",
+        message: `${field.label} must be a whole number (0 or greater).`,
+      });
+    }
+  }
+
+  let partyVotesSum = 0;
+  for (const pv of input.partyVotes) {
+    if (allowedPartySet && !allowedPartySet.has(pv.partyId)) {
+      errors.push({
+        code: "UNREGISTERED_PARTY_FOR_ELECTION",
+        field: `party_${pv.partyId}`,
+        severity: "ERROR",
+        message: `Party ${pv.acronym} is not listed as participating in this election.`,
+      });
+    }
+    if (!isValidNonNegativeInt(pv.votes)) {
+      errors.push({
+        code: "NEGATIVE_OR_INVALID_NUMBER",
+        field: `party_${pv.partyId}`,
+        severity: "ERROR",
+        message: `Votes for ${pv.acronym} must be a whole number (0 or greater).`,
+      });
+    } else {
+      partyVotesSum += pv.votes;
+    }
+  }
+
+  if (errors.length === 0) {
+    const validVotes = input.totalValidVotes!;
+    const rejectedVotes = input.rejectedVotes!;
+    const totalCast = input.totalVotesCast!;
+    const accredited = input.accreditedVoters!;
+
+    if (partyVotesSum !== validVotes) {
+      warnings.push({
+        code: "PARTY_SUM_MISMATCH",
+        field: "totalValidVotes",
+        severity: "WARNING",
+        message: `Sum of party votes (${partyVotesSum.toLocaleString()}) does not equal Total Valid Votes (${validVotes.toLocaleString()}). Check your entry, or confirm if the official sheet itself shows this difference.`,
+      });
+    }
+
+    if (validVotes + rejectedVotes !== totalCast) {
+      warnings.push({
+        code: "BALLOT_SUM_MISMATCH",
+        field: "totalVotesCast",
+        severity: "WARNING",
+        message: `Total Valid Votes + Rejected Ballots (${(
+          validVotes + rejectedVotes
+        ).toLocaleString()}) does not equal Total Votes Cast (${totalCast.toLocaleString()}).`,
+      });
+    }
+
+    if (totalCast > accredited) {
+      warnings.push({
+        code: "OVER_VOTING_EXCEEDS_ACCREDITED",
+        field: "totalVotesCast",
+        severity: "WARNING",
+        message: `Total Votes Cast (${totalCast.toLocaleString()}) exceeds Recorded Accredited Voters (${accredited.toLocaleString()}). VoteTrace preserves this verbatim as potential over-voting evidence without altering your figures.`,
+      });
+    }
+  }
+
+  return {
+    isValid: errors.length === 0,
+    partyVotesSum,
+    errors,
+    warnings,
+  };
+}

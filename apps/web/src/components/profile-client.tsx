@@ -299,8 +299,11 @@ export function ProfileClient({
             <div className="mt-6 rounded-tile border border-vt-frame bg-vt-canvas p-6">
               <p className="font-sans text-sm text-vt-muted">
                 No election result submissions recorded yet. Your saved polling
-                unit profile is ready for Phase 3 result reporting.
+                unit profile is ready to submit your first report.
               </p>
+              <Link href="/submit" className="vt-btn-primary mt-4">
+                SUBMIT POLLING-UNIT RESULT
+              </Link>
             </div>
           ) : (
             <ul className="mt-4 space-y-3">
@@ -309,18 +312,20 @@ export function ProfileClient({
                   key={sub.id}
                   className="rounded-tile border border-vt-frame bg-vt-canvas p-4"
                 >
-                  <div className="flex items-center justify-between font-mono text-xs uppercase tracking-[1.4px]">
-                    <span className="font-bold text-vt-green">
-                      {sub.evidenceReferenceNo}
-                    </span>
-                    <span className="text-vt-secondary">{sub.status}</span>
-                  </div>
-                  <p className="mt-1 font-sans text-sm font-bold text-vt-white">
-                    {sub.electionTitle}
-                  </p>
-                  <p className="font-mono text-[11px] uppercase text-vt-secondary">
-                    PU {sub.pollingUnitCode} · {sub.pollingUnitName}
-                  </p>
+                  <Link href={`/submissions/${sub.id}`} className="block group">
+                    <div className="flex items-center justify-between font-mono text-xs uppercase tracking-[1.4px]">
+                      <span className="font-bold text-vt-green group-hover:text-vt-hover">
+                        {sub.evidenceReferenceNo}
+                      </span>
+                      <span className="text-vt-secondary">{sub.status}</span>
+                    </div>
+                    <p className="mt-1 font-sans text-sm font-bold text-vt-white group-hover:text-vt-hover">
+                      {sub.electionTitle}
+                    </p>
+                    <p className="font-mono text-[11px] uppercase text-vt-secondary">
+                      PU {sub.pollingUnitCode} · {sub.pollingUnitName}
+                    </p>
+                  </Link>
                 </li>
               ))}
             </ul>

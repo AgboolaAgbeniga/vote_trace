@@ -23,6 +23,7 @@
 | 2026-12-04 | Infra Hardening (OVH Runbook) | `0bdf777` | Audited and clarified infra/ovh-supabase-setup.md (Kong-only domain security rule, traefik.me HTTP note, reboot step, Postgres Docker port inspection) and upgraded migrate-and-seed.mjs with auto .env loading, full Phase 1 table seeding, and live row-count verification. | db:bootstrap --dry-run pass |
 | 2026-12-05 | Infra Milestone (OVH Supabase Live) | `e86bfb1` | Deployed Self-Hosted Supabase on OVHcloud VPS-2 via Dokploy, executed migrations 0001-0003 cleanly against live PostgreSQL 16 + PostGIS, and seeded Phase 1 INEC master tables via db:bootstrap. | Live Postgres migrations & seed succeeded |
 | 2026-12-05 | Phase 2 Live Verification | `691ee1d` | Verified live citizen account registration, trg_on_auth_user_created profile auto-provisioning, and saved polling-unit flow against OVHcloud Self-Hosted Supabase after enabling dev email auto-confirm (ENABLE_EMAIL_AUTOCONFIRM & GOTRUE_MAILER_AUTOCONFIRM); documented fix in infra/ovh-supabase-setup.md. | End-to-end live signup & DB verified |
+| 2026-12-05 | Phase 3 (Reporting Engine MVP) | `5cbc8c9` | Implemented /submit 3-mode Form EC8A reporting wizard (COMBINED, MANUAL_ONLY, PHOTO_ONLY), non-destructive validateManualTally(), WebCrypto SHA-256 + Canvas quality guardrails, IndexedDB offline outbox, dual-mode Supabase Storage evidence vault, 5 /api/v1/submissions endpoints, public zero-PII /submissions/[slug] receipt page, deterministic Postgres election/candidate/candidacy seeding, and Phase 3 tests | Completed & verified (typecheck, 10/10 tests, next build) |
 <!-- TASK_LOG_END -->
 
 ---
@@ -97,14 +98,14 @@
 - [x] Build explicit consent-first supplementary GPS helper (`GPS_NEAR_POLLING_UNIT`, `GPS_CAPTURED_DISTANT`, `PERMISSION_UNAVAILABLE`).
 
 ### Phase 3: Election Result Reporting Engine - Core MVP (Weeks 5 to 7)
-- [ ] Build Election Category selector (`Presidential`, `Governorship`, `Senatorial`, `House of Reps`, `State House of Assembly`) loading strictly participating parties/candidacies.
-- [ ] Build dynamic `Form EC8A` manual result entry table (`tabular-nums`, zero-vote support, auto-calculated totals, non-destructive validation explanations).
-- [ ] Build client-side image/document upload guard supporting `JPEG`, `PNG`, `HEIC` conversion, and `PDF` with preview warnings (blur, dark, cropped, low-res).
-- [ ] Implement all 3 reporting workflows (`MANUAL_ONLY`, `PHOTO_ONLY`, and `COMBINED` preferred workflow) in `/submit`.
-- [ ] Build offline-first `IndexedDB` draft outbox + WebCrypto client `SHA-256` computation + resumable presigned `staging` bucket uploader.
-- [ ] Implement `POST /api/v1/submissions`, `POST /api/v1/submissions/[id]/documents`, `GET /api/v1/submissions/[id]`, and `GET /api/v1/users/me/submissions`.
-- [ ] Build Pre-Submission Confirmation Summary screen and `POST /api/v1/submissions/[id]/confirm` (promotes staging file to S3 `evidence` WORM bucket, writes `party_vote_records` + `audit_events`, and enqueues Celery job).
-- [ ] Build verifiable Submission Receipt page (`/submissions/[slug]`) with unique ID, `VTN-2027-...` reference, server timestamp, `SHA-256` digest, and shareable link.
+- [x] Build Election Category selector (`Presidential`, `Governorship`, `Senatorial`, `House of Reps`, `State House of Assembly`) loading strictly participating parties/candidacies.
+- [x] Build dynamic `Form EC8A` manual result entry table (`tabular-nums`, zero-vote support, auto-calculated totals, non-destructive validation explanations).
+- [x] Build client-side image/document upload guard supporting `JPEG`, `PNG`, `HEIC` conversion, and `PDF` with preview warnings (blur, dark, cropped, low-res).
+- [x] Implement all 3 reporting workflows (`MANUAL_ONLY`, `PHOTO_ONLY`, and `COMBINED` preferred workflow) in `/submit`.
+- [x] Build offline-first `IndexedDB` draft outbox + WebCrypto client `SHA-256` computation + resumable presigned `staging` bucket uploader.
+- [x] Implement `POST /api/v1/submissions`, `POST /api/v1/submissions/[id]/documents`, `GET /api/v1/submissions/[id]`, and `GET /api/v1/users/me/submissions`.
+- [x] Build Pre-Submission Confirmation Summary screen and `POST /api/v1/submissions/[id]/confirm` (promotes staging file to S3 `evidence` WORM bucket, writes `party_vote_records` + `audit_events`, and enqueues Celery job).
+- [x] Build verifiable Submission Receipt page (`/submissions/[slug]`) with unique ID, `VTN-2027-...` reference, server timestamp, `SHA-256` digest, and shareable link.
 
 ### Phase 4: AI Document Processing, Consensus & Human Review (Weeks 8 to 9)
 - [ ] Scaffold FastAPI + Celery + Redis worker service in `apps/backend-ai` with `AI_PROVIDER_POLICY` routing.

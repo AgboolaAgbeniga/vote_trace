@@ -22,6 +22,7 @@ venv/
 .env.*
 !.env.example
 .local-dev-store.json
+.local-evidence-vault/
 
 # Logs & OS
 *.log

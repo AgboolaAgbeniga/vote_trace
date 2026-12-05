@@ -8,8 +8,24 @@
  *   pnpm.cmd db:bootstrap --dry-run    (validates SQL files & seed JSON without connecting)
  */
 
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+
+/**
+ * Generates a deterministic RFC 4122 UUID from a stable namespace + key so
+ * repeated runs of 'pnpm.cmd db:bootstrap' remain 100% idempotent.
+ */
+function deterministicUuid(namespace, key) {
+  const hash = crypto
+    .createHash("sha256")
+    .update(`votetrace:${namespace}:${key}`)
+    .digest();
+  hash[6] = (hash[6] & 0x0f) | 0x50;
+  hash[8] = (hash[8] & 0x3f) | 0x80;
+  const hex = hash.subarray(0, 16).toString("hex");
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20, 32)}`;
+}
 
 const repoRoot = path.resolve(import.meta.dirname, "../../..");
 const migrationsDir = path.join(repoRoot, "packages/db/migrations");
@@ -262,8 +278,85 @@ async function main() {
         );
       }
 
+      for (const e of seed.elections) {
+        const elecUuid = deterministicUuid("election", e.id);
+        await client.query(
+          `INSERT INTO public.elections (id, election_year, category, title, state_id, constituency_id, election_date, official_form_code, form_template_schema, status)
+           VALUES ($1, $2, $3::election_category, $4, $5, $6, $7::date, $8, $9::jsonb, $10)
+           ON CONFLICT (id) DO NOTHING`,
+          [
+            elecUuid,
+            e.electionYear,
+            e.category,
+            e.title,
+            e.stateId ?? null,
+            e.constituencyId ?? null,
+            e.electionDate,
+            e.officialFormCode,
+            JSON.stringify({
+              schemaVersion: "1.0",
+              officialFormCode: e.officialFormCode,
+              category: e.category,
+              requiresWordsAndFiguresOnOcr: true,
+            }),
+            e.status,
+          ]
+        );
+      }
+
+      for (const c of seed.candidates) {
+        const candUuid = deterministicUuid("candidate", c.id);
+        await client.query(
+          `INSERT INTO public.candidates (id, full_name, educational_qualifications)
+           VALUES ($1, $2, $3::jsonb)
+           ON CONFLICT (id) DO NOTHING`,
+          [candUuid, c.fullName, JSON.stringify(c.qualifications ?? [])]
+        );
+      }
+
+      // First pass: insert candidacies without superseded_by_id FK, then link superseded pointers
+      for (const cy of seed.candidacies) {
+        const cyUuid = deterministicUuid("candidacy", cy.id);
+        const elecUuid = deterministicUuid("election", cy.electionId);
+        const candUuid = deterministicUuid("candidate", cy.candidateId);
+        const deputyUuid = cy.deputyOrRunningMateId
+          ? deterministicUuid("candidate", cy.deputyOrRunningMateId)
+          : null;
+
+        await client.query(
+          `INSERT INTO public.candidacies (id, election_id, political_party_id, candidate_id, deputy_or_running_mate_id, position_title, version_number, is_current, candidacy_status, source_document_url, publication_date, change_reason)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11::date, $12)
+           ON CONFLICT (id) DO NOTHING`,
+          [
+            cyUuid,
+            elecUuid,
+            cy.politicalPartyId,
+            candUuid,
+            deputyUuid,
+            cy.positionTitle,
+            cy.versionNumber,
+            cy.isCurrent,
+            cy.candidacyStatus,
+            cy.sourceDocumentUrl,
+            cy.publicationDate,
+            cy.changeReason ?? null,
+          ]
+        );
+      }
+
+      for (const cy of seed.candidacies) {
+        if (!cy.supersededById) continue;
+        await client.query(
+          `UPDATE public.candidacies SET superseded_by_id = $1 WHERE id = $2 AND superseded_by_id IS NULL`,
+          [
+            deterministicUuid("candidacy", cy.supersededById),
+            deterministicUuid("candidacy", cy.id),
+          ]
+        );
+      }
+
       await client.query("COMMIT");
-      console.log("  [OK] Phase 1 master reference tables seeded.");
+      console.log("  [OK] Phase 1 master reference tables & 2027 elections seeded.");
     } catch (err) {
       await client.query("ROLLBACK");
       throw err;
@@ -277,6 +370,9 @@ async function main() {
       "wards",
       "polling_units",
       "political_parties",
+      "elections",
+      "candidates",
+      "candidacies",
     ];
     console.log("------------------------------------------------------------------");
     console.log(" LIVE POSTGRESQL ROW-COUNT VERIFICATION:");

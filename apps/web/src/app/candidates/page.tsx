@@ -34,6 +34,10 @@ export default async function CandidatesPage({
       includeHistory,
     }),
   ]);
+  const partiesByElection =
+    await electoralRepo.getParticipatingPartiesByElectionIdsLive(
+      elections.map((e) => e.id)
+    );
 
   return (
     <div className="mx-auto max-w-[1280px] px-6 py-12 lg:px-12">
@@ -106,8 +110,7 @@ export default async function CandidatesPage({
         </h2>
         <div className="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {elections.map((elec) => {
-            const participatingParties =
-              electoralRepo.getParticipatingPartiesForElection(elec.id);
+            const participatingParties = partiesByElection[elec.id] ?? [];
             return (
               <div
                 key={elec.id}

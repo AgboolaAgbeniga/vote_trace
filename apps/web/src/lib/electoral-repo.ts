@@ -762,4 +762,46 @@ export const electoralRepo = {
     }
     return hydrated;
   },
+
+  /**
+   * Returns strictly the political parties with active current candidacies
+   * for each requested live election ID (1 batched Supabase query).
+   */
+  async getParticipatingPartiesByElectionIdsLive(
+    electionIds: string[]
+  ): Promise<Record<string, PoliticalParty[]>> {
+    const result: Record<string, PoliticalParty[]> = {};
+    for (const id of electionIds) result[id] = [];
+    if (!isSupabaseServiceRoleConfigured() || electionIds.length === 0) {
+      return result;
+    }
+
+    const admin = createSupabaseAdminClient();
+    const [{ data: cyRows }, allParties] = await Promise.all([
+      admin
+        .from("candidacies")
+        .select("election_id, political_party_id")
+        .in("election_id", electionIds)
+        .eq("is_current", true)
+        .limit(5000),
+      this.getPoliticalPartiesLive(),
+    ]);
+
+    const partyById = new Map(allParties.map((p) => [p.id, p]));
+    const partyIdsByElec = new Map<string, Set<number>>();
+    for (const r of cyRows ?? []) {
+      const set = partyIdsByElec.get(r.election_id) ?? new Set<number>();
+      set.add(r.political_party_id);
+      partyIdsByElec.set(r.election_id, set);
+    }
+
+    for (const [eid, idSet] of partyIdsByElec.entries()) {
+      result[eid] = [...idSet]
+        .map((pid) => partyById.get(pid))
+        .filter((p): p is PoliticalParty => Boolean(p))
+        .sort((a, b) => a.acronym.localeCompare(b.acronym));
+    }
+
+    return result;
+  },
 };

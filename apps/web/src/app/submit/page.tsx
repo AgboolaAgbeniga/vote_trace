@@ -13,15 +13,15 @@ export default async function SubmitPage() {
     redirect("/login");
   }
 
-  const [states, elections, allParties] = await Promise.all([
+  const [states, elections] = await Promise.all([
     electoralRepo.getStatesLive(),
     electoralRepo.getElectionsLive(),
-    electoralRepo.getPoliticalPartiesLive(),
   ]);
 
-  const partiesByElection = Object.fromEntries(
-    elections.map((e) => [e.id, allParties])
-  );
+  const partiesByElection =
+    await electoralRepo.getParticipatingPartiesByElectionIdsLive(
+      elections.map((e) => e.id)
+    );
 
   return (
     <div className="mx-auto max-w-[1280px] px-6 py-12 lg:px-12">

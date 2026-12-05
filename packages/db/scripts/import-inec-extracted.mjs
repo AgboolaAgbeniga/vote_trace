@@ -418,11 +418,17 @@ async function main() {
     }
   }
 
+  const skipCandidates = process.argv.includes("--skip-candidates");
+  const candidaciesOffset = Number(parseArg("--candidacies-offset", "0")) || 0;
+
   if (candidateRows.length > 0) {
-    await restUpsert(supabaseUrl, headers, "candidates", candidateRows, "id", 100);
-    await restUpsert(supabaseUrl, headers, "candidacies", candidacyRows, "id", 100);
+    if (!skipCandidates) {
+      await restUpsert(supabaseUrl, headers, "candidates", candidateRows, "id", 100);
+    }
+    const remainingCandidacies = candidacyRows.slice(candidaciesOffset);
+    await restUpsert(supabaseUrl, headers, "candidacies", remainingCandidacies, "id", 100);
     console.log(
-      `  [OK] Upserted ${candidateRows.length.toLocaleString()} candidates and ${candidacyRows.length.toLocaleString()} versioned candidacies from official INEC PDFs.`
+      `  [OK] Upserted ${skipCandidates ? "(skipped existing)" : candidateRows.length.toLocaleString()} candidates and ${remainingCandidacies.length.toLocaleString()} versioned candidacies from official INEC PDFs.`
     );
   }
 

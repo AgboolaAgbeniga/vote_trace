@@ -40,11 +40,28 @@ HEADERS = {
 TIMEOUT = 45
 
 DEFAULT_SOURCES = [
+    # 2023 official candidate publications (national + state elections)
     {
         "cycle": "2023",
         "category": "CANDIDATE_LIST",
         "url": "https://www.inecnigeria.org/elections/general-2023",
     },
+    {
+        "cycle": "2023",
+        "category": "CANDIDATE_LIST",
+        "url": "https://wp1.inecnigeria.org/list-of-candidates-for-2023-election/",
+    },
+    {
+        "cycle": "2023",
+        "category": "GOVERNORSHIP",
+        "url": "https://www.inecnigeria.org/documents/resources/downloads/2023-GENERAL-ELECTION-FINAL-LIST-OF-CANDIDATES-FOR-STATE-ELECTIONS-GOVERNORSHIP-HOUSES-OF-ASSEMBLY.pdf",
+    },
+    {
+        "cycle": "2023",
+        "category": "PRESIDENTIAL",
+        "url": "https://wp1.inecnigeria.org/wp-content/uploads/2022/09/Final-List-of-Candidates-for-National-Elections-1.pdf",
+    },
+    # 2027 official presidential, senatorial, and House of Representatives publications
     {
         "cycle": "2027",
         "category": "PRESIDENTIAL",
@@ -60,6 +77,7 @@ DEFAULT_SOURCES = [
         "category": "HOUSE_OF_REPS",
         "url": "https://www.inecnigeria.org/press/updated-list-of-candidates-for-jan-2027-national-assembly-elections",
     },
+    # 2027 official governorship and State Assembly publications
     {
         "cycle": "2027",
         "category": "GOVERNORSHIP",
@@ -760,10 +778,100 @@ def apply_to_postgres(
     return stats
 
 
+def discover_pdfs(page_url: str) -> list[tuple[str, str]]:
+    """Discovers official INEC PDF links on an INEC landing or press page."""
+    import requests
+    from bs4 import BeautifulSoup
+
+    parsed = urlparse(page_url)
+    if parsed.path.lower().endswith(".pdf"):
+        return [(page_url, Path(parsed.path).name)]
+    try:
+        r = requests.get(page_url, headers=HEADERS, timeout=TIMEOUT)
+        r.raise_for_status()
+        html = r.text
+    except Exception as exc:
+        logging.warning("Could not fetch INEC source page %s: %s", page_url, exc)
+        return []
+
+    soup = BeautifulSoup(html, "html.parser")
+    found: dict[str, str] = {}
+    for a in soup.select("a[href]"):
+        href = urljoin(page_url, a.get("href", "").strip())
+        label = " ".join(a.get_text(" ", strip=True).split()) or a.get("title", "")
+        if urlparse(href).path.lower().endswith(".pdf") and "inec" in urlparse(href).netloc.lower():
+            found[href] = label
+    for node in soup.select("[data-href], [data-url]"):
+        raw_href = node.get("data-href") or node.get("data-url")
+        if not raw_href:
+            continue
+        href = urljoin(page_url, str(raw_href))
+        if urlparse(href).path.lower().endswith(".pdf") and "inec" in urlparse(href).netloc.lower():
+            found[href] = node.get_text(" ", strip=True)
+    return list(found.items())
+
+
+def download_pdf(url: str, raw_dir: Path) -> tuple[Path, dict[str, Any]] | None:
+    import requests
+
+    raw_dir.mkdir(parents=True, exist_ok=True)
+    try:
+        r = requests.get(url, headers=HEADERS, timeout=TIMEOUT)
+        r.raise_for_status()
+        ct = r.headers.get("content-type", "").lower()
+        if "pdf" not in ct and not r.content.startswith(b"%PDF"):
+            logging.warning("Skipping non-PDF response: %s (%s)", url, ct)
+            return None
+        digest = sha256_bytes(r.content)
+        safe_name = re.sub(r"[^A-Za-z0-9._-]", "_", Path(urlparse(url).path).name or "inec.pdf")
+        dst = raw_dir / f"{digest[:12]}_{safe_name}"
+        if not dst.exists():
+            dst.write_bytes(r.content)
+        return dst, {
+            "source_url": url,
+            "retrieved_at": now_iso(),
+            "sha256": digest,
+            "file_name": dst.name,
+            "bytes": dst.stat().st_size,
+            "content_type": ct,
+        }
+    except Exception as exc:
+        logging.warning("PDF download failed for %s: %s", url, exc)
+        return None
+
+
+def fetch_live_parties() -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    import requests
+
+    all_parties: list[dict[str, Any]] = []
+    all_review: list[dict[str, Any]] = []
+    for url in PARTY_URLS:
+        try:
+            r = requests.get(url, headers=HEADERS, timeout=TIMEOUT)
+            r.raise_for_status()
+            p, rev = parse_party_cards_html(r.text, url)
+            all_parties.extend(p)
+            all_review.extend(rev)
+        except Exception as exc:
+            all_review.append(
+                {
+                    "review_type": "party_page",
+                    "reason": f"fetch_error:{type(exc).__name__}",
+                    "source_url": url,
+                    "raw_text": str(exc),
+                    "review_status": "open",
+                }
+            )
+    return all_parties, all_review
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(
         description="VoteTrace Nigeria Official INEC PDF / CSV Candidate & Party Ingestion CLI"
     )
+    parser.add_argument("--discover", action="store_true", help="Discover and extract official INEC PDFs & registered parties for --cycles")
+    parser.add_argument("--cycles", nargs="+", choices=["2023", "2027"], default=["2023", "2027"], help="Election cycles for --discover")
+    parser.add_argument("--delay", type=float, default=1.0, help="Polite delay between INEC HTTP requests (seconds)")
     parser.add_argument("--pdf", type=Path, help="Local official INEC candidate PDF to extract")
     parser.add_argument("--csv", type=Path, help="Hand-typed CSV template for scanned INEC pages")
     parser.add_argument("--source-url", default="local://operator-supplied", help="Official INEC URL for provenance")
@@ -775,8 +883,81 @@ def main() -> None:
     parser.add_argument("--dry-run", action="store_true", help="Extract and write CSV reports only (default)")
     args = parser.parse_args()
 
+    if args.discover:
+        raw_dir = args.out_dir / "raw_pdfs"
+        all_records: list[dict[str, Any]] = []
+        all_review: list[dict[str, Any]] = []
+        source_docs: list[dict[str, Any]] = []
+        seen_urls: set[str] = set()
+
+        for src in DEFAULT_SOURCES:
+            if src["cycle"] not in args.cycles:
+                continue
+            urls = discover_pdfs(src["url"])
+            if not urls:
+                all_review.append(
+                    {
+                        "review_type": "source_discovery",
+                        "reason": "NO_PDF_LINKS_DISCOVERED",
+                        "candidate_name": "",
+                        "party_acronym": "",
+                        "source_url": src["url"],
+                        "source_file": "",
+                        "source_page": "",
+                        "raw_text": src["category"],
+                        "review_status": "open",
+                    }
+                )
+            for pdf_url, label in urls:
+                if pdf_url in seen_urls:
+                    continue
+                seen_urls.add(pdf_url)
+                time.sleep(args.delay)
+                dl = download_pdf(pdf_url, raw_dir)
+                if not dl:
+                    continue
+                pdf_path, meta = dl
+                cat = normalize_category(src["category"])
+                meta.update(
+                    {
+                        "election_year": int(src["cycle"]),
+                        "category": cat,
+                        "source_page_url": src["url"],
+                        "link_label": label,
+                    }
+                )
+                source_docs.append(meta)
+                recs, rev = extract_pdf(pdf_path, meta, int(src["cycle"]), cat)
+                all_records.extend(recs)
+                all_review.extend(rev)
+
+        parties, party_rev = fetch_live_parties()
+        all_review.extend(party_rev)
+
+        args.out_dir.mkdir(parents=True, exist_ok=True)
+        save_csv(all_records, args.out_dir / "candidate_records.csv")
+        save_csv(parties, args.out_dir / "political_parties.csv")
+        save_csv(source_docs, args.out_dir / "source_documents.csv")
+        save_csv(all_review, args.out_dir / "review_queue.csv")
+
+        summary = {
+            "run_at": now_iso(),
+            "mode": "DISCOVER",
+            "cycles": args.cycles,
+            "source_documents_downloaded": len(source_docs),
+            "candidate_rows_extracted": len(all_records),
+            "party_rows_extracted": len(parties),
+            "review_items": len(all_review),
+            "output_dir": str(args.out_dir.resolve()),
+        }
+        (args.out_dir / "extraction_summary.json").write_text(
+            json.dumps(summary, indent=2), encoding="utf-8"
+        )
+        print(json.dumps(summary, indent=2))
+        return
+
     if not args.pdf and not args.csv:
-        parser.error("Provide --pdf <path> or --csv <path>.")
+        parser.error("Provide --discover, --pdf <path>, or --csv <path>.")
 
     target = args.pdf or args.csv
     assert target is not None

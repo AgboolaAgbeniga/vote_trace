@@ -11,7 +11,7 @@ export async function GET(request: NextRequest) {
   const includeHistory = sp.get("include_history") === "true";
   const query = sp.get("q") ?? undefined;
 
-  const candidacies = electoralRepo.getCandidacies({
+  const candidacies = await electoralRepo.getCandidaciesLive({
     electionId,
     category,
     partyId,

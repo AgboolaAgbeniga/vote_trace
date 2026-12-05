@@ -2,6 +2,7 @@ import Link from "next/link";
 import { electoralRepo } from "@/lib/electoral-repo";
 import type { ElectionCategory } from "@votetrace/shared";
 import { StatusPill } from "@/components/status-pill";
+import { InecAttributionBanner } from "@/components/inec-attribution-banner";
 import { FileText, History } from "lucide-react";
 
 export const metadata = {
@@ -27,7 +28,7 @@ export default async function CandidatesPage({
   const includeHistory = sp.history === "true";
 
   const elections = electoralRepo.getElections({ category: activeCategory });
-  const candidacies = electoralRepo.getCandidacies({
+  const candidacies = await electoralRepo.getCandidaciesLive({
     category: activeCategory,
     includeHistory,
   });
@@ -47,6 +48,14 @@ export default async function CandidatesPage({
           than overwriting historical publications. Reporting forms dynamically
           load strictly the parties contesting the selected election.
         </p>
+
+        <div className="mt-5">
+          <InecAttributionBanner
+            datasetLabel="2023 and 2027 published candidate lists"
+            sourceUrl="https://www.inecnigeria.org/press"
+            compact
+          />
+        </div>
 
         {/* Category Filter Pills + Audit History Toggle */}
         <div className="mt-6 flex flex-wrap items-center justify-between gap-4">

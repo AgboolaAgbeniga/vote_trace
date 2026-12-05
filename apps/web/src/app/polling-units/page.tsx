@@ -1,5 +1,6 @@
 import { electoralRepo } from "@/lib/electoral-repo";
 import { PuExplorerClient } from "@/components/pu-explorer-client";
+import { InecAttributionBanner } from "@/components/inec-attribution-banner";
 
 export const metadata = {
   title: "Polling-Unit Directory | VoteTrace Nigeria",
@@ -47,7 +48,14 @@ export default async function PollingUnitsPage({
         </p>
       </div>
 
-      <div className="mt-8">
+      <div className="mt-6">
+        <InecAttributionBanner
+          datasetLabel="state, LGA, ward, and 176,846 polling-unit records"
+          sourceUrl="https://cvr.inecnigeria.org/pu"
+        />
+      </div>
+
+      <div className="mt-6">
         <PuExplorerClient
           states={states}
           lgas={lgas}

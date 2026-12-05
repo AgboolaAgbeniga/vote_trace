@@ -600,4 +600,145 @@ export const electoralRepo = {
       return e.stateId === pu.stateId;
     });
   },
+
+  async getPoliticalPartiesLive(search?: string): Promise<PoliticalParty[]> {
+    if (isSupabaseServiceRoleConfigured()) {
+      try {
+        const admin = createSupabaseAdminClient();
+        let query = admin
+          .from("political_parties")
+          .select("id, acronym, name, registration_status, official_website, registration_info")
+          .order("acronym", { ascending: true });
+        if (search?.trim()) {
+          const safe = search.trim().replace(/[,()%]/g, " ");
+          query = query.or(`acronym.ilike.%${safe}%,name.ilike.%${safe}%`);
+        }
+        const { data, error } = await query;
+        if (!error && data && data.length > 0) {
+          return data.map((p) => {
+            const info = (p.registration_info ?? {}) as {
+              foundedYear?: number;
+              headquarters?: string;
+              historicalNotes?: string;
+            };
+            return {
+              id: p.id,
+              acronym: p.acronym,
+              name: p.name,
+              registrationStatus: p.registration_status as PoliticalParty["registrationStatus"],
+              officialWebsite: p.official_website ?? undefined,
+              foundedYear: info.foundedYear,
+              headquarters: info.headquarters,
+              historicalNotes: info.historicalNotes,
+            };
+          });
+        }
+      } catch {
+        // Fallback to local seed
+      }
+    }
+    return this.getPoliticalParties(search);
+  },
+
+  async getCandidaciesLive(filters?: {
+    electionId?: string;
+    category?: ElectionCategory;
+    partyId?: number;
+    stateId?: number;
+    includeHistory?: boolean;
+    query?: string;
+    limit?: number;
+  }): Promise<HydratedCandidacy[]> {
+    if (isSupabaseServiceRoleConfigured()) {
+      try {
+        const admin = createSupabaseAdminClient();
+        let query = admin
+          .from("candidacies")
+          .select(
+            `id, election_id, political_party_id, candidate_id, deputy_or_running_mate_id,
+             position_title, version_number, is_current, candidacy_status,
+             source_document_url, publication_date, superseded_by_id, change_reason,
+             candidates!candidacies_candidate_id_fkey(id, full_name, educational_qualifications),
+             political_parties(id, acronym, name, registration_status),
+             elections(id, title, category, state_id, constituency_id, states(name), constituencies(name))`
+          )
+          .order("publication_date", { ascending: false })
+          .limit(filters?.limit ?? 150);
+
+        if (!filters?.includeHistory) {
+          query = query.eq("is_current", true);
+        }
+        if (filters?.partyId) {
+          query = query.eq("political_party_id", filters.partyId);
+        }
+
+        const { data, error } = await query;
+        if (!error && data && data.length > 0) {
+          const q = filters?.query?.trim().toLowerCase();
+          const hydrated: HydratedCandidacy[] = [];
+          for (const row of data) {
+            const cand = Array.isArray(row.candidates)
+              ? row.candidates[0]
+              : row.candidates;
+            const party = Array.isArray(row.political_parties)
+              ? row.political_parties[0]
+              : row.political_parties;
+            const elec = Array.isArray(row.elections)
+              ? row.elections[0]
+              : row.elections;
+            if (!cand || !party || !elec) continue;
+            if (filters?.category && elec.category !== filters.category) continue;
+            if (filters?.stateId && elec.state_id !== filters.stateId) continue;
+            if (q) {
+              const hay = `${cand.full_name} ${party.acronym} ${party.name} ${row.position_title} ${elec.title}`.toLowerCase();
+              if (!hay.includes(q)) continue;
+            }
+            const st = Array.isArray(elec.states) ? elec.states[0] : elec.states;
+            const con = Array.isArray(elec.constituencies)
+              ? elec.constituencies[0]
+              : elec.constituencies;
+
+            hydrated.push({
+              id: row.id,
+              electionId: row.election_id,
+              politicalPartyId: row.political_party_id,
+              candidateId: row.candidate_id,
+              deputyOrRunningMateId: row.deputy_or_running_mate_id ?? undefined,
+              positionTitle: row.position_title,
+              versionNumber: row.version_number,
+              isCurrent: row.is_current,
+              candidacyStatus: row.candidacy_status as HydratedCandidacy["candidacyStatus"],
+              sourceDocumentUrl: row.source_document_url,
+              publicationDate: row.publication_date,
+              supersededById: row.superseded_by_id ?? undefined,
+              changeReason: row.change_reason ?? undefined,
+              candidate: {
+                id: cand.id,
+                fullName: cand.full_name,
+                qualifications: Array.isArray(cand.educational_qualifications)
+                  ? (cand.educational_qualifications as string[])
+                  : [],
+              },
+              party: {
+                id: party.id,
+                acronym: party.acronym,
+                name: party.name,
+                registrationStatus: party.registration_status as PoliticalParty["registrationStatus"],
+              },
+              electionTitle: elec.title,
+              electionCategory: elec.category as ElectionCategory,
+              stateName:
+                (st as { name?: string } | null)?.name ??
+                "National (All 36 States + FCT)",
+              constituencyName: (con as { name?: string } | null)?.name,
+            });
+          }
+          if (hydrated.length > 0) return hydrated;
+        }
+      } catch {
+        // Fallback to local seed
+      }
+    }
+    return this.getCandidacies(filters);
+  },
 };

@@ -1,12 +1,13 @@
 import { electoralRepo } from "@/lib/electoral-repo";
 import { StatusPill } from "@/components/status-pill";
+import { InecAttributionBanner } from "@/components/inec-attribution-banner";
 
 export const metadata = {
   title: "Registered Political Parties | VoteTrace Nigeria",
 };
 
-export default function PartiesPage() {
-  const parties = electoralRepo.getPoliticalParties();
+export default async function PartiesPage() {
+  const parties = await electoralRepo.getPoliticalPartiesLive();
 
   return (
     <div className="mx-auto max-w-[1280px] px-6 py-12 lg:px-12">
@@ -25,7 +26,14 @@ export default function PartiesPage() {
         </p>
       </div>
 
-      <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-6">
+        <InecAttributionBanner
+          datasetLabel="registered political-party records"
+          sourceUrl="https://www.inecnigeria.org/parties"
+        />
+      </div>
+
+      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {parties.map((party) => (
           <article
             key={party.id}

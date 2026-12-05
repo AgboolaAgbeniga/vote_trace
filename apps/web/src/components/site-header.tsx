@@ -6,10 +6,11 @@ import { Menu, Search, UserCheck, X } from "lucide-react";
 import { useEffect, useState } from "react";
 
 const NAV_ITEMS = [
+  { href: "/dashboard", label: "DASHBOARD" },
+  { href: "/map", label: "MAP" },
   { href: "/polling-units", label: "POLLING UNITS" },
-  { href: "/parties", label: "POLITICAL PARTIES" },
+  { href: "/parties", label: "PARTIES" },
   { href: "/candidates", label: "2027 CANDIDATES" },
-  { href: "/#evidence-stream", label: "EVIDENCE LEDGER" },
 ];
 
 interface HeaderUserSummary {

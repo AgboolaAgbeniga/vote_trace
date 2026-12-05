@@ -109,3 +109,33 @@ def test_csv_template_loader_reads_manual_scanned_entries(tmp_path: Path):
     assert records[0]["gender_as_published"] == "FEMALE"
     assert records[0]["extraction_method"] == "manual_csv_template"
     assert normalize_party_acronym("A.P.G.A") == "APGA"
+
+
+def test_paired_ticket_strips_inec_watermark_and_preserves_multiword_state():
+    table = [
+        ["SN", "STATE", "POSITION", "NAME OF CANDIDATE", "PARTY", "AGE", "GENDER", "QUALIFICATION(S)"],
+        [
+            "1",
+            "AKWA\nIBOM\nAKWA\nIBOM",
+            "Governorship\nDeputy-\nGovernorship",
+            "N\nABUBAKAR ATIKU\nAMAECHI CHIBUIKE ROTIMI",
+            "ADC",
+            "79\n60",
+            "M\nM",
+            "DIPLOMA\nB.A",
+        ],
+    ]
+    records, review = extract_tables_from_pages(
+        pages_tables=[(1, "text", [table])],
+        meta=_sample_meta(),
+        election_year=2027,
+        category="GOVERNORSHIP",
+    )
+    assert len(records) == 1
+    assert len(review) == 0
+    assert records[0]["state"] == "AKWA IBOM"
+    assert records[0]["candidate_name_as_published"] == "ABUBAKAR ATIKU"
+    assert records[0]["running_mate_name_as_published"] == "AMAECHI CHIBUIKE ROTIMI"
+    assert records[0]["age_as_published"] == 79
+    assert records[0]["running_mate_age_as_published"] == 60
+

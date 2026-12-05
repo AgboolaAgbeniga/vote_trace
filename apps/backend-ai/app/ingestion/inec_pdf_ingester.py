@@ -235,19 +235,48 @@ def is_header_row(row: list[str]) -> bool:
 
 
 def _split_paired_cell(raw_val: Any) -> tuple[str, str | None]:
-    """Splits a newline-delimited INEC paired-ticket cell (Principal + Running Mate/Deputy)."""
+    """
+    Splits a newline-delimited INEC paired-ticket cell (Principal + Running Mate/Deputy)
+    while stripping single-letter vertical 'INEC' watermark noise (I, N, E, C).
+    """
     if raw_val is None:
         return "", None
-    lines = [
-        re.sub(r"\s+", " ", ln.replace("\x00", " ")).strip(" \r\t|")
-        for ln in str(raw_val).splitlines()
-    ]
-    lines = [ln for ln in lines if ln and ln not in ("E", "I")]
+    lines: list[str] = []
+    for raw_ln in str(raw_val).splitlines():
+        cleaned = re.sub(r"\s+", " ", raw_ln.replace("\x00", " ")).strip(" \r\t|")
+        # Strip single-character vertical watermark artifacts (I, N, E, C)
+        if not cleaned or len(cleaned) <= 1:
+            continue
+        # Strip leading single-letter watermark prefix like "N ABUBAKAR ATIKU"
+        cleaned = re.sub(r"^[INEC]\s+(?=[A-Z]{2,})", "", cleaned)
+        if cleaned:
+            lines.append(cleaned)
     if not lines:
         return "", None
     if len(lines) == 1:
         return lines[0], None
     return lines[0], " ".join(lines[1:])
+
+
+OFFICIAL_MULTIWORD_STATES = (
+    "AKWA IBOM",
+    "CROSS RIVER",
+    "FCT ABUJA",
+    "FCT",
+)
+
+
+def _clean_paired_state(raw_val: Any) -> str:
+    """Normalizes repeated multi-word state cells like 'AKWA\\nIBOM\\nAKWA\\nIBOM' -> 'AKWA IBOM'."""
+    flat = clean_cell(raw_val).upper()
+    if not flat:
+        return ""
+    for multi in OFFICIAL_MULTIWORD_STATES:
+        if multi in flat:
+            return multi
+    # Otherwise take the first non-watermark token/line
+    first, _ = _split_paired_cell(raw_val)
+    return first.upper()
 
 
 def _parse_age(raw: str) -> tuple[int | None, list[str]]:
@@ -298,7 +327,7 @@ def candidate_row_from_table(
         age_str, rm_age_str = _split_paired_cell(raw_mapped.get("age"))
         gender_raw, rm_gender_raw = _split_paired_cell(raw_mapped.get("gender"))
         qual_raw, rm_qual_raw = _split_paired_cell(raw_mapped.get("qualifications"))
-        state_clean, _ = _split_paired_cell(raw_mapped.get("state"))
+        state_clean = _clean_paired_state(raw_mapped.get("state"))
     else:
         name, running_mate_name = mapped.get("candidate_name", ""), None
         age_str, rm_age_str = mapped.get("age", ""), None

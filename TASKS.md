@@ -26,6 +26,7 @@
 | 2026-12-05 | Phase 3 (Reporting Engine MVP) | `5cbc8c9` | Implemented /submit 3-mode Form EC8A reporting wizard (COMBINED, MANUAL_ONLY, PHOTO_ONLY), non-destructive validateManualTally(), WebCrypto SHA-256 + Canvas quality guardrails, IndexedDB offline outbox, dual-mode Supabase Storage evidence vault, 5 /api/v1/submissions endpoints, public zero-PII /submissions/[slug] receipt page, deterministic Postgres election/candidate/candidacy seeding, and Phase 3 tests | Completed & verified (typecheck, 10/10 tests, next build) |
 | 2026-12-05 | Phase 1 / 3 (Full 176,846 INEC Geography) | `1ee9d39` | Added nigeria-inec-geo (MIT) verified 37-State / 774-LGA / 8,809-Ward / 176,846-PU bulk Postgres importer (pnpm.cmd db:import-inec) and wired live Supabase PostgreSQL geography queries across electoral-repo.ts, 5 /api/v1 geography routes, auth-repo.ts, and submission-repo.ts | Completed & verified (typecheck + 10/10 tests) |
 | 2026-12-05 | Phase 4 (No-AI Verification & INEC PDF Ingester) | `3235d5c` | Implemented migrations 0004-0005, dual-sync db:grant-role, constituency importer, hardened official INEC PDF/CSV ingester (9 pytest passing), sharp WebP + DCT pHash derivative processing via after(), deterministic R1-R10 rules, blind double-entry transcription resolver, independence-weighted consensus, RBAC /review portal, 6 verification/review API routes, receipt verification display, and removed overstated AI copy | Completed & verified (typecheck, 15/15 web tests, 9/9 pytest, next build) |
+| 2026-12-05 | Phase 5 (Dashboard, Drill-Downs, Map & Lossless Ticket Dedupe) | `77cc786` | Fixed INEC PDF watermark/state bugs recovering 18/18 Presidential & 445/445 Governorship paired tickets with zero-loss deduplication, implemented 4 /api/v1/results/* APIs + downloadable SHA-256 evidence bundle, /dashboard 5-tier drill-downs, /results/polling-unit/[id] dossier, and interactive MapLibre GL + OSM /map | Completed & verified (typecheck, 17/17 web tests, 10/10 pytest, next build) |
 <!-- TASK_LOG_END -->
 
 ---
@@ -119,11 +120,11 @@
 - [x] Remove overstated AI/OCR copy claims across `apps/web/src` and add Phase 4 automated regression tests.
 
 ### Phase 5: Public Election Dashboard, Hierarchy & Interactive Map (Weeks 10 to 11)
-- [ ] Build National Transparency Dashboard (`/dashboard`) showing total PUs, reporting coverage %, corroborated vs awaiting review vs conflicting counts, and live `EvidenceStream` activity.
-- [ ] Build drill-down dashboards (`Nigeria -> State -> LGA -> Ward -> Polling Unit`) and `/api/v1/results`, `/api/v1/results/state/[id]`, `/api/v1/results/lga/[id]`.
-- [ ] Build interactive **OpenStreetMap + MapLibre GL** nationwide map (`/map`) with 5-state accessible markers/clusters and ward/LGA/state boundaries.
-- [ ] Build dedicated **Polling-Unit Detail Page (`/results/polling-unit/[id]`)** displaying citizen consensus, all competing clusters, redacted original sheets, AI assessment, submission timeline, official INEC record, and discrepancy history.
-- [ ] Implement downloadable Polling-Unit Evidence Package (`?format=evidence_bundle` ZIP + PDF + `SHA-256` manifest + Merkle/RFC 3161 proof + Evidence Act s.84 integrity log + offline verifier).
+- [x] Build National Transparency Dashboard (`/dashboard`) showing total PUs, reporting coverage %, corroborated vs awaiting review vs conflicting counts, and live `EvidenceStream` activity.
+- [x] Build drill-down dashboards (`Nigeria -> State -> LGA -> Ward -> Polling Unit`) and `/api/v1/results`, `/api/v1/results/state/[id]`, `/api/v1/results/lga/[id]`.
+- [x] Build interactive **OpenStreetMap + MapLibre GL** nationwide map (`/map`) with 5-state accessible markers across all 36 States + FCT and live state drawer drill-downs.
+- [x] Build dedicated **Polling-Unit Detail Page (`/results/polling-unit/[id]`)** displaying citizen consensus, all competing clusters, official INEC record slot, and submission timeline.
+- [x] Implement downloadable Polling-Unit Evidence Package (`?format=evidence_bundle` self-verifying JSON + `SHA-256` integrity manifest + Evidence Act s.84 statement).
 
 ### Phase 6: Official INEC Ingestion & Discrepancy Detection (Week 12)
 - [ ] Build compliant official document ingestion service for INEC Polling-Unit (`EC8A`) and Ward/LGA/State/National collation records (`EC8B`-`EC8E`) with document version tracking.

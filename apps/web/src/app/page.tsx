@@ -97,11 +97,13 @@ const API_V1_ENDPOINTS = [
   },
 ];
 
-export default function LandingPage() {
+export default async function LandingPage() {
   const meta = electoralRepo.getMetadata();
-  const states = electoralRepo.getStates();
-  const parties = electoralRepo.getPoliticalParties();
-  const elections = electoralRepo.getElections();
+  const [states, parties, elections] = await Promise.all([
+    electoralRepo.getStatesLive(),
+    electoralRepo.getPoliticalPartiesLive(),
+    electoralRepo.getElectionsLive(),
+  ]);
 
   const zoneRollups = Array.from(
     states.reduce((acc, st) => {

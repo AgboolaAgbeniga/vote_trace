@@ -108,37 +108,11 @@ async function resolveLivePollingUnitUuid(
 }
 
 async function resolveLiveElectionUuid(electionId: string) {
-  const seedElection = electoralRepo.getElectionById(electionId);
-
-  if (isSupabaseServiceRoleConfigured()) {
-    const admin = createSupabaseAdminClient();
-    const candidateUuid = UUID_REGEX.test(electionId)
-      ? electionId
-      : deterministicUuid("election", electionId);
-
-    const { data } = await admin
-      .from("elections")
-      .select("id, title, category")
-      .eq("id", candidateUuid)
-      .maybeSingle();
-
-    if (data) {
-      const matchedSeed =
-        seedElection ??
-        electoralRepo.getElections().find((e) => e.title === data.title);
-      if (matchedSeed) {
-        return { liveUuid: data.id, seedElection: matchedSeed };
-      }
-    }
+  const liveElection = await electoralRepo.getElectionByIdLive(electionId);
+  if (liveElection) {
+    return { liveUuid: liveElection.id, seedElection: liveElection };
   }
-
-  if (!seedElection) {
-    throw new Error(`Election '${electionId}' was not found.`);
-  }
-  return {
-    liveUuid: deterministicUuid("election", seedElection.id),
-    seedElection,
-  };
+  throw new Error(`Election '${electionId}' was not found in live database.`);
 }
 
 export const submissionRepo = {
@@ -172,8 +146,12 @@ export const submissionRepo = {
       input.electionId
     );
 
+    const partiesMap =
+      await electoralRepo.getParticipatingPartiesByElectionIdsLive([elecUuid]);
     const participatingParties =
-      electoralRepo.getParticipatingPartiesForElection(seedElection.id);
+      (partiesMap[elecUuid]?.length ?? 0) > 0
+        ? partiesMap[elecUuid]
+        : await electoralRepo.getPoliticalPartiesLive();
     const participatingPartyIds = participatingParties.map((p) => p.id);
 
     let validation: ReturnType<typeof validateManualTally> | null = null;
@@ -681,9 +659,8 @@ export const submissionRepo = {
             .eq("source", "MANUAL_ENTRY"),
         ]);
 
-      const partyMap = new Map(
-        electoralRepo.getPoliticalParties().map((p) => [p.id, p.acronym])
-      );
+      const allParties = await electoralRepo.getPoliticalPartiesLive();
+      const partyMap = new Map(allParties.map((p) => [p.id, p.acronym]));
 
       const extra = (sub.manual_extra_fields ?? {}) as {
         validationWarningsAcknowledged?: boolean;

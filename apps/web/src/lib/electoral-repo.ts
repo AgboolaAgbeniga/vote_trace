@@ -528,9 +528,9 @@ export const electoralRepo = {
     pollingUnitIdOrCode: string
   ): Promise<Election[]> {
     const pu = await this.getPollingUnitByIdOrCodeLive(pollingUnitIdOrCode);
-    if (!pu) return this.getElections();
+    if (!pu) return this.getElectionsLive();
 
-    const allElections = this.getElections();
+    const allElections = await this.getElectionsLive();
     let constituencyIds = new Set<number>();
 
     if (isSupabaseServiceRoleConfigured()) {
@@ -683,6 +683,9 @@ export const electoralRepo = {
     if (!filters?.includeHistory) {
       query = query.eq("is_current", true);
     }
+    if (filters?.electionId) {
+      query = query.eq("election_id", filters.electionId);
+    }
     if (filters?.partyId) {
       query = query.eq("political_party_id", filters.partyId);
     }
@@ -803,5 +806,37 @@ export const electoralRepo = {
     }
 
     return result;
+  },
+
+  async getElectionByIdLive(id: string): Promise<Election | undefined> {
+    if (!isSupabaseServiceRoleConfigured() || !UUID_REGEX.test(id)) {
+      return undefined;
+    }
+    const admin = createSupabaseAdminClient();
+    const { data, error } = await admin
+      .from("elections")
+      .select(
+        "id, election_year, category, title, state_id, constituency_id, election_date, official_form_code, status"
+      )
+      .eq("id", id)
+      .maybeSingle();
+    if (error || !data) return undefined;
+    const cat = data.category as ElectionCategory;
+    return {
+      id: data.id,
+      electionYear: data.election_year,
+      category: cat,
+      title: data.title,
+      stateId: data.state_id ?? undefined,
+      constituencyId: data.constituency_id ?? undefined,
+      electionDate: data.election_date,
+      officialFormCode: data.official_form_code,
+      status: data.status as Election["status"],
+      formTemplateSchema: buildFormTemplate(
+        cat,
+        data.official_form_code,
+        COLOR_BAND_BY_CATEGORY[cat]
+      ),
+    };
   },
 };

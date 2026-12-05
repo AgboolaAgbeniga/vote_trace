@@ -6,7 +6,7 @@ export async function GET(
   context: { params: Promise<{ id: string }> }
 ) {
   const { id } = await context.params;
-  const election = electoralRepo.getElectionById(id);
+  const election = await electoralRepo.getElectionByIdLive(id);
 
   if (!election) {
     return NextResponse.json(
@@ -15,7 +15,8 @@ export async function GET(
     );
   }
 
-  const parties = electoralRepo.getParticipatingPartiesForElection(id);
+  const partiesMap = await electoralRepo.getParticipatingPartiesByElectionIdsLive([id]);
+  const parties = partiesMap[id] ?? [];
   return NextResponse.json({
     meta: {
       electionId: id,

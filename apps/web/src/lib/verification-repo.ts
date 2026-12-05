@@ -634,9 +634,12 @@ export const verificationRepo = {
             .maybeSingle(),
     ]);
 
-    const participatingParties = electoralRepo
-      .getPoliticalParties()
-      .map((p) => ({ id: p.id, acronym: p.acronym, name: p.name }));
+    const liveParties = await electoralRepo.getPoliticalPartiesLive();
+    const participatingParties = liveParties.map((p) => ({
+      id: p.id,
+      acronym: p.acronym,
+      name: p.name,
+    }));
 
     let signedUrl: string | null = null;
     if (docRow?.derivative_storage_key && docRow.derivative_status === "READY") {

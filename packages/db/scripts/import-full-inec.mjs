@@ -203,6 +203,11 @@ async function main() {
     async (client) => {
       await client.query("BEGIN");
       try {
+        // Advance SERIAL sequence past any explicitly-seeded sample IDs BEFORE inserting
+        await client.query(
+          `SELECT setval(pg_get_serial_sequence('public.local_governments', 'id'), COALESCE((SELECT MAX(id) FROM public.local_governments), 1), true)`
+        );
+
         // Prevent (state_id, name) collision with any earlier sample placeholder LGA
         await client.query(
           `UPDATE public.local_governments lg
@@ -226,10 +231,6 @@ async function main() {
              official_ward_count = EXCLUDED.official_ward_count,
              official_pu_count = EXCLUDED.official_pu_count`,
           [JSON.stringify(lgaRows)]
-        );
-
-        await client.query(
-          `SELECT setval(pg_get_serial_sequence('public.local_governments', 'id'), COALESCE((SELECT MAX(id) FROM public.local_governments), 1), true)`
         );
         await client.query("COMMIT");
       } catch (err) {
@@ -259,6 +260,10 @@ async function main() {
     Client,
     config,
     async (client) => {
+      // Advance SERIAL sequence past any explicitly-seeded sample ward IDs BEFORE inserting
+      await client.query(
+        `SELECT setval(pg_get_serial_sequence('public.wards', 'id'), COALESCE((SELECT MAX(id) FROM public.wards), 1), true)`
+      );
       const wardChunkSize = 4500;
       for (let i = 0; i < hydratedWards.length; i += wardChunkSize) {
         const chunk = hydratedWards.slice(i, i + wardChunkSize);
@@ -273,9 +278,6 @@ async function main() {
           [JSON.stringify(chunk)]
         );
       }
-      await client.query(
-        `SELECT setval(pg_get_serial_sequence('public.wards', 'id'), COALESCE((SELECT MAX(id) FROM public.wards), 1), true)`
-      );
       const res = await client.query("SELECT id, inec_code FROM public.wards");
       return new Map(res.rows.map((r) => [r.inec_code, r.id]));
     },

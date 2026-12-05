@@ -396,12 +396,36 @@ export function classifyLocationProximity(
 
 export type SubmissionMethod = "MANUAL_ONLY" | "PHOTO_ONLY" | "COMBINED";
 
-export type SubmissionStatus =
-  | "DRAFT"
-  | "CONFIRMED_RECEIVED"
-  | "PROCESSING_AI"
-  | "VERIFIED"
-  | "FLAGGED_FOR_REVIEW";
+export {
+  DB_SUBMISSION_STATUSES,
+  DB_MANUAL_COMPARISON_STATUSES,
+  DB_VERIFICATION_DECISIONS,
+  DB_REVIEWER_ROLES,
+  PHASH_DUPLICATE_THRESHOLD,
+  hammingDistanceHex,
+  canonicalPartyVoteSignature,
+  talliesAgreeExactly,
+  computeTallyDiff,
+  evaluateVerificationRules,
+  resolveTranscriptions,
+  computePollingUnitConsensus,
+  type DbSubmissionStatus,
+  type ManualSheetComparisonStatus,
+  type VerificationDecision,
+  type ReviewerRole,
+  type ReviewTaskType,
+  type TranscriptionLegibility,
+  type TallyVector,
+  type BlindTranscriptionRecord,
+  type RuleFlag,
+  type AcceptedSheetReading,
+  type TranscriptionResolutionResult,
+  type ConsensusSubmissionInput,
+  type ConsensusCluster,
+  type ConsensusResult,
+} from "./verification-rules";
+
+export type SubmissionStatus = import("./verification-rules").DbSubmissionStatus;
 
 export interface PartyVoteInput {
   partyId: number;

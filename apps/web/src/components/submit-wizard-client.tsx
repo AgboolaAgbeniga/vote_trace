@@ -528,7 +528,7 @@ export function SubmitWizardClient({
                   id: "COMBINED" as const,
                   tag: "PREFERRED",
                   title: "Manual + Photo",
-                  desc: "Enter announced votes and attach Form EC8A photo for Manual-vs-AI verification.",
+                  desc: "Enter announced votes and attach Form EC8A photo for faster independent blind verification (needs only 1 blind check instead of 2).",
                 },
                 {
                   id: "MANUAL_ONLY" as const,
@@ -540,7 +540,7 @@ export function SubmitWizardClient({
                   id: "PHOTO_ONLY" as const,
                   tag: "FAST CAPTURE",
                   title: "Photograph Only",
-                  desc: "Upload official result sheet photo(s) for AI extraction without typing figures.",
+                  desc: "Upload official result sheet photo(s) for blind double-entry transcription by independent reviewers.",
                 },
               ].map((opt) => (
                 <button

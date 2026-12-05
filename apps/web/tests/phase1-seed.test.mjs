@@ -26,7 +26,7 @@ test("Phase 1 INEC seed contains valid registered political parties matching met
   assert.ok(registered.length >= 18, "Expected at least 18 registered parties");
   assert.equal(
     registered.length,
-    seed.metadata.nationalSummary.totalRegisteredParties
+    seed.metadata.nationalSummary.registeredPoliticalParties
   );
   const acronyms = new Set(registered.map((p) => p.acronym));
   for (const expected of ["APC", "PDP", "LP", "NNPP", "APGA", "ADC", "SDP"]) {

@@ -14,6 +14,7 @@ const NAV_ITEMS = [
 
 interface HeaderUserSummary {
   displayName: string;
+  role: string;
   savedPuCode: string | null;
 }
 
@@ -33,6 +34,7 @@ export function SiteHeader() {
         if (json?.data?.profile) {
           setUserSummary({
             displayName: json.data.profile.displayName,
+            role: json.data.user?.role ?? "CITIZEN",
             savedPuCode:
               json.data.primaryPollingUnit?.pollingUnit?.puCode ?? null,
           });
@@ -95,6 +97,21 @@ export function SiteHeader() {
                 </Link>
               );
             })}
+            {userSummary &&
+              ["INDEPENDENT_REVIEWER", "AUDITOR", "ADMIN"].includes(
+                userSummary.role
+              ) && (
+                <Link
+                  href="/review"
+                  className={`py-2 font-mono text-xs font-bold uppercase tracking-[1.5px] transition-colors duration-150 hover:text-vt-hover ${
+                    pathname.startsWith("/review")
+                      ? "text-vt-green shadow-[inset_0_-1px_0_0_#2ED47A]"
+                      : "text-vt-green"
+                  }`}
+                >
+                  REVIEW
+                </Link>
+              )}
           </nav>
         </div>
 

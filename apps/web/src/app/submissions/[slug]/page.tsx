@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { submissionRepo } from "@/lib/submission-repo";
+import { verificationRepo } from "@/lib/verification-repo";
 import { StatusPill } from "@/components/status-pill";
 import { ReceiptCopyActions } from "@/components/receipt-copy-actions";
 import { AlertTriangle, FileCheck2, ShieldCheck } from "lucide-react";
@@ -15,11 +16,27 @@ export default async function SubmissionReceiptPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const receipt = await submissionRepo.getSubmissionReceipt(slug);
+  const [receipt, verification] = await Promise.all([
+    submissionRepo.getSubmissionReceipt(slug),
+    verificationRepo.getVerificationDetails(slug),
+  ]);
 
   if (!receipt) {
     notFound();
   }
+
+  const sheetCheckLabel =
+    verification?.manualComparisonStatus === "EXACT_MATCH"
+      ? "Matches result sheet"
+      : verification?.manualComparisonStatus === "NUMERICAL_DISCREPANCY"
+      ? "Differs from result sheet"
+      : verification?.manualComparisonStatus === "POLLING_UNIT_MISMATCH"
+      ? "PU code differs from sheet"
+      : verification?.manualComparisonStatus === "DOCUMENT_UNREADABLE"
+      ? "Sheet unreadable"
+      : verification?.manualComparisonStatus === "NOT_APPLICABLE"
+      ? "Manual only (no sheet attached)"
+      : "Awaiting sheet check";
 
   const primaryHash = receipt.documents[0]?.sha256Hash ?? null;
 
@@ -187,6 +204,48 @@ export default async function SubmissionReceiptPage({
                 </li>
               ))}
             </ul>
+          </div>
+        )}
+
+        {/* Phase 4 Independent Verification & Consensus Summary (Zero PII) */}
+        {verification && (
+          <div className="rounded-feature border border-vt-white bg-vt-canvas p-6 lg:p-8">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="vt-mono-label text-vt-green">
+                INDEPENDENT VERIFICATION &amp; CONSENSUS
+              </span>
+              <span className="rounded-full border border-vt-green/50 bg-vt-green/10 px-3 py-1 font-mono text-[11px] font-bold uppercase tracking-[1.3px] text-vt-green">
+                {sheetCheckLabel}
+              </span>
+            </div>
+
+            {verification.consensus && (
+              <div className="mt-4 rounded-tile border border-vt-frame bg-vt-slate/40 p-4">
+                <p className="font-mono text-xs uppercase tracking-[1.3px] text-vt-secondary">
+                  POLLING-UNIT STATE: {verification.consensus.puState.replaceAll("_", " ")}
+                </p>
+                <p className="mt-1 font-sans text-sm text-vt-white">
+                  {verification.consensus.notes}
+                </p>
+                <p className="mt-1 font-mono text-[11px] text-vt-muted tabular-nums">
+                  Clusters tracked: {verification.consensus.clusters.length} | Independence score:{" "}
+                  {verification.consensus.independenceScore}
+                </p>
+              </div>
+            )}
+
+            {verification.ruleFlags.length > 0 && (
+              <div className="mt-4 space-y-1.5 rounded-tile border border-vt-amber/40 bg-vt-amber/10 p-4">
+                <p className="font-mono text-[11px] font-bold uppercase tracking-[1.3px] text-vt-amber">
+                  DETERMINISTIC CHECK NOTES ({verification.ruleFlags.length})
+                </p>
+                {verification.ruleFlags.map((f, idx) => (
+                  <p key={idx} className="font-sans text-xs text-vt-white">
+                    [{f.ruleId}] {f.message}
+                  </p>
+                ))}
+              </div>
+            )}
           </div>
         )}
 

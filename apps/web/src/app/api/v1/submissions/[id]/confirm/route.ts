@@ -1,6 +1,7 @@
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
 import { authRepo } from "@/lib/auth-repo";
 import { submissionRepo } from "@/lib/submission-repo";
+import { verificationRepo } from "@/lib/verification-repo";
 
 export async function POST(
   request: NextRequest,
@@ -21,6 +22,15 @@ export async function POST(
     const receipt = await submissionRepo.confirmSubmission(citizen, id, {
       confirmedByUser: Boolean(body?.confirmedByUser),
       acknowledgeWarnings: Boolean(body?.acknowledgeWarnings),
+    });
+
+    // Run non-blocking server-side image derivative, pHash, rules engine, and consensus after response
+    after(async () => {
+      try {
+        await verificationRepo.runPostConfirmProcessing(receipt.id);
+      } catch (err) {
+        console.error("[confirm.after] Post-confirm processing failed:", err);
+      }
     });
 
     return NextResponse.json({ data: receipt });

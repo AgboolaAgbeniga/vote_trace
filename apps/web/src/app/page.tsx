@@ -33,12 +33,12 @@ const EVIDENCE_STREAM_DEMO: Array<{
     accentTile: "dark",
   },
   {
-    timestamp: "14:43 WAT · ASYNC AI WORKER",
-    kicker: "STAGE 02 · PADDLEOCR + VISION EXTRACTION",
+    timestamp: "14:43 WAT · INDEPENDENT VERIFICATION",
+    kicker: "STAGE 02 · BLIND DOUBLE-ENTRY + RULE CHECKS",
     headline:
-      "Digits-vs-Words check & Electoral Act arithmetic rules run without touching manual figures",
-    deck: "OpenCV deskews the low-light sheet; PaddleOCR and zero-retention Vision models transcribe both numerical digits and handwritten word totals independently, comparing them against the citizen's manual entry while preserving both versions.",
-    hashSnippet: "ENGINE: PADDLEOCR-V4 + STRUCTURED-VLM",
+      "Blind human transcription & Electoral Act arithmetic rules run without touching manual figures",
+    deck: "Independent reviewers transcribe the re-encoded result sheet without seeing the citizen's numbers, while deterministic rules check totals, over-voting, and perceptual image duplicates while preserving every record separately.",
+    hashSnippet: "METHOD: BLIND DOUBLE-ENTRY + DCT PHASH",
     status: "UNDER_VERIFICATION",
     accentTile: "slate",
   },
@@ -213,7 +213,7 @@ export default function LandingPage() {
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-vt-flag" />
                   <span>
-                    AI extractions never overwrite manually reported figures.
+                    Reviewer transcriptions never overwrite manually reported figures.
                   </span>
                 </li>
                 <li className="flex items-start gap-2">
@@ -294,9 +294,10 @@ export default function LandingPage() {
             </h2>
             <p className="mt-3 font-sans text-base leading-relaxed text-vt-secondary">
               Every submission stacks on an append-only cryptographic timeline.
-              Uploads are acknowledged and locked in storage first; AI
-              extraction, multi-citizen consensus, and official INEC comparisons
-              execute asynchronously without ever mutating original evidence.
+              Uploads are acknowledged and locked in storage first; perceptual
+              duplicate checks, blind human verification, multi-citizen consensus,
+              and official INEC comparisons run asynchronously without ever
+              mutating original evidence.
             </p>
           </div>
 
@@ -393,7 +394,7 @@ export default function LandingPage() {
               <p className="mt-3 font-sans text-sm leading-relaxed text-vt-muted">
                 Submit structured party tallies alone, upload JPEG/PNG/HEIC/PDF
                 result-sheet photographs alone, or combine both (preferred) for
-                automated Manual-vs-AI reconciliation with instant offline-ready
+                faster blind double-entry verification with instant offline-ready
                 IndexedDB queuing.
               </p>
             </div>

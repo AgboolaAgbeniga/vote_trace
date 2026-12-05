@@ -25,6 +25,7 @@
 | 2026-12-05 | Phase 2 Live Verification | `691ee1d` | Verified live citizen account registration, trg_on_auth_user_created profile auto-provisioning, and saved polling-unit flow against OVHcloud Self-Hosted Supabase after enabling dev email auto-confirm (ENABLE_EMAIL_AUTOCONFIRM & GOTRUE_MAILER_AUTOCONFIRM); documented fix in infra/ovh-supabase-setup.md. | End-to-end live signup & DB verified |
 | 2026-12-05 | Phase 3 (Reporting Engine MVP) | `5cbc8c9` | Implemented /submit 3-mode Form EC8A reporting wizard (COMBINED, MANUAL_ONLY, PHOTO_ONLY), non-destructive validateManualTally(), WebCrypto SHA-256 + Canvas quality guardrails, IndexedDB offline outbox, dual-mode Supabase Storage evidence vault, 5 /api/v1/submissions endpoints, public zero-PII /submissions/[slug] receipt page, deterministic Postgres election/candidate/candidacy seeding, and Phase 3 tests | Completed & verified (typecheck, 10/10 tests, next build) |
 | 2026-12-05 | Phase 1 / 3 (Full 176,846 INEC Geography) | `1ee9d39` | Added nigeria-inec-geo (MIT) verified 37-State / 774-LGA / 8,809-Ward / 176,846-PU bulk Postgres importer (pnpm.cmd db:import-inec) and wired live Supabase PostgreSQL geography queries across electoral-repo.ts, 5 /api/v1 geography routes, auth-repo.ts, and submission-repo.ts | Completed & verified (typecheck + 10/10 tests) |
+| 2026-12-05 | Phase 4 (No-AI Verification & INEC PDF Ingester) | `3235d5c` | Implemented migrations 0004-0005, dual-sync db:grant-role, constituency importer, hardened official INEC PDF/CSV ingester (9 pytest passing), sharp WebP + DCT pHash derivative processing via after(), deterministic R1-R10 rules, blind double-entry transcription resolver, independence-weighted consensus, RBAC /review portal, 6 verification/review API routes, receipt verification display, and removed overstated AI copy | Completed & verified (typecheck, 15/15 web tests, 9/9 pytest, next build) |
 <!-- TASK_LOG_END -->
 
 ---
@@ -108,14 +109,14 @@
 - [x] Build Pre-Submission Confirmation Summary screen and `POST /api/v1/submissions/[id]/confirm` (promotes staging file to S3 `evidence` WORM bucket, writes `party_vote_records` + `audit_events`, and enqueues Celery job).
 - [x] Build verifiable Submission Receipt page (`/submissions/[slug]`) with unique ID, `VTN-2027-...` reference, server timestamp, `SHA-256` digest, and shareable link.
 
-### Phase 4: AI Document Processing, Consensus & Human Review (Weeks 8 to 9)
-- [ ] Scaffold FastAPI + Celery + Redis worker service in `apps/backend-ai` with `AI_PROVIDER_POLICY` routing.
-- [ ] Implement ClamAV malware scan + `HEIC`/`PDF` normalization + EXIF-scrubbed public WebP derivative generator.
-- [ ] Implement OpenCV perspective deskewing, CLAHE low-light enhancement, and `Form EC8A` classifier.
-- [ ] Implement PaddleOCR + structured Vision-LLM extractor reading PU code, accreditation/valid/rejected/total figures, and **both digits and words** per party.
-- [ ] Implement deterministic Manual-vs-AI comparator (`EXACT_MATCH`, `PARTIAL_MATCH`, `NUMERICAL_DISCREPANCY`, `DOCUMENT_UNREADABLE`, `POLLING_UNIT_MISMATCH`, `HUMAN_REVIEW_REQUIRED`) preserving both records independently.
-- [ ] Implement `pHash`/ORB duplicate detector + independence-weighted multi-submission consensus engine per `(election_id, polling_unit_id)`.
-- [ ] Build RBAC **Independent Human Review Portal (`/review`)**, `reviewer_assignments` queue, anti-self-review enforcement, and `GET /api/v1/verification/[submission_id]`.
+### Phase 4: Verification Without AI, INEC PDF Ingestion & Human Review (Weeks 8 to 9)
+- [x] Add migrations `0004_vote_source_transcription.sql` & `0005_phase4_foundations.sql` (`source_documents`, append-only `document_transcriptions` with `guard_no_self_transcription`, idempotency indexes, `v_polling_unit_verification` latest-record view, claim locks) + `pnpm.cmd db:grant-role` dual-sync utility.
+- [x] Build constituency delimitation importer (`pnpm.cmd db:import-constituencies` enforcing 109 / 360 / 993 invariants) and polling-unit-scoped `GET /api/v1/elections?polling_unit_id=`.
+- [x] Integrate and harden Official INEC PDF/CSV Candidate & Party Ingestion CLI (`apps/backend-ai/app/ingestion/inec_pdf_ingester.py` with continuation-page headers, local `--pdf`/`--csv`, structural party-card parser, and idempotent PostgreSQL `--apply`).
+- [x] Implement server-side `sharp` WebP derivative re-encoding, 64-bit DCT perceptual hash (`pHash`), `after()` confirmation hook, and `POST /api/v1/internal/jobs/sweep` recovery sweeper.
+- [x] Implement deterministic rules engine (R1-R10), blind double-entry transcription resolver (`resolveTranscriptions`), and independence-weighted multi-submission consensus (`computePollingUnitConsensus`) preserving minority clusters.
+- [x] Build RBAC **Independent Review Portal (`/review`)** with `Transcribe` (strictly blind) and `Adjudicate` tabs, anti-self-review enforcement, `GET /api/v1/verification/[id]`, and receipt page verification display.
+- [x] Remove overstated AI/OCR copy claims across `apps/web/src` and add Phase 4 automated regression tests.
 
 ### Phase 5: Public Election Dashboard, Hierarchy & Interactive Map (Weeks 10 to 11)
 - [ ] Build National Transparency Dashboard (`/dashboard`) showing total PUs, reporting coverage %, corroborated vs awaiting review vs conflicting counts, and live `EvidenceStream` activity.

@@ -3,8 +3,8 @@
     "name": "VoteTrace Nigeria",
     "category": "AI-Powered Electoral Transparency and Citizen Reporting Infrastructure",
     "targetElectionCycle": "2027 Nigerian General Elections",
-    "status": "phase_2_implemented_awaiting_ovh_supabase_cutover",
-    "supabaseConnection": "dual_mode_ovh_self_hosted_supabase_and_local_dev_adapter",
+    "status": "phase_2_live_on_ovh_self_hosted_supabase",
+    "supabaseConnection": "live_ovh_self_hosted_supabase_connected",
     "scheduleWeeks": 15,
     "stack": {
       "frontend": [

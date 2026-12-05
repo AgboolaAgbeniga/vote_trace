@@ -21,6 +21,7 @@
 | 2026-12-04 | Phase 2 + OVH Bootstrap | `ca2e65d` | Implemented Phase 2 (1-tap Google OAuth PKCE, Email/Phone auth, OTP verify, Saved Polling-Unit onboarding, Citizen Profile, Reporting Location Switcher + GPS consent helper, 11 auth/profile /api/v1 endpoints) plus OVHcloud Dokploy Self-Hosted Supabase runbook and db:bootstrap script. | next build (28/28 routes) & 6/6 tests pass |
 | 2026-12-04 | Plan Update (Dataminal API) | `e3f96d4` | Integrated Dataminal official JSON API source, schema gap notes (qualifications from primary INEC lists), cross-cycle candidate linking rules, and ToS no-scraping/written-redistribution guardrails into Section 15 of IMPLEMENTATION_PLAN.md, TASKS.md, .env.example, architecture.md, and index.json. | ToS review & JSON check |
 | 2026-12-04 | Infra Hardening (OVH Runbook) | `0bdf777` | Audited and clarified infra/ovh-supabase-setup.md (Kong-only domain security rule, traefik.me HTTP note, reboot step, Postgres Docker port inspection) and upgraded migrate-and-seed.mjs with auto .env loading, full Phase 1 table seeding, and live row-count verification. | db:bootstrap --dry-run pass |
+| 2026-12-05 | Infra Milestone (OVH Supabase Live) | `e86bfb1` | Deployed Self-Hosted Supabase on OVHcloud VPS-2 via Dokploy, executed migrations 0001-0003 cleanly against live PostgreSQL 16 + PostGIS, and seeded Phase 1 INEC master tables via db:bootstrap. | Live Postgres migrations & seed succeeded |
 <!-- TASK_LOG_END -->
 
 ---
@@ -33,11 +34,11 @@
 - [ ] **GitHub Actions Pipeline:** Configure automated PR workflow running `pnpm.cmd typecheck`, `pnpm.cmd test`, `pnpm.cmd build`, and Python `pytest`.
 
 ### 2.2 Supabase & Database Setup (Required Before Live Phase 2 Cutover)
-- [ ] **Create Supabase Project:** Provision a Supabase PostgreSQL 16 project (choose closest low-latency region, e.g. `eu-west-1` or `eu-central-1`).
-- [ ] **Enable PostgreSQL Extensions:** Enable `postgis`, `pg_trgm`, `pgcrypto`, and `pg_cron` in the Supabase SQL Editor / Dashboard.
-- [ ] **Apply Core Migrations:** Execute `0001_votetrace_core.sql`, `0002_hardening.sql`, and `0003_retention_and_holds.sql` in sequence and verify triggers + RLS policies.
-- [ ] **Load Official INEC Dataset into Supabase:** Run bulk ingestion loading full INEC polling-unit register (`176,846` rows with PostGIS points), `8,809` wards, `774` LGAs, `37` states, `18` parties, and constituencies.
-- [ ] **Configure `.env.local`:** Populate `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, and `DATABASE_URL`.
+- [x] **Create Supabase Project:** Provision a Supabase PostgreSQL 16 project (deployed Self-Hosted Supabase on OVHcloud `VPS-2` via Dokploy).
+- [x] **Enable PostgreSQL Extensions:** Enable `postgis`, `pg_trgm`, `pgcrypto`, and `pg_cron` in the Supabase SQL Editor / Dashboard.
+- [x] **Apply Core Migrations:** Execute `0001_votetrace_core.sql`, `0002_hardening.sql`, and `0003_retention_and_holds.sql` in sequence and verify triggers + RLS policies.
+- [ ] **Load Official INEC Dataset into Supabase:** Run bulk ingestion loading full INEC polling-unit register (`176,846` rows with PostGIS points), `8,809` wards, `774` LGAs, `37` states, `18` parties, and constituencies (Phase 1 sample seed + all 37 states & 18 parties already loaded!).
+- [x] **Configure `.env.local`:** Populate `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, and `DATABASE_URL`.
 
 ### 2.3 Authentication Providers Setup (Phase 2)
 - [ ] **Google Cloud OAuth 2.0 Credentials:** Create OAuth 2.0 Web Client ID in Google Cloud Console, set authorized redirect URI to `https://<project-ref>.supabase.co/auth/v1/callback` (plus local Supabase callback if testing locally), and enable the **Google** provider in Supabase Auth.
@@ -80,7 +81,7 @@
 - [x] Export validated Nigerian electoral seed (`36 States + FCT`, `774 LGAs`, `8,809 Wards`, `176,846 PUs`, `18 Parties`, versioned candidacies).
 - [x] Implement all 10 Phase 1 `/api/v1` REST endpoints (`/states`, `/lgas`, `/wards`, `/polling-units`, `/polling-units/search`, `/elections`, `/elections/[id]/parties`, `/elections/[id]/candidates`, `/parties`, `/candidates`).
 - [x] Build editorial Landing Page (`/`) and interactive Electoral Explorer pages (`/polling-units`, `/parties`, `/candidates`).
-- [ ] Validate `0001`-`0003` SQL migrations against a live local Docker PostGIS / Supabase instance and run SQL trigger + RLS assertions.
+- [x] Validate `0001`-`0003` SQL migrations against a live local Docker PostGIS / Supabase instance and run SQL trigger + RLS assertions.
 - [ ] Build full-scale INEC CSV/GeoJSON bulk loader populating all `176,846` individual polling-unit rows into Supabase PostgreSQL.
 - [ ] Build authorized Dataminal JSON API ingestion & cross-verification client (`apps/backend-ai/app/ingestion/dataminal_client.py`) with strict no-scraping, `DATAMINAL_PUBLIC_SYNC_ENABLED` licensing gate, and cross-cycle candidate identity matching.
 

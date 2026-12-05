@@ -87,7 +87,40 @@ async function main() {
 
   const pg = await import("pg");
   const Client = pg.default?.Client ?? pg.Client;
-  const client = new Client({ connectionString: process.env.DATABASE_URL });
+
+  // Safely parse DATABASE_URL even if POSTGRES_PASSWORD contains unencoded @, #, /, ?, or %
+  function buildClientConfig(rawUrl) {
+    const stripped = rawUrl.trim().replace(/^postgres(?:ql)?:\/\//i, "");
+    const atIdx = stripped.lastIndexOf("@");
+    if (atIdx === -1) return { connectionString: rawUrl };
+
+    const authPart = stripped.slice(0, atIdx);
+    const hostPart = stripped.slice(atIdx + 1);
+    const colonIdx = authPart.indexOf(":");
+    const user = colonIdx === -1 ? authPart : authPart.slice(0, colonIdx);
+    let password = colonIdx === -1 ? "" : authPart.slice(colonIdx + 1);
+    try {
+      password = decodeURIComponent(password);
+    } catch {
+      // Keep literal password if it contains raw '%' characters
+    }
+
+    const slashIdx = hostPart.indexOf("/");
+    const hostPort = slashIdx === -1 ? hostPart : hostPart.slice(0, slashIdx);
+    const database =
+      slashIdx === -1
+        ? "postgres"
+        : hostPart.slice(slashIdx + 1).split("?")[0] || "postgres";
+
+    const portColon = hostPort.lastIndexOf(":");
+    const host = portColon === -1 ? hostPort : hostPort.slice(0, portColon);
+    const port =
+      portColon === -1 ? 5432 : Number(hostPort.slice(portColon + 1)) || 5432;
+
+    return { host, port, user, password, database };
+  }
+
+  const client = new Client(buildClientConfig(process.env.DATABASE_URL));
   await client.connect();
 
   try {

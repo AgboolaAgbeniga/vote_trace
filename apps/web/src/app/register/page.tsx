@@ -104,7 +104,9 @@ export default function RegisterPage() {
               </label>
               <input
                 id="reg-name"
+                name="name"
                 type="text"
+                autoComplete="name"
                 required
                 value={displayName}
                 onChange={(e) => setDisplayName(e.target.value)}
@@ -123,7 +125,9 @@ export default function RegisterPage() {
                 </label>
                 <input
                   id="reg-email"
+                  name="email"
                   type="email"
+                  autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
@@ -140,7 +144,9 @@ export default function RegisterPage() {
                 </label>
                 <input
                   id="reg-phone"
+                  name="tel"
                   type="tel"
+                  autoComplete="tel"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="+2348012345678"
@@ -158,7 +164,9 @@ export default function RegisterPage() {
               </label>
               <input
                 id="reg-password"
+                name="password"
                 type="password"
+                autoComplete="new-password"
                 required
                 minLength={8}
                 value={password}

@@ -133,10 +133,21 @@ async function main() {
     const port =
       portColon === -1 ? 5432 : Number(hostPort.slice(portColon + 1)) || 5432;
 
-    return { host, port, user, password, database };
+    return {
+      host,
+      port,
+      user,
+      password,
+      database,
+      keepAlive: true,
+      keepAliveInitialDelayMillis: 5000,
+    };
   }
 
   const client = new Client(buildClientConfig(process.env.DATABASE_URL));
+  client.on("error", (err) => {
+    console.error("PostgreSQL client error:", err.message);
+  });
   await client.connect();
 
   try {
@@ -173,196 +184,269 @@ async function main() {
       }
     }
 
-    console.log("  [SEED] Upserting Phase 1 INEC master reference tables...");
+    console.log("  [SEED] Upserting Phase 1 INEC master reference tables (batched)...");
     await client.query("BEGIN");
     try {
-      for (const s of seed.states) {
-        await client.query(
-          `INSERT INTO public.states (id, inec_code, name, capital, geopolitical_zone, official_lga_count, official_ward_count, official_pu_count)
-           VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-           ON CONFLICT (id) DO UPDATE SET
-             official_lga_count = EXCLUDED.official_lga_count,
-             official_ward_count = EXCLUDED.official_ward_count,
-             official_pu_count = EXCLUDED.official_pu_count`,
-          [
-            s.id,
-            s.inecCode,
-            s.name,
-            s.capital,
-            s.geopoliticalZone,
-            s.officialLgaCount,
-            s.officialWardCount,
-            s.officialPuCount,
-          ]
-        );
-      }
+      await client.query(
+        `INSERT INTO public.states (id, inec_code, name, capital, geopolitical_zone, official_lga_count, official_ward_count, official_pu_count)
+         SELECT id, inec_code, name, capital, geopolitical_zone, official_lga_count, official_ward_count, official_pu_count
+         FROM jsonb_to_recordset($1::jsonb) AS x(
+           id integer, inec_code text, name text, capital text, geopolitical_zone text,
+           official_lga_count integer, official_ward_count integer, official_pu_count integer
+         )
+         ON CONFLICT (id) DO UPDATE SET
+           official_lga_count = EXCLUDED.official_lga_count,
+           official_ward_count = EXCLUDED.official_ward_count,
+           official_pu_count = EXCLUDED.official_pu_count`,
+        [
+          JSON.stringify(
+            seed.states.map((s) => ({
+              id: s.id,
+              inec_code: s.inecCode,
+              name: s.name,
+              capital: s.capital,
+              geopolitical_zone: s.geopoliticalZone,
+              official_lga_count: s.officialLgaCount,
+              official_ward_count: s.officialWardCount,
+              official_pu_count: s.officialPuCount,
+            }))
+          ),
+        ]
+      );
 
-      for (const c of seed.constituencies) {
-        await client.query(
-          `INSERT INTO public.constituencies (id, state_id, category, inec_code, name)
-           VALUES ($1, $2, $3::election_category, $4, $5)
-           ON CONFLICT (id) DO NOTHING`,
-          [c.id, c.stateId, c.category, c.inecCode, c.name]
-        );
-      }
+      await client.query(
+        `INSERT INTO public.constituencies (id, state_id, category, inec_code, name)
+         SELECT id, state_id, category::election_category, inec_code, name
+         FROM jsonb_to_recordset($1::jsonb) AS x(
+           id integer, state_id integer, category text, inec_code text, name text
+         )
+         ON CONFLICT (id) DO NOTHING`,
+        [
+          JSON.stringify(
+            seed.constituencies.map((c) => ({
+              id: c.id,
+              state_id: c.stateId,
+              category: c.category,
+              inec_code: c.inecCode,
+              name: c.name,
+            }))
+          ),
+        ]
+      );
 
-      for (const l of seed.localGovernments) {
-        await client.query(
-          `INSERT INTO public.local_governments (id, state_id, inec_code, name, official_ward_count, official_pu_count)
-           VALUES ($1, $2, $3, $4, $5, $6)
-           ON CONFLICT (id) DO NOTHING`,
-          [l.id, l.stateId, l.inecCode, l.name, l.officialWardCount, l.officialPuCount]
-        );
-      }
+      await client.query(
+        `INSERT INTO public.local_governments (id, state_id, inec_code, name, official_ward_count, official_pu_count)
+         SELECT id, state_id, inec_code, name, official_ward_count, official_pu_count
+         FROM jsonb_to_recordset($1::jsonb) AS x(
+           id integer, state_id integer, inec_code text, name text,
+           official_ward_count integer, official_pu_count integer
+         )
+         ON CONFLICT (id) DO NOTHING`,
+        [
+          JSON.stringify(
+            seed.localGovernments.map((l) => ({
+              id: l.id,
+              state_id: l.stateId,
+              inec_code: l.inecCode,
+              name: l.name,
+              official_ward_count: l.officialWardCount,
+              official_pu_count: l.officialPuCount,
+            }))
+          ),
+        ]
+      );
 
-      for (const w of seed.wards) {
-        await client.query(
-          `INSERT INTO public.wards (id, local_government_id, senatorial_constituency_id, federal_constituency_id, state_constituency_id, inec_code, name)
-           VALUES ($1, $2, $3, $4, $5, $6, $7)
-           ON CONFLICT (id) DO NOTHING`,
-          [
-            w.id,
-            w.localGovernmentId,
-            w.senatorialConstituencyId ?? null,
-            w.federalConstituencyId ?? null,
-            w.stateConstituencyId ?? null,
-            w.inecCode,
-            w.name,
-          ]
-        );
-      }
+      await client.query(
+        `INSERT INTO public.wards (id, local_government_id, senatorial_constituency_id, federal_constituency_id, state_constituency_id, inec_code, name)
+         SELECT id, local_government_id, senatorial_constituency_id, federal_constituency_id, state_constituency_id, inec_code, name
+         FROM jsonb_to_recordset($1::jsonb) AS x(
+           id integer, local_government_id integer, senatorial_constituency_id integer,
+           federal_constituency_id integer, state_constituency_id integer, inec_code text, name text
+         )
+         ON CONFLICT (id) DO NOTHING`,
+        [
+          JSON.stringify(
+            seed.wards.map((w) => ({
+              id: w.id,
+              local_government_id: w.localGovernmentId,
+              senatorial_constituency_id: w.senatorialConstituencyId ?? null,
+              federal_constituency_id: w.federalConstituencyId ?? null,
+              state_constituency_id: w.stateConstituencyId ?? null,
+              inec_code: w.inecCode,
+              name: w.name,
+            }))
+          ),
+        ]
+      );
 
-      for (const pu of seed.pollingUnits) {
-        await client.query(
-          `INSERT INTO public.polling_units (state_id, local_government_id, ward_id, pu_code, legacy_pu_code, name, address_description, registered_voters, location, is_active, historical_boundary_notes)
-           VALUES ($1, $2, $3, $4, $5, $6, $7, $8,
-             CASE WHEN $9::double precision IS NOT NULL AND $10::double precision IS NOT NULL
-               THEN ST_SetSRID(ST_MakePoint($10::double precision, $9::double precision), 4326)::geography
-               ELSE NULL END,
-             $11, $12::jsonb)
-           ON CONFLICT (pu_code) DO NOTHING`,
-          [
-            pu.stateId,
-            pu.localGovernmentId,
-            pu.wardId,
-            pu.puCode,
-            pu.legacyPuCode ?? null,
-            pu.name,
-            pu.addressDescription,
-            pu.registeredVoters,
-            pu.latitude ?? null,
-            pu.longitude ?? null,
-            pu.isActive,
-            JSON.stringify(pu.historicalBoundaryNotes ?? []),
-          ]
-        );
-      }
+      await client.query(
+        `INSERT INTO public.polling_units (state_id, local_government_id, ward_id, pu_code, legacy_pu_code, name, address_description, registered_voters, location, is_active, historical_boundary_notes)
+         SELECT state_id, local_government_id, ward_id, pu_code, legacy_pu_code, name, address_description, registered_voters,
+           CASE WHEN latitude IS NOT NULL AND longitude IS NOT NULL
+             THEN ST_SetSRID(ST_MakePoint(longitude, latitude), 4326)::geography
+             ELSE NULL END,
+           is_active, COALESCE(historical_boundary_notes, '[]'::jsonb)
+         FROM jsonb_to_recordset($1::jsonb) AS x(
+           state_id integer, local_government_id integer, ward_id integer, pu_code text,
+           legacy_pu_code text, name text, address_description text, registered_voters integer,
+           latitude double precision, longitude double precision, is_active boolean,
+           historical_boundary_notes jsonb
+         )
+         ON CONFLICT (pu_code) DO NOTHING`,
+        [
+          JSON.stringify(
+            seed.pollingUnits.map((pu) => ({
+              state_id: pu.stateId,
+              local_government_id: pu.localGovernmentId,
+              ward_id: pu.wardId,
+              pu_code: pu.puCode,
+              legacy_pu_code: pu.legacyPuCode ?? null,
+              name: pu.name,
+              address_description: pu.addressDescription,
+              registered_voters: pu.registeredVoters,
+              latitude: pu.latitude ?? null,
+              longitude: pu.longitude ?? null,
+              is_active: pu.isActive,
+              historical_boundary_notes: pu.historicalBoundaryNotes ?? [],
+            }))
+          ),
+        ]
+      );
 
-      for (const p of seed.politicalParties) {
-        await client.query(
-          `INSERT INTO public.political_parties (id, acronym, name, registration_status, official_website, registration_info)
-           VALUES ($1, $2, $3, $4, $5, $6::jsonb)
-           ON CONFLICT (acronym) DO NOTHING`,
-          [
-            p.id,
-            p.acronym,
-            p.name,
-            p.registrationStatus,
-            p.officialWebsite ?? null,
-            JSON.stringify({
-              foundedYear: p.foundedYear,
-              headquarters: p.headquarters,
-              historicalNotes: p.historicalNotes,
-            }),
-          ]
-        );
-      }
+      await client.query(
+        `INSERT INTO public.political_parties (id, acronym, name, registration_status, official_website, registration_info)
+         SELECT id, acronym, name, registration_status, official_website, registration_info
+         FROM jsonb_to_recordset($1::jsonb) AS x(
+           id integer, acronym text, name text, registration_status text,
+           official_website text, registration_info jsonb
+         )
+         ON CONFLICT (acronym) DO NOTHING`,
+        [
+          JSON.stringify(
+            seed.politicalParties.map((p) => ({
+              id: p.id,
+              acronym: p.acronym,
+              name: p.name,
+              registration_status: p.registrationStatus,
+              official_website: p.officialWebsite ?? null,
+              registration_info: {
+                foundedYear: p.foundedYear,
+                headquarters: p.headquarters,
+                historicalNotes: p.historicalNotes,
+              },
+            }))
+          ),
+        ]
+      );
 
-      for (const e of seed.elections) {
-        const elecUuid = deterministicUuid("election", e.id);
-        await client.query(
-          `INSERT INTO public.elections (id, election_year, category, title, state_id, constituency_id, election_date, official_form_code, form_template_schema, status)
-           VALUES ($1, $2, $3::election_category, $4, $5, $6, $7::date, $8, $9::jsonb, $10)
-           ON CONFLICT (id) DO NOTHING`,
-          [
-            elecUuid,
-            e.electionYear,
-            e.category,
-            e.title,
-            e.stateId ?? null,
-            e.constituencyId ?? null,
-            e.electionDate,
-            e.officialFormCode,
-            JSON.stringify({
-              schemaVersion: "1.0",
-              officialFormCode: e.officialFormCode,
+      await client.query(
+        `INSERT INTO public.elections (id, election_year, category, title, state_id, constituency_id, election_date, official_form_code, form_template_schema, status)
+         SELECT id, election_year, category::election_category, title, state_id, constituency_id, election_date::date, official_form_code, form_template_schema, status
+         FROM jsonb_to_recordset($1::jsonb) AS x(
+           id uuid, election_year integer, category text, title text, state_id integer,
+           constituency_id integer, election_date text, official_form_code text,
+           form_template_schema jsonb, status text
+         )
+         ON CONFLICT (id) DO NOTHING`,
+        [
+          JSON.stringify(
+            seed.elections.map((e) => ({
+              id: deterministicUuid("election", e.id),
+              election_year: e.electionYear,
               category: e.category,
-              requiresWordsAndFiguresOnOcr: true,
-            }),
-            e.status,
-          ]
-        );
-      }
+              title: e.title,
+              state_id: e.stateId ?? null,
+              constituency_id: e.constituencyId ?? null,
+              election_date: e.electionDate,
+              official_form_code: e.officialFormCode,
+              form_template_schema: {
+                schemaVersion: "1.0",
+                officialFormCode: e.officialFormCode,
+                category: e.category,
+                requiresWordsAndFiguresOnOcr: true,
+              },
+              status: e.status,
+            }))
+          ),
+        ]
+      );
 
-      for (const c of seed.candidates) {
-        const candUuid = deterministicUuid("candidate", c.id);
-        await client.query(
-          `INSERT INTO public.candidates (id, full_name, educational_qualifications)
-           VALUES ($1, $2, $3::jsonb)
-           ON CONFLICT (id) DO NOTHING`,
-          [candUuid, c.fullName, JSON.stringify(c.qualifications ?? [])]
-        );
-      }
+      await client.query(
+        `INSERT INTO public.candidates (id, full_name, educational_qualifications)
+         SELECT id, full_name, educational_qualifications
+         FROM jsonb_to_recordset($1::jsonb) AS x(
+           id uuid, full_name text, educational_qualifications jsonb
+         )
+         ON CONFLICT (id) DO NOTHING`,
+        [
+          JSON.stringify(
+            seed.candidates.map((c) => ({
+              id: deterministicUuid("candidate", c.id),
+              full_name: c.fullName,
+              educational_qualifications: c.qualifications ?? [],
+            }))
+          ),
+        ]
+      );
 
       // First pass: insert candidacies without superseded_by_id FK, then link superseded pointers
-      for (const cy of seed.candidacies) {
-        const cyUuid = deterministicUuid("candidacy", cy.id);
-        const elecUuid = deterministicUuid("election", cy.electionId);
-        const candUuid = deterministicUuid("candidate", cy.candidateId);
-        const deputyUuid = cy.deputyOrRunningMateId
-          ? deterministicUuid("candidate", cy.deputyOrRunningMateId)
-          : null;
+      await client.query(
+        `INSERT INTO public.candidacies (id, election_id, political_party_id, candidate_id, deputy_or_running_mate_id, position_title, version_number, is_current, candidacy_status, source_document_url, publication_date, change_reason)
+         SELECT id, election_id, political_party_id, candidate_id, deputy_or_running_mate_id, position_title, version_number, is_current, candidacy_status, source_document_url, publication_date::date, change_reason
+         FROM jsonb_to_recordset($1::jsonb) AS x(
+           id uuid, election_id uuid, political_party_id integer, candidate_id uuid,
+           deputy_or_running_mate_id uuid, position_title text, version_number integer,
+           is_current boolean, candidacy_status text, source_document_url text,
+           publication_date text, change_reason text
+         )
+         ON CONFLICT (id) DO NOTHING`,
+        [
+          JSON.stringify(
+            seed.candidacies.map((cy) => ({
+              id: deterministicUuid("candidacy", cy.id),
+              election_id: deterministicUuid("election", cy.electionId),
+              political_party_id: cy.politicalPartyId,
+              candidate_id: deterministicUuid("candidate", cy.candidateId),
+              deputy_or_running_mate_id: cy.deputyOrRunningMateId
+                ? deterministicUuid("candidate", cy.deputyOrRunningMateId)
+                : null,
+              position_title: cy.positionTitle,
+              version_number: cy.versionNumber,
+              is_current: cy.isCurrent,
+              candidacy_status: cy.candidacyStatus,
+              source_document_url: cy.sourceDocumentUrl,
+              publication_date: cy.publicationDate,
+              change_reason: cy.changeReason ?? null,
+            }))
+          ),
+        ]
+      );
 
-        await client.query(
-          `INSERT INTO public.candidacies (id, election_id, political_party_id, candidate_id, deputy_or_running_mate_id, position_title, version_number, is_current, candidacy_status, source_document_url, publication_date, change_reason)
-           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11::date, $12)
-           ON CONFLICT (id) DO NOTHING`,
-          [
-            cyUuid,
-            elecUuid,
-            cy.politicalPartyId,
-            candUuid,
-            deputyUuid,
-            cy.positionTitle,
-            cy.versionNumber,
-            cy.isCurrent,
-            cy.candidacyStatus,
-            cy.sourceDocumentUrl,
-            cy.publicationDate,
-            cy.changeReason ?? null,
-          ]
-        );
-      }
+      const supersededLinks = seed.candidacies
+        .filter((cy) => Boolean(cy.supersededById))
+        .map((cy) => ({
+          id: deterministicUuid("candidacy", cy.id),
+          superseded_by_id: deterministicUuid("candidacy", cy.supersededById),
+        }));
 
-      for (const cy of seed.candidacies) {
-        if (!cy.supersededById) continue;
+      if (supersededLinks.length > 0) {
         await client.query(
-          `UPDATE public.candidacies SET superseded_by_id = $1 WHERE id = $2 AND superseded_by_id IS NULL`,
-          [
-            deterministicUuid("candidacy", cy.supersededById),
-            deterministicUuid("candidacy", cy.id),
-          ]
+          `UPDATE public.candidacies AS c
+           SET superseded_by_id = x.superseded_by_id
+           FROM jsonb_to_recordset($1::jsonb) AS x(id uuid, superseded_by_id uuid)
+           WHERE c.id = x.id AND c.superseded_by_id IS NULL`,
+          [JSON.stringify(supersededLinks)]
         );
       }
 
       await client.query("COMMIT");
       console.log("  [OK] Phase 1 master reference tables & 2027 elections seeded.");
     } catch (err) {
-      await client.query("ROLLBACK");
+      await client.query("ROLLBACK").catch(() => {});
       throw err;
     }
 
-    // Print live row-count verification
+    // Print live row-count verification in one round-trip
     const tables = [
       "states",
       "constituencies",
@@ -374,11 +458,14 @@ async function main() {
       "candidates",
       "candidacies",
     ];
+    const unionSql = tables
+      .map((t) => `SELECT '${t}' AS tbl, count(*)::int AS c FROM public.${t}`)
+      .join(" UNION ALL ");
+    const counts = await client.query(unionSql);
     console.log("------------------------------------------------------------------");
     console.log(" LIVE POSTGRESQL ROW-COUNT VERIFICATION:");
-    for (const t of tables) {
-      const r = await client.query(`SELECT count(*)::int AS c FROM public.${t}`);
-      console.log(`  - public.${t}: ${r.rows[0].c}`);
+    for (const row of counts.rows) {
+      console.log(`  - public.${row.tbl}: ${row.c}`);
     }
     console.log("==================================================================");
   } finally {

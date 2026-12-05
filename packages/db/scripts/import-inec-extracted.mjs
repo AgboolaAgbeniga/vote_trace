@@ -302,12 +302,18 @@ async function main() {
     "HOUSE_OF_REPS",
     "STATE_HOUSE_OF_ASSEMBLY",
   ]);
+  const catFilterArg = parseArg("--categories", "");
+  const allowedCats = catFilterArg
+    ? new Set(catFilterArg.split(",").map((x) => x.trim().toUpperCase()).filter(Boolean))
+    : validCategories;
+
   const cleanCands = candCsv.filter(
     (c) =>
       c.candidate_name_as_published &&
       c.party_acronym &&
       partyIdByAcronym.has(c.party_acronym.toUpperCase()) &&
-      validCategories.has(c.election_category)
+      validCategories.has(c.election_category) &&
+      allowedCats.has(c.election_category)
   );
 
   const electionMap = new Map();
@@ -443,8 +449,68 @@ async function main() {
 
   const skipCandidates = process.argv.includes("--skip-candidates");
   const candidaciesOffset = Number(parseArg("--candidacies-offset", "0")) || 0;
+  const usePgDirect = process.argv.includes("--pg") && Boolean(process.env.DATABASE_URL);
 
-  if (candidateRows.length > 0) {
+  if (usePgDirect && candidateRows.length > 0) {
+    const pg = await import("pg");
+    const Client = pg.default?.Client ?? pg.Client;
+    const client = new Client({
+      connectionString: process.env.DATABASE_URL,
+      keepAlive: true,
+      keepAliveInitialDelayMillis: 5000,
+    });
+    await client.connect();
+    try {
+      await client.query("BEGIN");
+      const batch = 2500;
+      for (let i = 0; i < candidateRows.length; i += batch) {
+        const slice = candidateRows.slice(i, i + batch);
+        await client.query(
+          `INSERT INTO public.candidates (id, full_name, educational_qualifications, public_particulars)
+           SELECT id, full_name, educational_qualifications, public_particulars
+           FROM jsonb_to_recordset($1::jsonb) AS x(
+             id uuid, full_name text, educational_qualifications jsonb, public_particulars jsonb
+           )
+           ON CONFLICT (id) DO UPDATE SET
+             full_name = EXCLUDED.full_name,
+             educational_qualifications = EXCLUDED.educational_qualifications,
+             public_particulars = EXCLUDED.public_particulars`,
+          [JSON.stringify(slice)]
+        );
+      }
+      for (let i = 0; i < candidacyRows.length; i += batch) {
+        const slice = candidacyRows.slice(i, i + batch);
+        await client.query(
+          `INSERT INTO public.candidacies (
+             id, election_id, political_party_id, candidate_id, deputy_or_running_mate_id,
+             position_title, version_number, is_current, candidacy_status,
+             source_document_url, publication_date
+           )
+           SELECT id, election_id, political_party_id, candidate_id, deputy_or_running_mate_id,
+                  position_title, version_number, is_current, candidacy_status,
+                  source_document_url, publication_date::date
+           FROM jsonb_to_recordset($1::jsonb) AS x(
+             id uuid, election_id uuid, political_party_id integer, candidate_id uuid,
+             deputy_or_running_mate_id uuid, position_title text, version_number integer,
+             is_current boolean, candidacy_status text, source_document_url text, publication_date text
+           )
+           ON CONFLICT (id) DO UPDATE SET
+             deputy_or_running_mate_id = COALESCE(EXCLUDED.deputy_or_running_mate_id, public.candidacies.deputy_or_running_mate_id),
+             position_title = EXCLUDED.position_title`,
+          [JSON.stringify(slice)]
+        );
+      }
+      await client.query("COMMIT");
+      console.log(
+        `  [OK/PG] Bulk-upserted ${candidateRows.length.toLocaleString()} candidates and ${candidacyRows.length.toLocaleString()} versioned candidacies directly via PostgreSQL!`
+      );
+    } catch (err) {
+      await client.query("ROLLBACK").catch(() => {});
+      throw err;
+    } finally {
+      await client.end();
+    }
+  } else if (candidateRows.length > 0) {
     if (!skipCandidates) {
       await restUpsert(supabaseUrl, headers, "candidates", candidateRows, "id", 100);
     }

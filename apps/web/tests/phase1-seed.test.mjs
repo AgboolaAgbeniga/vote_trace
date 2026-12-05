@@ -19,9 +19,16 @@ test("Phase 1 INEC seed contains all 36 States + FCT summing to official totals"
   assert.equal(totalPus, 176846);
 });
 
-test("Phase 1 INEC seed contains 18 registered political parties", () => {
-  assert.equal(seed.politicalParties.length, 18);
-  const acronyms = new Set(seed.politicalParties.map((p) => p.acronym));
+test("Phase 1 INEC seed contains valid registered political parties matching metadata", () => {
+  const registered = seed.politicalParties.filter(
+    (p) => p.registrationStatus === "REGISTERED"
+  );
+  assert.ok(registered.length >= 18, "Expected at least 18 registered parties");
+  assert.equal(
+    registered.length,
+    seed.metadata.nationalSummary.totalRegisteredParties
+  );
+  const acronyms = new Set(registered.map((p) => p.acronym));
   for (const expected of ["APC", "PDP", "LP", "NNPP", "APGA", "ADC", "SDP"]) {
     assert.ok(acronyms.has(expected), `Expected party ${expected}`);
   }

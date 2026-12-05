@@ -31,11 +31,10 @@ const repoRoot = path.resolve(import.meta.dirname, "../../..");
 const migrationsDir = path.join(repoRoot, "packages/db/migrations");
 const seedPath = path.join(repoRoot, "packages/db/seed/nigeria-electoral-seed.json");
 
-const MIGRATION_FILES = [
-  "0001_votetrace_core.sql",
-  "0002_hardening.sql",
-  "0003_retention_and_holds.sql",
-];
+const MIGRATION_FILES = fs
+  .readdirSync(migrationsDir)
+  .filter((f) => f.endsWith(".sql"))
+  .sort();
 
 function loadEnvFile(filePath) {
   if (!fs.existsSync(filePath)) return;

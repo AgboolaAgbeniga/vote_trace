@@ -7,6 +7,7 @@ import {
 
 export const STAGING_BUCKET = "votetrace-staging";
 export const EVIDENCE_BUCKET = "votetrace-evidence";
+export const DERIVATIVES_BUCKET = "votetrace-derivatives";
 
 let bucketsEnsured = false;
 
@@ -23,7 +24,7 @@ async function ensureSupabaseBuckets() {
   const { data: existing } = await admin.storage.listBuckets();
   const names = new Set((existing ?? []).map((b) => b.name));
 
-  for (const bucketName of [STAGING_BUCKET, EVIDENCE_BUCKET]) {
+  for (const bucketName of [STAGING_BUCKET, EVIDENCE_BUCKET, DERIVATIVES_BUCKET]) {
     if (!names.has(bucketName)) {
       await admin.storage.createBucket(bucketName, {
         public: false,
@@ -117,5 +118,91 @@ export const evidenceStorage = {
       fs.unlinkSync(srcPath);
     }
     return { wormKey: `local-evidence/${evidenceKey}` };
+  },
+
+  async downloadFromEvidenceVault(wormKey: string): Promise<Buffer> {
+    const cleanKey = wormKey.replace(
+      new RegExp(`^(${EVIDENCE_BUCKET}|local-evidence)/`),
+      ""
+    );
+
+    if (isSupabaseServiceRoleConfigured()) {
+      await ensureSupabaseBuckets();
+      const admin = createSupabaseAdminClient();
+      const { data: blob, error } = await admin.storage
+        .from(EVIDENCE_BUCKET)
+        .download(cleanKey);
+      if (error || !blob) {
+        throw new Error(
+          `Unable to download evidence from vault: ${error?.message ?? "missing"}`
+        );
+      }
+      return Buffer.from(await blob.arrayBuffer());
+    }
+
+    const localPath = path.join(getLocalVaultRoot(), "evidence", cleanKey);
+    if (!fs.existsSync(localPath)) {
+      throw new Error(`Local evidence file not found: ${cleanKey}`);
+    }
+    return fs.readFileSync(localPath);
+  },
+
+  async uploadDerivative(
+    derivativeKey: string,
+    bytes: Buffer,
+    mimeType = "image/webp"
+  ): Promise<{ storageKey: string }> {
+    if (isSupabaseServiceRoleConfigured()) {
+      await ensureSupabaseBuckets();
+      const admin = createSupabaseAdminClient();
+      const { error } = await admin.storage
+        .from(DERIVATIVES_BUCKET)
+        .upload(derivativeKey, bytes, {
+          contentType: mimeType,
+          upsert: true,
+        });
+      if (error) {
+        throw new Error(`Failed to upload derivative: ${error.message}`);
+      }
+      return { storageKey: `${DERIVATIVES_BUCKET}/${derivativeKey}` };
+    }
+
+    const dstPath = path.join(getLocalVaultRoot(), "derivatives", derivativeKey);
+    fs.mkdirSync(path.dirname(dstPath), { recursive: true });
+    fs.writeFileSync(dstPath, bytes);
+    return { storageKey: `local-derivatives/${derivativeKey}` };
+  },
+
+  async createSignedDerivativeUrl(
+    storageKey: string,
+    expiresInSeconds = 300
+  ): Promise<string | null> {
+    const cleanKey = storageKey.replace(
+      new RegExp(`^(${DERIVATIVES_BUCKET}|local-derivatives)/`),
+      ""
+    );
+
+    if (isSupabaseServiceRoleConfigured()) {
+      await ensureSupabaseBuckets();
+      const admin = createSupabaseAdminClient();
+      const { data, error } = await admin.storage
+        .from(DERIVATIVES_BUCKET)
+        .createSignedUrl(cleanKey, expiresInSeconds);
+      if (error || !data?.signedUrl) return null;
+      return data.signedUrl;
+    }
+
+    // Local dev fallback: return data URL for local preview
+    const localPath = path.join(getLocalVaultRoot(), "derivatives", cleanKey);
+    if (!fs.existsSync(localPath)) return null;
+    const ext = path.extname(localPath).toLowerCase();
+    const mime =
+      ext === ".webp"
+        ? "image/webp"
+        : ext === ".png"
+        ? "image/png"
+        : "image/jpeg";
+    const b64 = fs.readFileSync(localPath).toString("base64");
+    return `data:${mime};base64,${b64}`;
   },
 };

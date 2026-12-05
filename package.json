@@ -12,7 +12,9 @@
     "tasks:status": "node scripts/task-logger.mjs status",
     "tasks:log": "node scripts/task-logger.mjs log",
     "db:bootstrap": "node packages/db/scripts/migrate-and-seed.mjs",
-    "db:import-inec": "node packages/db/scripts/import-full-inec.mjs"
+    "db:import-inec": "node packages/db/scripts/import-full-inec.mjs",
+    "db:import-constituencies": "node packages/db/scripts/import-constituencies.mjs",
+    "db:grant-role": "node packages/db/scripts/grant-role.mjs"
   },
   "packageManager": "pnpm@9.15.0",
   "engines": {

@@ -7,8 +7,8 @@ import type {
   NigerianState,
   Ward,
 } from "@votetrace/shared";
-import { normalizePuCode } from "@votetrace/shared";
 import { MapPin, Search, ShieldCheck, X } from "lucide-react";
+import { useCascadingGeography } from "@/lib/use-cascading-geography";
 
 interface PuExplorerClientProps {
   states: NigerianState[];
@@ -40,56 +40,23 @@ export function PuExplorerClient({
     return states.filter((s) => s.geopoliticalZone === selectedZone);
   }, [states, selectedZone]);
 
-  const availableLgas = useMemo(() => {
-    if (!selectedStateId) return lgas;
-    return lgas.filter((l) => l.stateId === selectedStateId);
-  }, [lgas, selectedStateId]);
-
-  const availableWards = useMemo(() => {
-    return wards.filter((w) => {
-      if (selectedLgaId && w.localGovernmentId !== selectedLgaId) return false;
-      if (selectedStateId && w.stateId !== selectedStateId) return false;
-      return true;
-    });
-  }, [wards, selectedLgaId, selectedStateId]);
+  const { availableLgas, availableWards, availablePus } = useCascadingGeography({
+    stateId: selectedStateId,
+    lgaId: selectedLgaId,
+    wardId: selectedWardId,
+    searchQuery: query,
+    initialLgas: lgas,
+    initialWards: wards,
+    initialPollingUnits: pollingUnits,
+  });
 
   const filteredPollingUnits = useMemo(() => {
-    const trimmed = query.trim();
-    const qLower = trimmed.toLowerCase();
-    const normCode = trimmed ? normalizePuCode(trimmed) : "";
-
-    return pollingUnits.filter((pu) => {
-      if (selectedStateId && pu.stateId !== selectedStateId) return false;
-      if (selectedLgaId && pu.localGovernmentId !== selectedLgaId) return false;
-      if (selectedWardId && pu.wardId !== selectedWardId) return false;
-
-      if (selectedZone) {
-        const st = states.find((s) => s.id === pu.stateId);
-        if (st?.geopoliticalZone !== selectedZone) return false;
-      }
-
-      if (!trimmed) return true;
-
-      return (
-        pu.puCode.includes(normCode) ||
-        (pu.legacyPuCode?.toUpperCase().includes(trimmed.toUpperCase()) ??
-          false) ||
-        pu.name.toLowerCase().includes(qLower) ||
-        pu.addressDescription.toLowerCase().includes(qLower) ||
-        pu.wardName.toLowerCase().includes(qLower) ||
-        pu.lgaName.toLowerCase().includes(qLower) ||
-        pu.stateName.toLowerCase().includes(qLower)
-      );
+    if (!selectedZone) return availablePus;
+    return availablePus.filter((pu) => {
+      const st = states.find((s) => s.id === pu.stateId);
+      return st?.geopoliticalZone === selectedZone;
     });
-  }, [
-    pollingUnits,
-    query,
-    selectedStateId,
-    selectedLgaId,
-    selectedWardId,
-    selectedZone,
-    states,
-  ]);
+  }, [availablePus, selectedZone, states]);
 
   const activeState = states.find((s) => s.id === selectedStateId);
 

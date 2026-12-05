@@ -21,6 +21,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { StatusPill } from "@/components/status-pill";
+import { useCascadingGeography } from "@/lib/use-cascading-geography";
 
 export interface SelectedReportingLocation {
   pollingUnit: HydratedPollingUnit;
@@ -63,38 +64,25 @@ export function ReportingLocationSwitcher({
   const [gpsChecking, setGpsChecking] = useState(false);
   const [gpsMessage, setGpsMessage] = useState<string | null>(null);
 
-  const availableLgas = useMemo(
-    () => (stateId ? lgas.filter((l) => l.stateId === stateId) : lgas),
-    [lgas, stateId]
-  );
-
-  const availableWards = useMemo(
-    () =>
-      wards.filter((w) => {
-        if (lgaId && w.localGovernmentId !== lgaId) return false;
-        if (stateId && w.stateId !== stateId) return false;
-        return true;
-      }),
-    [wards, lgaId, stateId]
-  );
-
-  const availablePus = useMemo(
-    () =>
-      pollingUnits.filter((pu) => {
-        if (wardId && pu.wardId !== wardId) return false;
-        if (lgaId && pu.localGovernmentId !== lgaId) return false;
-        if (stateId && pu.stateId !== stateId) return false;
-        return true;
-      }),
-    [pollingUnits, wardId, lgaId, stateId]
-  );
+  const { availableLgas, availableWards, availablePus } = useCascadingGeography({
+    stateId,
+    lgaId,
+    wardId,
+    initialLgas: lgas,
+    initialWards: wards,
+    initialPollingUnits: pollingUnits,
+  });
 
   const activePollingUnit: HydratedPollingUnit | null = useMemo(() => {
     if (mode === "SAVED" && primarySavedPu) {
       return primarySavedPu.pollingUnit;
     }
-    return pollingUnits.find((p) => p.id === alternatePuId) ?? null;
-  }, [mode, primarySavedPu, pollingUnits, alternatePuId]);
+    return (
+      availablePus.find((p) => p.id === alternatePuId) ??
+      pollingUnits.find((p) => p.id === alternatePuId) ??
+      null
+    );
+  }, [mode, primarySavedPu, availablePus, pollingUnits, alternatePuId]);
 
   function notifyParent(
     pu: HydratedPollingUnit | null,
@@ -355,7 +343,9 @@ export function ReportingLocationSwitcher({
                 const nextId = e.target.value;
                 setAlternatePuId(nextId);
                 const found =
-                  pollingUnits.find((p) => p.id === nextId) ?? null;
+                  availablePus.find((p) => p.id === nextId) ??
+                  pollingUnits.find((p) => p.id === nextId) ??
+                  null;
                 notifyParent(found, false, locationStatus, distanceMeters);
               }}
               className="vt-input w-full"

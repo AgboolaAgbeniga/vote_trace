@@ -1,15 +1,15 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import type {
   HydratedPollingUnit,
   LocalGovernment,
   NigerianState,
   Ward,
 } from "@votetrace/shared";
-import { normalizePuCode } from "@votetrace/shared";
 import { AlertCircle, CheckCircle2, MapPin, Search } from "lucide-react";
+import { useCascadingGeography } from "@/lib/use-cascading-geography";
 
 interface OnboardingClientProps {
   displayName: string;
@@ -38,42 +38,21 @@ export function OnboardingClient({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const availableLgas = useMemo(
-    () => (stateId ? lgas.filter((l) => l.stateId === stateId) : lgas),
-    [lgas, stateId]
-  );
-
-  const availableWards = useMemo(
-    () =>
-      wards.filter((w) => {
-        if (lgaId && w.localGovernmentId !== lgaId) return false;
-        if (stateId && w.stateId !== stateId) return false;
-        return true;
-      }),
-    [wards, lgaId, stateId]
-  );
-
-  const matchingPus = useMemo(() => {
-    const q = searchQuery.trim();
-    const qLower = q.toLowerCase();
-    const norm = q ? normalizePuCode(q) : "";
-
-    return pollingUnits.filter((pu) => {
-      if (stateId && pu.stateId !== stateId) return false;
-      if (lgaId && pu.localGovernmentId !== lgaId) return false;
-      if (wardId && pu.wardId !== wardId) return false;
-      if (!q) return true;
-      return (
-        pu.puCode.includes(norm) ||
-        pu.name.toLowerCase().includes(qLower) ||
-        pu.wardName.toLowerCase().includes(qLower) ||
-        pu.lgaName.toLowerCase().includes(qLower) ||
-        pu.stateName.toLowerCase().includes(qLower)
-      );
+  const { availableLgas, availableWards, availablePus: matchingPus } =
+    useCascadingGeography({
+      stateId,
+      lgaId,
+      wardId,
+      searchQuery,
+      initialLgas: lgas,
+      initialWards: wards,
+      initialPollingUnits: pollingUnits,
     });
-  }, [pollingUnits, stateId, lgaId, wardId, searchQuery]);
 
-  const selectedPu = pollingUnits.find((p) => p.id === selectedPuId) ?? null;
+  const selectedPu =
+    matchingPus.find((p) => p.id === selectedPuId) ??
+    pollingUnits.find((p) => p.id === selectedPuId) ??
+    null;
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();

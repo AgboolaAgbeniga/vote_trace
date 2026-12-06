@@ -30,6 +30,7 @@
 | 2026-12-06 | Phase 6 (Official INEC Ingestion & Discrepancy Engine) | `a60bd15` | Implemented migration 0006 (immutability triggers, append-only investigation_history guard, NULL-safe partial unique indexes, RLS), --migrate-only db:migrate script, deterministic reconciliation-engine.ts, paginated bidirectional reconciliation-repo.ts, 3 /api/v1/discrepancies & /official-results endpoints, db:import-official-results CLI, election-scoped PU dossier hydration, /discrepancies explorer, /discrepancies/[id] dossier with inline RBAC investigation panel, and 6 Phase 6 unit tests | typecheck, 23/23 web tests, next build (39 routes) pass |
 | 2026-12-06 | Phase 7 (Grounded Election Assistant & Civic Analytics) | `5f04616` | Implemented deterministic SQL-grounded assistant guardrails (assistant-guardrails.ts refusing winner projections, fraud allegations, and PII), 6 read-only zero-PII analytical tools (analytics-repo.ts), POST /api/v1/assistant/query, GET /api/v1/analytics/overview, /assistant console UI with mandatory completeness disclaimers and clickable citations, geopolitical-zone and 2027 INEC contest charts (analytics-charts.tsx), header/dashboard links, and 6 Phase 7 unit tests | typecheck, 29/29 web tests, next build (41 routes) pass |
 | 2026-12-06 | Phase 8 (Security, Merkle/RFC 3161, Legal Holds & 5-Language i18n) | `22b6c50` | Implemented migration 0007 (SECURITY DEFINER purge lockdown, verify_audit_events_chain RPC, append-only integrity_checkpoints, legal_holds RLS), pure FIPS 180-4 SHA-256 + RFC 6962 Merkle + DER RFC 3161 engine, 5-language Nigerian localization (en/ha/yo/ig/pcm) with header/footer switcher, RBAC Legal Holds and WORM-safe document access APIs with preview gating, /integrity center with in-browser offline Evidence Bundle verifier, next.config.ts security headers, load/2G chaos benchmark (test:chaos), NDPA/Section 84 audit dossier, and 6 Phase 8 tests | typecheck, test:chaos, 35/35 web tests, next build (43 routes) pass |
+| 2026-12-06 | Phase 9 (Command Centre, Pilot Simulation, Readiness Auditor & CI) | `5f3e394` | Implemented deterministic ops-alerts.ts, O(1) head:true ops-repo.ts, RBAC /ops Command Centre with 1-click sweeper (/api/v1/ops/health & /api/v1/ops/sweep), zero-leak public /api/v1/health probe, PWA manifest.ts, read-only db:verify-readiness auditor (0 failures/0 warnings live on 0001-0007), zero-write in-memory multi-state test:pilot simulator, GitHub Actions CI (.github/workflows/ci.yml), updated .env.example, docs/OPERATIONAL_RUNBOOK_2027.md, and 4 Phase 9 tests | typecheck, 39/39 web tests, 10/10 pytest, test:pilot, db:verify-readiness, next build (47 routes) pass |
 <!-- TASK_LOG_END -->
 
 ---
@@ -39,7 +40,7 @@
 ### 2.1 Source Control & CI/CD Setup
 - [ ] **GitHub Remote Repository:** Re-authenticate GitHub CLI (`gh auth login -h github.com`), add remote `origin` (`git remote add origin <repo-url>`), and push `main`.
 - [ ] **GitHub Branch Protection & Secrets:** Protect `main` branch and store CI/CD secrets (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `DATABASE_URL`, `OPENAI_API_KEY`, AWS S3 keys).
-- [ ] **GitHub Actions Pipeline:** Configure automated PR workflow running `pnpm.cmd typecheck`, `pnpm.cmd test`, `pnpm.cmd build`, and Python `pytest`.
+- [x] **GitHub Actions Pipeline:** Configured automated PR/push workflow (`.github/workflows/ci.yml`) running migration dry-run, `pnpm typecheck`, `pnpm test`, `pnpm test:chaos`, `pnpm test:pilot`, `pnpm build`, and Python `pytest`.
 
 ### 2.2 Supabase & Database Setup (Required Before Live Phase 2 Cutover)
 - [x] **Create Supabase Project:** Provision a Supabase PostgreSQL 16 project (deployed Self-Hosted Supabase on OVHcloud `VPS-2` via Dokploy).
@@ -148,7 +149,7 @@
 - [ ] Complete external third-party AppSec pentest and external Nigerian NDPA 2023 / Evidence Act s.84 legal counsel sign-off (pre-pilot readiness package ready in `docs/SECURITY_NDPA_AUDIT_CHECKLIST.md`).
 
 ### Phase 9: Pilot Deployment & 2027 National Rollout (Week 15 + Ongoing)
-- [ ] Deploy staging & multi-state pilot environment and run end-to-end simulation using historical public `Form EC8A` sheets.
-- [ ] Train independent CSO reviewers and finalize escalation runbooks.
-- [ ] Sync final 2027 INEC Polling-Unit register and statutory s.32 Final List of Candidates.
-- [ ] Stand up Election-Day Operational Command Centre dashboards (uptime, upload rates, queue depth, security alerts, audit-chain health).
+- [x] Build zero-contamination in-memory multi-state pilot simulation (`pnpm.cmd test:pilot` -> `scripts/pilot-simulation-dryrun.mjs`), installable PWA Web Manifest (`manifest.ts`), and automated GitHub Actions CI (`.github/workflows/ci.yml`).
+- [x] Author CSO reviewer training manual, discrepancy escalation SOP, and Election-Day incident response playbooks (`docs/OPERATIONAL_RUNBOOK_2027.md`).
+- [x] Build read-only 2027 statutory INEC readiness auditor (`pnpm.cmd db:verify-readiness` verifying `37 / 774 / 8,809 / 176,846` PUs, `22` parties, `15,128` 2027 candidacies, `103` source documents, and `0001`-`0007` live schema health).
+- [x] Stand up RBAC Election-Day Operational Command Centre (`/ops`, `GET /api/v1/ops/health`, `POST /api/v1/ops/sweep`, `GET /api/v1/health`, and `packages/shared/src/ops-alerts.ts`) monitoring uptime, upload rates, queue depth, derivative failures, legal holds, and audit-chain health.

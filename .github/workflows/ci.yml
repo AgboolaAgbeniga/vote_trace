@@ -1,0 +1,63 @@
+name: VoteTrace Nigeria CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  web-and-shared:
+    name: Typecheck, Tests, Chaos, Pilot & Next.js Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Validate SQL migrations & readiness scripts (dry-run)
+        run: |
+          node packages/db/scripts/migrate-and-seed.mjs --dry-run
+          pnpm db:verify-readiness --dry-run
+
+      - name: TypeScript typecheck
+        run: pnpm typecheck
+
+      - name: Run automated unit & guardrail tests
+        run: pnpm test
+
+      - name: Run concurrency & 2G chaos benchmark
+        run: pnpm test:chaos
+
+      - name: Run in-memory multi-state pilot simulation
+        run: pnpm test:pilot
+
+      - name: Production Next.js build
+        run: pnpm build
+
+  python-inec-ingester:
+    name: Python INEC PDF/CSV Ingester Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python test dependencies
+        run: pip install pytest requests beautifulsoup4 pdfplumber
+
+      - name: Run pytest
+        working-directory: apps/backend-ai
+        run: python -m pytest -v

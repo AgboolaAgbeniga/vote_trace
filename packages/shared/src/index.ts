@@ -494,6 +494,15 @@ export {
   type CivicUiStrings,
 } from "./i18n";
 
+export {
+  evaluateOperationalHealth,
+  type OpsSeverity,
+  type OpsActionType,
+  type OpsTelemetrySnapshot,
+  type OpsAlertItem,
+  type OpsEvaluationResult,
+} from "./ops-alerts";
+
 export type SubmissionStatus = import("./verification-rules").DbSubmissionStatus;
 
 export interface PartyVoteInput {

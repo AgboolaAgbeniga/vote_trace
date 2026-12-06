@@ -66,8 +66,13 @@ export function SiteFooter() {
                 </Link>
               </li>
               <li>
-                <Link href="/api/v1/states" className="vt-link">
-                  /API/V1/STATES JSON
+                <Link href="/ops" className="vt-link">
+                  COMMAND CENTRE (/OPS)
+                </Link>
+              </li>
+              <li>
+                <Link href="/api/v1/health" className="vt-link">
+                  /API/V1/HEALTH PROBE
                 </Link>
               </li>
             </ul>

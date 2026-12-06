@@ -118,6 +118,19 @@ export function SiteHeader() {
                   {t.navReview}
                 </Link>
               )}
+            {userSummary &&
+              ["AUDITOR", "ADMIN"].includes(userSummary.role) && (
+                <Link
+                  href="/ops"
+                  className={`whitespace-nowrap py-2 font-mono text-[11px] xl:text-xs font-bold uppercase tracking-[1.3px] xl:tracking-[1.5px] transition-colors duration-150 hover:text-vt-hover ${
+                    pathname.startsWith("/ops")
+                      ? "text-vt-amber shadow-[inset_0_-1px_0_0_#F2B705]"
+                      : "text-vt-amber"
+                  }`}
+                >
+                  OPS
+                </Link>
+              )}
           </nav>
         </div>
 

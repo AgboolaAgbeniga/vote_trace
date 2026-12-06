@@ -3,7 +3,7 @@
     "name": "VoteTrace Nigeria",
     "category": "AI-Powered Electoral Transparency and Citizen Reporting Infrastructure",
     "targetElectionCycle": "2027 Nigerian General Elections",
-    "status": "phase_8_security_integrity_legal_holds_and_i18n_implemented",
+    "status": "phase_9_operational_command_centre_and_2027_rollout_ready",
     "supabaseConnection": "live_ovh_self_hosted_supabase_connected",
     "scheduleWeeks": 15,
     "stack": {
@@ -56,7 +56,10 @@
     "dbBootstrap": "packages/db/scripts/migrate-and-seed.mjs",
     "dbMigrateOnly": "packages/db/scripts/migrate-and-seed.mjs --migrate-only",
     "dbImportFullInec": "packages/db/scripts/import-full-inec.mjs",
-    "dbImportOfficialResults": "packages/db/scripts/import-official-results.mjs"
+    "dbImportOfficialResults": "packages/db/scripts/import-official-results.mjs",
+    "dbVerifyReadiness": "packages/db/scripts/verify-2027-readiness.mjs",
+    "loadChaosBench": "scripts/load-and-2g-chaos-bench.mjs",
+    "pilotSimulation": "scripts/pilot-simulation-dryrun.mjs"
   },
   "workspaces": {
     "web": "apps/web",
@@ -87,6 +90,10 @@
     "merkleIntegrityEngine": "packages/shared/src/merkle-integrity.ts",
     "localizationBundles": "packages/shared/src/i18n.ts",
     "securityIntegrityRepository": "apps/web/src/lib/security-integrity-repo.ts",
+    "opsCommandPage": "apps/web/src/app/ops/page.tsx",
+    "opsRepository": "apps/web/src/lib/ops-repo.ts",
+    "opsAlertsEngine": "packages/shared/src/ops-alerts.ts",
+    "pwaManifest": "apps/web/src/app/manifest.ts",
     "reportingLocationSwitcher": "apps/web/src/components/reporting-location-switcher.tsx",
     "submissionRepository": "apps/web/src/lib/submission-repo.ts",
     "evidenceStorageAdapter": "apps/web/src/lib/evidence-storage.ts",
@@ -118,7 +125,7 @@
     "phase_6": "COMPLETED - Official INEC Ingestion (EC8A-EC8E), Deterministic Multi-Level Reconciliation Engine, Immutable Discrepancy Reports (0006), RBAC Investigation Panel & Public Discrepancy Explorer (/discrepancies & /discrepancies/[id])",
     "phase_7": "COMPLETED - Grounded Election Assistant (/assistant), 6 Read-Only Zero-PII Analytical Tools, Hard Winner/Fraud/PII Refusal Guardrails, Mandatory Coverage Disclaimers & Citations, and State/Zone/2027 Contest Charts",
     "phase_8": "COMPLETED (Engineering Scope) - Migration 0007 (SECURITY DEFINER lockdown, audit-chain verifier RPC, integrity_checkpoints), RFC 6962 Merkle + DER RFC 3161, RBAC Legal Holds & WORM Takedown APIs, 5-Language Localization (EN/HA/YO/IG/PCM), /integrity Offline Verifier, HTTP Security Headers & Chaos Benchmark",
-    "phase_9": "NEXT - Pilot Deployment, Nationwide Rollout & Election-Day Command Centre"
+    "phase_9": "COMPLETED (Engineering Scope) - Election-Day Operational Command Centre (/ops, O(1) telemetry, 1-click sweeper), Public Health Probe (/api/v1/health), PWA Manifest, Read-Only 2027 Readiness Auditor (db:verify-readiness), In-Memory Multi-State Pilot Simulation (test:pilot), GitHub Actions CI & CSO Operational Runbook"
   },
   "apiEndpointsImplemented": [
     "POST /api/v1/auth/oauth/google",
@@ -158,7 +165,10 @@
     "GET /api/v1/admin/legal-holds",
     "POST /api/v1/admin/legal-holds",
     "POST /api/v1/admin/legal-holds/[id]/release",
-    "PATCH /api/v1/admin/documents/[id]/access"
+    "PATCH /api/v1/admin/documents/[id]/access",
+    "GET /api/v1/health",
+    "GET /api/v1/ops/health",
+    "POST /api/v1/ops/sweep"
   ],
   "dataShape": {
     "coreEntities22": [

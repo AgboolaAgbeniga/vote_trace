@@ -19,6 +19,7 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+import { normalizeConstituencyName } from "./build-constituencies-dataset.mjs";
 
 const ROOT = process.cwd();
 
@@ -316,13 +317,39 @@ async function main() {
       allowedCats.has(c.election_category)
   );
 
+  const liveConstituencies = await restSelectAll(
+    supabaseUrl,
+    headers,
+    "constituencies",
+    "id,state_id,category,inec_code,name",
+    2000
+  );
+  const constByKey = new Map();
+  for (const co of liveConstituencies) {
+    const k = `${co.state_id}:${co.category}:${normalizeConstituencyName(co.name)}`;
+    constByKey.set(k, co);
+  }
+
   const electionMap = new Map();
   for (const c of cleanCands) {
     const year = Number(c.election_year) || 2027;
     const cat = c.election_category;
     const stName = (c.state || "").trim();
     const stateId = stName ? stateIdByName.get(stName.toLowerCase()) ?? null : null;
-    const key = cat === "PRESIDENTIAL" ? `${year}:PRESIDENTIAL` : `${year}:${cat}:${stateId ?? "NAT"}`;
+    const normConst = normalizeConstituencyName(c.constituency || "");
+    const matchedConst =
+      stateId && normConst
+        ? constByKey.get(`${stateId}:${cat}:${normConst}`) ?? null
+        : null;
+    const key =
+      cat === "PRESIDENTIAL"
+        ? `${year}:PRESIDENTIAL`
+        : matchedConst
+        ? `${year}:${cat}:${matchedConst.inec_code}`
+        : `${year}:${cat}:${stateId ?? "NAT"}`;
+    const electionId = matchedConst
+      ? deterministicUuid("election", `${year}:${cat}:${matchedConst.inec_code}`)
+      : deterministicUuid("inec-election", key);
     if (!electionMap.has(key)) {
       const formCode =
         cat === "SENATORIAL" || cat === "STATE_HOUSE_OF_ASSEMBLY"
@@ -331,21 +358,30 @@ async function main() {
           ? "EC8A(II)"
           : "EC8A";
       electionMap.set(key, {
-        id: deterministicUuid("inec-election", key),
+        id: electionId,
         election_year: year,
         category: cat,
         title:
           cat === "PRESIDENTIAL"
             ? `${year} Nigerian Presidential Election (INEC Official List)`
+            : matchedConst
+            ? `${year} ${matchedConst.name} ${cat.replaceAll("_", " ")} Election`
             : `${year} ${stName || "Nigeria"} ${cat.replaceAll("_", " ")} Election (INEC Official List)`,
         state_id: cat === "PRESIDENTIAL" ? null : stateId,
-        election_date: year === 2023 ? "2023-02-25" : "2027-02-20",
+        constituency_id: matchedConst ? matchedConst.id : null,
+        election_date:
+          year === 2023
+            ? "2023-02-25"
+            : cat === "GOVERNORSHIP" || cat === "STATE_HOUSE_OF_ASSEMBLY"
+            ? "2027-03-06"
+            : "2027-02-20",
         official_form_code: formCode,
         form_template_schema: {
           schemaVersion: "1.0",
           officialFormCode: formCode,
           category: cat,
           sourceAuthority: "INEC Nigeria",
+          ...(matchedConst ? { constituencyCode: matchedConst.inec_code } : {}),
         },
         status: year === 2023 ? "CONCLUDED" : "UPCOMING",
       });
@@ -374,7 +410,17 @@ async function main() {
     const cat = c.election_category;
     const stName = (c.state || "").trim();
     const stateId = stName ? stateIdByName.get(stName.toLowerCase()) ?? null : null;
-    const elecKey = cat === "PRESIDENTIAL" ? `${year}:PRESIDENTIAL` : `${year}:${cat}:${stateId ?? "NAT"}`;
+    const normConst = normalizeConstituencyName(c.constituency || "");
+    const matchedConst =
+      stateId && normConst
+        ? constByKey.get(`${stateId}:${cat}:${normConst}`) ?? null
+        : null;
+    const elecKey =
+      cat === "PRESIDENTIAL"
+        ? `${year}:PRESIDENTIAL`
+        : matchedConst
+        ? `${year}:${cat}:${matchedConst.inec_code}`
+        : `${year}:${cat}:${stateId ?? "NAT"}`;
     const elecId = electionMap.get(elecKey).id;
     const partyId = partyIdByAcronym.get(c.party_acronym.toUpperCase());
 

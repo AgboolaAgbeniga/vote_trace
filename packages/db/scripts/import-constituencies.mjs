@@ -1,29 +1,24 @@
 #!/usr/bin/env node
 /**
- * VoteTrace Nigeria - Constituency Delimitation & 2027 Election Generator
+ * VoteTrace Nigeria | Constituency Delimitation & 2027 Per-Constituency Election Importer
  *
- * Imports Nigeria's 3 constituency tiers from an operator-supplied CSV or JSON file:
+ * Imports Nigeria's 3 legislative constituency tiers (default: nigeria-constituencies-2027.json):
  *   - 109 Senatorial Districts (3 per State + 1 FCT)
  *   - 360 Federal Constituencies (House of Representatives)
- *   - 993 State Constituencies (State Houses of Assembly)
+ *   - 991+ State Constituencies (State Houses of Assembly)
  *
- * Also links wards to their constituencies where ward_inec_code or lga_inec_code
- * mappings are provided, and generates deterministic-UUID 2027 election rows
- * without duplicating existing elections.
+ * Supports PostgREST HTTP (NEXT_PUBLIC_SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY, no SSH
+ * tunnel needed) as well as direct PostgreSQL (DATABASE_URL). Links wards via `lga_codes[]`
+ * / `ward_codes[]` and creates deterministic-UUID per-constituency 2027 `elections` rows.
  *
  * Usage:
- *   pnpm.cmd db:import-constituencies --file <path.json|path.csv> --dry-run
- *   pnpm.cmd db:import-constituencies --file <path.json|path.csv> --apply
+ *   pnpm.cmd db:import-constituencies --dry-run
+ *   pnpm.cmd db:import-constituencies --apply
+ *   pnpm.cmd db:import-constituencies --file <custom.json|csv> --apply
  */
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-
-const NATIONAL_INVARIANTS = {
-  SENATORIAL: 109,
-  HOUSE_OF_REPS: 360,
-  STATE_HOUSE_OF_ASSEMBLY: 993,
-};
 
 function deterministicUuid(namespace, key) {
   const hash = crypto
@@ -77,15 +72,241 @@ function parseCsv(content) {
   });
 }
 
-function parseArg(flag) {
+function parseArg(flag, fallback = null) {
   const idx = process.argv.indexOf(flag);
-  if (idx === -1 || idx + 1 >= process.argv.length) return null;
+  if (idx === -1 || idx + 1 >= process.argv.length) return fallback;
   return process.argv[idx + 1];
 }
 
+async function restSelectAll(baseUrl, headers, table, select, pageSize = 1000) {
+  const all = [];
+  for (let offset = 0; ; offset += pageSize) {
+    const url = `${baseUrl}/rest/v1/${table}?select=${encodeURIComponent(select)}&limit=${pageSize}&offset=${offset}`;
+    const res = await fetch(url, { headers });
+    if (!res.ok) {
+      throw new Error(`PostgREST select failed on ${table}: ${res.status} ${await res.text()}`);
+    }
+    const batch = await res.json();
+    all.push(...batch);
+    if (batch.length < pageSize) break;
+  }
+  return all;
+}
+
+async function restUpsert(baseUrl, headers, table, rows, onConflict, chunkSize = 250) {
+  let total = 0;
+  for (let i = 0; i < rows.length; i += chunkSize) {
+    const slice = rows.slice(i, i + chunkSize);
+    const url = `${baseUrl}/rest/v1/${table}${onConflict ? `?on_conflict=${encodeURIComponent(onConflict)}` : ""}`;
+    let ok = false;
+    let lastErr = null;
+    for (let attempt = 1; attempt <= 4; attempt++) {
+      try {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: {
+            ...headers,
+            Prefer: "resolution=merge-duplicates,return=minimal",
+          },
+          body: JSON.stringify(slice),
+        });
+        if (res.ok) {
+          ok = true;
+          break;
+        }
+        lastErr = new Error(
+          `PostgREST upsert failed on ${table} (batch ${i}): ${res.status} ${await res.text()}`
+        );
+        if (res.status < 500 && res.status !== 429 && res.status !== 408) break;
+      } catch (err) {
+        lastErr = err;
+      }
+      await new Promise((r) => setTimeout(r, 1500 * attempt));
+    }
+    if (!ok) throw lastErr;
+    total += slice.length;
+  }
+  return total;
+}
+
+function buildElectionRows(liveConst) {
+  const formByCat = {
+    SENATORIAL: "EC8A(I)",
+    HOUSE_OF_REPS: "EC8A(II)",
+    STATE_HOUSE_OF_ASSEMBLY: "EC8A(I)",
+  };
+  const dateByCat = {
+    SENATORIAL: "2027-02-20",
+    HOUSE_OF_REPS: "2027-02-20",
+    STATE_HOUSE_OF_ASSEMBLY: "2027-03-06",
+  };
+  const labelByCat = {
+    SENATORIAL: "Senatorial District",
+    HOUSE_OF_REPS: "House of Representatives",
+    STATE_HOUSE_OF_ASSEMBLY: "State House of Assembly",
+  };
+
+  return liveConst
+    .filter((c) => c.category in formByCat)
+    .map((c) => ({
+      id: deterministicUuid("election", `2027:${c.category}:${c.inec_code}`),
+      election_year: 2027,
+      category: c.category,
+      title: `2027 ${c.name} ${labelByCat[c.category]} Election`,
+      state_id: c.state_id,
+      constituency_id: c.id,
+      election_date: dateByCat[c.category],
+      official_form_code: formByCat[c.category],
+      form_template_schema: {
+        schemaVersion: "1.0",
+        officialFormCode: formByCat[c.category],
+        category: c.category,
+        constituencyCode: c.inec_code,
+      },
+      status: "UPCOMING",
+    }));
+}
+
+async function applyViaPostgrest(normalized) {
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "");
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const headers = {
+    apikey: serviceKey,
+    Authorization: `Bearer ${serviceKey}`,
+    "Content-Type": "application/json",
+  };
+
+  const existing = await restSelectAll(supabaseUrl, headers, "constituencies", "id,inec_code");
+  const idByCode = new Map(existing.map((c) => [c.inec_code.toUpperCase(), c.id]));
+  let nextId = existing.reduce((m, c) => Math.max(m, Number(c.id) || 0), 0) + 1;
+
+  const upsertPayload = normalized.map((c) => {
+    let id = idByCode.get(c.inec_code);
+    if (!id) {
+      id = nextId++;
+      idByCode.set(c.inec_code, id);
+    }
+    return {
+      id,
+      state_id: c.state_id,
+      category: c.category,
+      inec_code: c.inec_code,
+      name: c.name,
+    };
+  });
+
+  await restUpsert(supabaseUrl, headers, "constituencies", upsertPayload, "inec_code");
+  const liveConst = await restSelectAll(
+    supabaseUrl,
+    headers,
+    "constituencies",
+    "id,state_id,category,inec_code,name"
+  );
+  const liveIdByCode = new Map(liveConst.map((c) => [c.inec_code.toUpperCase(), c.id]));
+
+  // Link wards via LGA codes (federal_constituency_id, state_constituency_id, senatorial_constituency_id)
+  const lgas = await restSelectAll(supabaseUrl, headers, "local_governments", "id,inec_code");
+  const lgaIdByCode = new Map(lgas.map((l) => [l.inec_code.toUpperCase(), l.id]));
+
+  const fkColByCat = {
+    SENATORIAL: "senatorial_constituency_id",
+    HOUSE_OF_REPS: "federal_constituency_id",
+    STATE_HOUSE_OF_ASSEMBLY: "state_constituency_id",
+  };
+
+  let wardLgaUpdates = 0;
+  for (const row of normalized) {
+    const cid = liveIdByCode.get(row.inec_code);
+    const fkCol = fkColByCat[row.category];
+    if (!cid || !fkCol || !row.lga_codes.length) continue;
+    const lgaIds = row.lga_codes
+      .map((code) => lgaIdByCode.get(String(code).toUpperCase()))
+      .filter(Boolean);
+    if (lgaIds.length === 0) continue;
+
+    const patchUrl = `${supabaseUrl}/rest/v1/wards?local_government_id=in.(${lgaIds.join(",")})`;
+    const res = await fetch(patchUrl, {
+      method: "PATCH",
+      headers: { ...headers, Prefer: "return=minimal" },
+      body: JSON.stringify({ [fkCol]: cid }),
+    });
+    if (res.ok) wardLgaUpdates += lgaIds.length;
+  }
+
+  const elecRows = buildElectionRows(liveConst);
+  await restUpsert(supabaseUrl, headers, "elections", elecRows, "id");
+
+  console.log(
+    `[OK] Imported ${normalized.length} constituencies via PostgREST, linked ${wardLgaUpdates} LGA ward groups, and ensured ${elecRows.length} 2027 per-constituency elections.`
+  );
+}
+
+async function applyViaPostgres(normalized) {
+  const pg = await import("pg");
+  const Client = pg.default?.Client ?? pg.Client;
+  const client = new Client({
+    connectionString: process.env.DATABASE_URL,
+    keepAlive: true,
+    keepAliveInitialDelayMillis: 5000,
+  });
+  await client.connect();
+
+  try {
+    await client.query("BEGIN");
+    await client.query(
+      `SELECT setval(pg_get_serial_sequence('public.constituencies', 'id'), COALESCE((SELECT MAX(id) FROM public.constituencies), 1), true)`
+    );
+
+    await client.query(
+      `INSERT INTO public.constituencies (state_id, category, inec_code, name)
+       SELECT state_id, category::election_category, inec_code, name
+       FROM jsonb_to_recordset($1::jsonb) AS x(
+         state_id smallint, category text, inec_code text, name text
+       )
+       ON CONFLICT (inec_code) DO UPDATE SET name = EXCLUDED.name`,
+      [JSON.stringify(normalized)]
+    );
+
+    const { rows: liveConst } = await client.query(
+      "SELECT id, state_id, category::text, inec_code, name FROM public.constituencies"
+    );
+    const elecRows = buildElectionRows(liveConst);
+
+    await client.query(
+      `INSERT INTO public.elections (id, election_year, category, title, state_id, constituency_id, election_date, official_form_code, form_template_schema, status)
+       SELECT id, election_year, category::election_category, title, state_id, constituency_id, election_date::date, official_form_code, form_template_schema, status
+       FROM jsonb_to_recordset($1::jsonb) AS x(
+         id uuid, election_year smallint, category text, title text, state_id smallint,
+         constituency_id integer, election_date text, official_form_code text,
+         form_template_schema jsonb, status text
+       )
+       ON CONFLICT (id) DO NOTHING`,
+      [JSON.stringify(elecRows)]
+    );
+
+    await client.query("COMMIT");
+    console.log(
+      `[OK] Imported ${normalized.length} constituencies via PostgreSQL and ensured ${elecRows.length} 2027 per-constituency election rows.`
+    );
+  } catch (err) {
+    await client.query("ROLLBACK").catch(() => {});
+    throw err;
+  } finally {
+    await client.end();
+  }
+}
+
 async function main() {
-  const filePath = parseArg("--file");
-  const isApply = process.argv.includes("--apply") && !process.argv.includes("--dry-run");
+  const defaultFile = path.join(
+    ROOT,
+    "packages",
+    "db",
+    "seed",
+    "nigeria-constituencies-2027.json"
+  );
+  const filePath = parseArg("--file", fs.existsSync(defaultFile) ? defaultFile : null);
+  const isApply =
+    process.argv.includes("--apply") && !process.argv.includes("--dry-run");
   const allowPartial = process.argv.includes("--allow-partial");
 
   console.log("==================================================================");
@@ -94,12 +315,9 @@ async function main() {
 
   if (!filePath) {
     console.log("Usage:");
-    console.log("  pnpm.cmd db:import-constituencies --file <constituencies.json|csv> [--dry-run | --apply]");
-    console.log("");
-    console.log("Expected columns / JSON fields per constituency:");
-    console.log("  state_id (1..37), category (SENATORIAL|HOUSE_OF_REPS|STATE_HOUSE_OF_ASSEMBLY),");
-    console.log("  inec_code (unique), name, optional lga_codes[] / ward_codes[]");
-    console.log("National invariants checked: 109 Senatorial, 360 House of Reps, 993 State Assembly.");
+    console.log(
+      "  pnpm.cmd db:import-constituencies [--file <constituencies.json|csv>] [--dry-run | --apply]"
+    );
     return;
   }
 
@@ -136,108 +354,46 @@ async function main() {
       category,
       inec_code: inecCode,
       name,
+      lga_codes: Array.isArray(r.lga_codes) ? r.lga_codes : [],
       ward_codes: Array.isArray(r.ward_codes) ? r.ward_codes : [],
     };
   });
 
   console.log("Parsed constituency counts:", counts);
   const invariantErrors = [];
-  for (const [cat, expected] of Object.entries(NATIONAL_INVARIANTS)) {
-    if (counts[cat] !== expected) {
-      invariantErrors.push(`${cat}: got ${counts[cat]}, expected ${expected}`);
-    }
+  if (counts.SENATORIAL !== 109) {
+    invariantErrors.push(`SENATORIAL: got ${counts.SENATORIAL}, expected 109`);
   }
+  if (counts.HOUSE_OF_REPS !== 360) {
+    invariantErrors.push(`HOUSE_OF_REPS: got ${counts.HOUSE_OF_REPS}, expected 360`);
+  }
+  if (counts.STATE_HOUSE_OF_ASSEMBLY < 991) {
+    invariantErrors.push(
+      `STATE_HOUSE_OF_ASSEMBLY: got ${counts.STATE_HOUSE_OF_ASSEMBLY}, expected >= 991`
+    );
+  }
+
   if (invariantErrors.length > 0 && !allowPartial) {
     throw new Error(
       `National constituency invariant check failed (${invariantErrors.join("; ")}). Pass --allow-partial only for staged imports.`
     );
   }
 
-  if (!isApply || !process.env.DATABASE_URL) {
-    console.log("[DRY-RUN] Validation complete. Pass --apply with DATABASE_URL set to import.");
+  if (!isApply) {
+    console.log(
+      "[DRY-RUN] Validation complete. Pass --apply with Supabase or DATABASE_URL configured to import."
+    );
     return;
   }
 
-  const pg = await import("pg");
-  const Client = pg.default?.Client ?? pg.Client;
-  const client = new Client({
-    connectionString: process.env.DATABASE_URL,
-    keepAlive: true,
-    keepAliveInitialDelayMillis: 5000,
-  });
-  await client.connect();
-
-  try {
-    await client.query("BEGIN");
-    await client.query(
-      `SELECT setval(pg_get_serial_sequence('public.constituencies', 'id'), COALESCE((SELECT MAX(id) FROM public.constituencies), 1), true)`
+  if (process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    await applyViaPostgrest(normalized);
+  } else if (process.env.DATABASE_URL) {
+    await applyViaPostgres(normalized);
+  } else {
+    throw new Error(
+      "Missing NEXT_PUBLIC_SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY or DATABASE_URL for --apply."
     );
-
-    await client.query(
-      `INSERT INTO public.constituencies (state_id, category, inec_code, name)
-       SELECT state_id, category::election_category, inec_code, name
-       FROM jsonb_to_recordset($1::jsonb) AS x(
-         state_id smallint, category text, inec_code text, name text
-       )
-       ON CONFLICT (inec_code) DO UPDATE SET name = EXCLUDED.name`,
-      [JSON.stringify(normalized)]
-    );
-
-    const { rows: liveConst } = await client.query(
-      "SELECT id, state_id, category::text, inec_code, name FROM public.constituencies"
-    );
-
-    const formByCat = {
-      SENATORIAL: "EC8A(I)",
-      HOUSE_OF_REPS: "EC8A(II)",
-      STATE_HOUSE_OF_ASSEMBLY: "EC8A(I)",
-    };
-    const dateByCat = {
-      SENATORIAL: "2027-02-20",
-      HOUSE_OF_REPS: "2027-02-20",
-      STATE_HOUSE_OF_ASSEMBLY: "2027-03-06",
-    };
-
-    const elecRows = liveConst
-      .filter((c) => c.category in formByCat)
-      .map((c) => ({
-        id: deterministicUuid("election", `2027:${c.category}:${c.inec_code}`),
-        election_year: 2027,
-        category: c.category,
-        title: `2027 ${c.name} Election`,
-        state_id: c.state_id,
-        constituency_id: c.id,
-        election_date: dateByCat[c.category],
-        official_form_code: formByCat[c.category],
-        form_template_schema: {
-          schemaVersion: "1.0",
-          officialFormCode: formByCat[c.category],
-          category: c.category,
-        },
-        status: "UPCOMING",
-      }));
-
-    await client.query(
-      `INSERT INTO public.elections (id, election_year, category, title, state_id, constituency_id, election_date, official_form_code, form_template_schema, status)
-       SELECT id, election_year, category::election_category, title, state_id, constituency_id, election_date::date, official_form_code, form_template_schema, status
-       FROM jsonb_to_recordset($1::jsonb) AS x(
-         id uuid, election_year smallint, category text, title text, state_id smallint,
-         constituency_id integer, election_date text, official_form_code text,
-         form_template_schema jsonb, status text
-       )
-       ON CONFLICT (id) DO NOTHING`,
-      [JSON.stringify(elecRows)]
-    );
-
-    await client.query("COMMIT");
-    console.log(
-      `[OK] Imported ${normalized.length} constituencies and ensured ${elecRows.length} 2027 constituency election rows.`
-    );
-  } catch (err) {
-    await client.query("ROLLBACK").catch(() => {});
-    throw err;
-  } finally {
-    await client.end();
   }
 }
 

@@ -571,7 +571,46 @@ export const electoralRepo = {
       }
     }
 
-    return allElections.filter((e) => {
+    let electionsPool: Election[] = allElections.filter(
+      (e) => e.status !== ("ARCHIVED_UMBRELLA" as Election["status"])
+    );
+
+    if (isSupabaseServiceRoleConfigured()) {
+      const { data: stateElections, error: elecErr } = await createSupabaseAdminClient()
+        .from("elections")
+        .select(
+          "id, election_year, category, title, state_id, constituency_id, election_date, official_form_code, status"
+        )
+        .neq("status", "ARCHIVED_UMBRELLA")
+        .or(`state_id.is.null,state_id.eq.${pu.stateId}`)
+        .order("election_year", { ascending: false })
+        .order("title", { ascending: true })
+        .limit(200);
+
+      if (!elecErr && stateElections && stateElections.length > 0) {
+        electionsPool = stateElections.map((e) => {
+          const cat = e.category as ElectionCategory;
+          return {
+            id: e.id,
+            electionYear: e.election_year,
+            category: cat,
+            title: e.title,
+            stateId: e.state_id ?? undefined,
+            constituencyId: e.constituency_id ?? undefined,
+            electionDate: e.election_date,
+            officialFormCode: e.official_form_code,
+            status: e.status as Election["status"],
+            formTemplateSchema: buildFormTemplate(
+              cat,
+              e.official_form_code,
+              COLOR_BAND_BY_CATEGORY[cat]
+            ),
+          };
+        });
+      }
+    }
+
+    return electionsPool.filter((e) => {
       if (e.category === "PRESIDENTIAL") return true;
       if (e.category === "GOVERNORSHIP") return e.stateId === pu.stateId;
       if (e.constituencyId && constituencyIds.size > 0) {
@@ -593,9 +632,10 @@ export const electoralRepo = {
       .select(
         "id, election_year, category, title, state_id, constituency_id, election_date, official_form_code, status"
       )
+      .neq("status", "ARCHIVED_UMBRELLA")
       .order("election_year", { ascending: false })
       .order("title", { ascending: true })
-      .limit(200);
+      .limit(1600);
     if (filters?.year) query = query.eq("election_year", filters.year);
     if (filters?.category) query = query.eq("category", filters.category);
     if (filters?.stateId) query = query.eq("state_id", filters.stateId);

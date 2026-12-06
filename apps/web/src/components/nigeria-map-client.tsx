@@ -10,8 +10,32 @@ import type {
   StateCoverageRollup,
 } from "@/lib/results-repo";
 import { NIGERIA_STATE_CENTROIDS } from "@/data/nigeria-states-centroids";
+import { NIGERIA_STATES_GEOJSON } from "@/data/nigeria-states-geojson";
 import { StatusPill } from "@/components/status-pill";
 import { ArrowRight } from "lucide-react";
+
+const DEFAULT_RASTER_STYLE: maplibregl.StyleSpecification = {
+  version: 8,
+  sources: {
+    osm: {
+      type: "raster",
+      tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
+      tileSize: 256,
+      attribution: "OpenStreetMap contributors | INEC Nigeria Reference Data",
+    },
+  },
+  layers: [
+    {
+      id: "osm-tiles",
+      type: "raster",
+      source: "osm",
+      paint: {
+        "raster-saturation": -0.75,
+        "raster-brightness-max": 0.45,
+      },
+    },
+  ],
+};
 
 const STATE_COLOR: Record<PuVerificationState, string> = {
   CORROBORATED_EVIDENCE: "#2ED47A",
@@ -34,34 +58,20 @@ export function NigeriaMapClient({ overview }: NigeriaMapClientProps) {
         overview.states[23] ??
         null
     );
+  const [hoveredState, setHoveredState] = useState<StateCoverageRollup | null>(null);
+  const [showPolygons, setShowPolygons] = useState(true);
+  const selectedIdRef = useRef<number | null>(selectedState?.stateId ?? null);
+  selectedIdRef.current = selectedState?.stateId ?? null;
 
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
 
+    const configuredStyleUrl = process.env.NEXT_PUBLIC_MAP_STYLE_URL?.trim();
+    let fellBackToRaster = false;
+
     const map = new maplibregl.Map({
       container: containerRef.current,
-      style: {
-        version: 8,
-        sources: {
-          osm: {
-            type: "raster",
-            tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
-            tileSize: 256,
-            attribution: "OpenStreetMap contributors | INEC Nigeria Reference Data",
-          },
-        },
-        layers: [
-          {
-            id: "osm-tiles",
-            type: "raster",
-            source: "osm",
-            paint: {
-              "raster-saturation": -0.75,
-              "raster-brightness-max": 0.45,
-            },
-          },
-        ],
-      },
+      style: configuredStyleUrl || DEFAULT_RASTER_STYLE,
       center: [8.6753, 9.082],
       zoom: 5.3,
       minZoom: 4.5,
@@ -70,7 +80,58 @@ export function NigeriaMapClient({ overview }: NigeriaMapClientProps) {
 
     map.addControl(new maplibregl.NavigationControl(), "top-right");
 
-    map.on("load", () => {
+    const addDataLayers = () => {
+      if (map.getSource("nigeria-state-polygons")) return;
+
+      const stateLookup = new Map(overview.states.map((s) => [s.stateId, s]));
+
+      const polygonFeatures = NIGERIA_STATES_GEOJSON.features.map((feat) => {
+        const st = stateLookup.get(feat.properties.stateId);
+        const dominant = st?.dominantState ?? "NO_SUBMISSIONS";
+        const reporting = st?.reportingPuCount ?? 0;
+        const official = st?.officialPuCount ?? 0;
+        return {
+          ...feat,
+          properties: {
+            ...feat.properties,
+            reportingPuCount: reporting,
+            officialPuCount: official,
+            submissionCount: st?.submissionCount ?? 0,
+            color: STATE_COLOR[dominant],
+            fillOpacity: reporting > 0 ? 0.36 : 0.14,
+          },
+        };
+      });
+
+      map.addSource("nigeria-state-polygons", {
+        type: "geojson",
+        data: {
+          type: "FeatureCollection",
+          features: polygonFeatures,
+        },
+      });
+
+      map.addLayer({
+        id: "state-choropleth-fill",
+        type: "fill",
+        source: "nigeria-state-polygons",
+        paint: {
+          "fill-color": ["get", "color"],
+          "fill-opacity": ["get", "fillOpacity"],
+        },
+      });
+
+      map.addLayer({
+        id: "state-choropleth-border",
+        type: "line",
+        source: "nigeria-state-polygons",
+        paint: {
+          "line-color": "#4A4A4A",
+          "line-width": 1.2,
+          "line-opacity": 0.85,
+        },
+      });
+
       const features = overview.states
         .map((st) => {
           const coords = NIGERIA_STATE_CENTROIDS[st.stateId];
@@ -115,18 +176,38 @@ export function NigeriaMapClient({ overview }: NigeriaMapClientProps) {
         },
       });
 
-      map.on("click", "state-circles", (e: maplibregl.MapLayerMouseEvent) => {
+      const handleSelect = (e: maplibregl.MapLayerMouseEvent) => {
         const sid = e.features?.[0]?.properties?.stateId;
         const found = overview.states.find((s) => s.stateId === Number(sid));
         if (found) setSelectedState(found);
-      });
+      };
 
-      map.on("mouseenter", "state-circles", () => {
+      const handleHover = (e: maplibregl.MapLayerMouseEvent) => {
         map.getCanvas().style.cursor = "pointer";
-      });
-      map.on("mouseleave", "state-circles", () => {
+        const sid = e.features?.[0]?.properties?.stateId;
+        const found = overview.states.find((s) => s.stateId === Number(sid));
+        if (found) setHoveredState(found);
+      };
+
+      const handleLeave = () => {
         map.getCanvas().style.cursor = "";
-      });
+        setHoveredState(null);
+      };
+
+      for (const layerId of ["state-circles", "state-choropleth-fill"]) {
+        map.on("click", layerId, handleSelect);
+        map.on("mousemove", layerId, handleHover);
+        map.on("mouseleave", layerId, handleLeave);
+      }
+    };
+
+    map.on("load", addDataLayers);
+    map.on("style.load", addDataLayers);
+    map.on("error", () => {
+      if (configuredStyleUrl && !fellBackToRaster) {
+        fellBackToRaster = true;
+        map.setStyle(DEFAULT_RASTER_STYLE);
+      }
     });
 
     mapRef.current = map;
@@ -136,14 +217,66 @@ export function NigeriaMapClient({ overview }: NigeriaMapClientProps) {
     };
   }, [overview]);
 
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !map.isStyleLoaded()) return;
+    const vis = showPolygons ? "visible" : "none";
+    if (map.getLayer("state-choropleth-fill")) {
+      map.setLayoutProperty("state-choropleth-fill", "visibility", vis);
+    }
+    if (map.getLayer("state-choropleth-border")) {
+      map.setLayoutProperty("state-choropleth-border", "visibility", vis);
+    }
+  }, [showPolygons]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !map.isStyleLoaded() || !map.getLayer("state-choropleth-border")) return;
+    const activeId = selectedState?.stateId ?? -1;
+    map.setPaintProperty("state-choropleth-border", "line-color", [
+      "case",
+      ["==", ["get", "stateId"], activeId],
+      "#FFFFFF",
+      "#4A4A4A",
+    ]);
+    map.setPaintProperty("state-choropleth-border", "line-width", [
+      "case",
+      ["==", ["get", "stateId"], activeId],
+      2.6,
+      1.2,
+    ]);
+  }, [selectedState]);
+
   return (
     <div className="grid gap-6 lg:grid-cols-12">
       {/* Interactive Map Canvas */}
       <div className="rounded-feature border border-vt-white bg-vt-canvas p-4 lg:col-span-8">
-        <div
-          ref={containerRef}
-          className="h-[540px] w-full overflow-hidden rounded-tile border border-vt-frame"
-        />
+        <div className="relative">
+          <div
+            ref={containerRef}
+            className="h-[540px] w-full overflow-hidden rounded-tile border border-vt-frame"
+          />
+
+          {/* Top-Left Layer Toggle & Live Hover Readout */}
+          <div className="pointer-events-auto absolute left-3 top-3 z-10 flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setShowPolygons((v) => !v)}
+              className="rounded-full border border-vt-white bg-vt-black/85 px-3 py-1.5 font-mono text-[10px] font-bold uppercase tracking-[1.2px] text-vt-white transition hover:border-vt-green hover:text-vt-green"
+            >
+              {showPolygons ? "Choropleth + Markers" : "Markers Only"}
+            </button>
+            {hoveredState ? (
+              <div className="rounded-full border border-vt-green/60 bg-vt-black/90 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[1.2px] text-vt-white">
+                {hoveredState.name}:{" "}
+                <span className="text-vt-green tabular-nums">
+                  {hoveredState.reportingPuCount.toLocaleString()} /{" "}
+                  {hoveredState.officialPuCount.toLocaleString()} PUs
+                </span>
+              </div>
+            ) : null}
+          </div>
+        </div>
 
         {/* 5-State Accessible Legend */}
         <div className="mt-4 flex flex-wrap items-center gap-4 font-mono text-[11px] uppercase tracking-[1.3px] text-vt-muted">

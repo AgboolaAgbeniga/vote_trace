@@ -154,6 +154,26 @@ def clean_cell(value: Any) -> str:
     return re.sub(r"\s+", " ", str(value).replace("\x00", " ")).strip(" \n\r\t|")
 
 
+def clean_constituency_name(value: Any) -> str:
+    """Normalizes INEC constituency names, stripping diagonal INEC watermark prefixes."""
+    s = clean_cell(value).upper()
+    if not s:
+        return ""
+    s = re.sub(r"^[INEC]\s+(?=[A-Z]{2,})", "", s)
+    s = re.sub(r"\s*/\s*", "/", s)
+    s = re.sub(r"-\s+", "-", s)
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def build_wayback_fallback_url(source_url: str, year: str = "2023") -> str | None:
+    """Builds an Internet Archive raw snapshot URL strictly for official inecnigeria.org URLs."""
+    parsed = urlparse(source_url)
+    host = (parsed.hostname or "").lower()
+    if not (host == "inecnigeria.org" or host.endswith(".inecnigeria.org")):
+        return None
+    return f"https://web.archive.org/web/{year}id_/{source_url}"
+
+
 def normalize_party_acronym(raw: str) -> str:
     cleaned = re.sub(r"[^A-Za-z0-9]", "", (raw or "").upper())
     return PARTY_ACRONYM_ALIASES.get(cleaned, cleaned)

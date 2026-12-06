@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
+import { securityIntegrityRepo } from "@/lib/security-integrity-repo";
 import { verificationRepo } from "@/lib/verification-repo";
 
 function safeCompare(a: string, b: string): boolean {
@@ -17,6 +18,9 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
   }
 
-  const stats = await verificationRepo.runSweeper();
-  return NextResponse.json({ data: stats });
+  const [verification, maintenance] = await Promise.all([
+    verificationRepo.runSweeper(),
+    securityIntegrityRepo.runScheduledMaintenance(),
+  ]);
+  return NextResponse.json({ data: { verification, maintenance } });
 }

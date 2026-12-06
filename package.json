@@ -9,6 +9,7 @@
     "lint": "pnpm --filter @votetrace/web lint",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
+    "test:chaos": "node scripts/load-and-2g-chaos-bench.mjs",
     "tasks:status": "node scripts/task-logger.mjs status",
     "tasks:log": "node scripts/task-logger.mjs log",
     "db:bootstrap": "node packages/db/scripts/migrate-and-seed.mjs",

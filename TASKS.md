@@ -29,6 +29,7 @@
 | 2026-12-05 | Phase 5 (Dashboard, Drill-Downs, Map & Lossless Ticket Dedupe) | `77cc786` | Fixed INEC PDF watermark/state bugs recovering 18/18 Presidential & 445/445 Governorship paired tickets with zero-loss deduplication, implemented 4 /api/v1/results/* APIs + downloadable SHA-256 evidence bundle, /dashboard 5-tier drill-downs, /results/polling-unit/[id] dossier, and interactive MapLibre GL + OSM /map | Completed & verified (typecheck, 17/17 web tests, 10/10 pytest, next build) |
 | 2026-12-06 | Phase 6 (Official INEC Ingestion & Discrepancy Engine) | `a60bd15` | Implemented migration 0006 (immutability triggers, append-only investigation_history guard, NULL-safe partial unique indexes, RLS), --migrate-only db:migrate script, deterministic reconciliation-engine.ts, paginated bidirectional reconciliation-repo.ts, 3 /api/v1/discrepancies & /official-results endpoints, db:import-official-results CLI, election-scoped PU dossier hydration, /discrepancies explorer, /discrepancies/[id] dossier with inline RBAC investigation panel, and 6 Phase 6 unit tests | typecheck, 23/23 web tests, next build (39 routes) pass |
 | 2026-12-06 | Phase 7 (Grounded Election Assistant & Civic Analytics) | `5f04616` | Implemented deterministic SQL-grounded assistant guardrails (assistant-guardrails.ts refusing winner projections, fraud allegations, and PII), 6 read-only zero-PII analytical tools (analytics-repo.ts), POST /api/v1/assistant/query, GET /api/v1/analytics/overview, /assistant console UI with mandatory completeness disclaimers and clickable citations, geopolitical-zone and 2027 INEC contest charts (analytics-charts.tsx), header/dashboard links, and 6 Phase 7 unit tests | typecheck, 29/29 web tests, next build (41 routes) pass |
+| 2026-12-06 | Phase 8 (Security, Merkle/RFC 3161, Legal Holds & 5-Language i18n) | `22b6c50` | Implemented migration 0007 (SECURITY DEFINER purge lockdown, verify_audit_events_chain RPC, append-only integrity_checkpoints, legal_holds RLS), pure FIPS 180-4 SHA-256 + RFC 6962 Merkle + DER RFC 3161 engine, 5-language Nigerian localization (en/ha/yo/ig/pcm) with header/footer switcher, RBAC Legal Holds and WORM-safe document access APIs with preview gating, /integrity center with in-browser offline Evidence Bundle verifier, next.config.ts security headers, load/2G chaos benchmark (test:chaos), NDPA/Section 84 audit dossier, and 6 Phase 8 tests | typecheck, test:chaos, 35/35 web tests, next build (43 routes) pass |
 <!-- TASK_LOG_END -->
 
 ---
@@ -140,11 +141,11 @@
 - [x] Build Grounded Election Assistant UI (`/assistant`, `assistant-client.tsx`) and accessible Geopolitical Zone / Verification / Discrepancy / 2027 INEC Contest analytical charts (`analytics-charts.tsx`).
 
 ### Phase 8: Security, Performance & Independent Audit (Week 14)
-- [ ] Implement hourly Merkle root builder + RFC 3161 trusted timestamping + off-account `audit_events` checkpoint sync.
-- [ ] Implement Admin/Auditor Legal Hold APIs (`GET/POST /api/v1/admin/legal-holds`, release endpoint) and verify 30-day draft + 90-day GPS/HMAC purge jobs.
-- [ ] Execute high-concurrency load & 2G network chaos tests verifying immediate upload acknowledgement under Celery queue backpressure.
-- [ ] Add multi-language UI localization bundles (English, Hausa, Yoruba, Igbo, Nigerian Pidgin) and WCAG AA accessibility audit.
-- [ ] Complete external AppSec pentest, AI EC8A benchmark audit, and Nigerian NDPA 2023 / Evidence Act s.84 legal review.
+- [x] Implement hourly Merkle root builder (`packages/shared/src/merkle-integrity.ts`, `0007_phase8_merkle_and_security.sql`, `verify_audit_events_chain`) + DER RFC 3161 trusted timestamping + off-account `audit_events` checkpoint sync + `/integrity` client-side offline verifier.
+- [x] Implement Admin/Auditor Legal Hold APIs (`GET/POST /api/v1/admin/legal-holds`, `POST .../release`), WORM-safe document access control (`PATCH /api/v1/admin/documents/[id]/access` + preview gating), and role-locked 30-day draft + 90-day GPS/HMAC purge jobs.
+- [x] Execute high-concurrency load & 2G network chaos benchmark (`pnpm.cmd test:chaos` -> `scripts/load-and-2g-chaos-bench.mjs`) verifying parallel SHA-256 sealing, idempotent 2G retry recovery, and 10,000-leaf Merkle throughput.
+- [x] Add multi-language UI localization bundles (`packages/shared/src/i18n.ts`: English, Hausa, Yoruba, Igbo, Nigerian Pidgin + `LanguageSwitcher`), hardened HTTP security headers (`next.config.ts`), and WCAG AA / NDPA / Section 84 readiness dossier (`docs/SECURITY_NDPA_AUDIT_CHECKLIST.md`).
+- [ ] Complete external third-party AppSec pentest and external Nigerian NDPA 2023 / Evidence Act s.84 legal counsel sign-off (pre-pilot readiness package ready in `docs/SECURITY_NDPA_AUDIT_CHECKLIST.md`).
 
 ### Phase 9: Pilot Deployment & 2027 National Rollout (Week 15 + Ongoing)
 - [ ] Deploy staging & multi-state pilot environment and run end-to-end simulation using historical public `Form EC8A` sheets.

@@ -3,6 +3,7 @@ import { Anton, Newsreader, Space_Grotesk, Space_Mono } from "next/font/google";
 import "./globals.css";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { LocaleProvider } from "@/lib/locale-context";
 
 const anton = Anton({
   weight: "400",
@@ -50,9 +51,11 @@ export default function RootLayout({
       className={`${anton.variable} ${spaceGrotesk.variable} ${spaceMono.variable} ${newsreader.variable}`}
     >
       <body className="min-h-screen bg-vt-canvas font-sans text-vt-white antialiased flex flex-col">
-        <SiteHeader />
-        <main className="flex-1">{children}</main>
-        <SiteFooter />
+        <LocaleProvider>
+          <SiteHeader />
+          <main className="flex-1">{children}</main>
+          <SiteFooter />
+        </LocaleProvider>
       </body>
     </html>
   );

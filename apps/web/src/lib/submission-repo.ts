@@ -713,7 +713,10 @@ export const submissionRepo = {
           fileSizeBytes: Number(d.file_size_bytes),
           sha256Hash: d.sha256_hash,
           storageKey: d.storage_worm_key,
-          publicPreviewUrl: d.public_preview_url ?? null,
+          publicPreviewUrl:
+            (d.public_access_state ?? "PUBLIC") === "PUBLIC"
+              ? d.public_preview_url ?? null
+              : null,
           qualityWarnings: Array.isArray(d.client_quality_warnings)
             ? d.client_quality_warnings
             : [],

@@ -3,6 +3,7 @@ import type { ConsensusResult, RuleFlag } from "@votetrace/shared";
 import { evaluateVerificationRules } from "@votetrace/shared";
 import { electoralRepo } from "@/lib/electoral-repo";
 import { evidenceStorage } from "@/lib/evidence-storage";
+import { securityIntegrityRepo } from "@/lib/security-integrity-repo";
 import {
   createSupabaseAdminClient,
   isSupabaseServiceRoleConfigured,
@@ -197,6 +198,7 @@ export interface PollingUnitDetailResult {
       sha256Hash: string;
       perceptualHash: string | null;
       derivativeStatus: string;
+      publicAccessState: string;
       previewUrl: string | null;
     }>;
   }>;
@@ -762,20 +764,26 @@ export const resultsRepo = {
         const sDocs = await Promise.all(
           (docRows ?? [])
             .filter((d) => d.submission_id === s.id)
-            .map(async (d) => ({
-              id: d.id,
-              mimeType: d.original_mime_type,
-              sha256Hash: d.sha256_hash,
-              perceptualHash: d.perceptual_hash ?? null,
-              derivativeStatus: d.derivative_status ?? "PENDING",
-              previewUrl:
-                d.derivative_storage_key && d.derivative_status === "READY"
-                  ? await evidenceStorage.createSignedDerivativeUrl(
-                      d.derivative_storage_key,
-                      300
-                    )
-                  : null,
-            }))
+            .map(async (d) => {
+              const accessState = d.public_access_state ?? "PUBLIC";
+              return {
+                id: d.id,
+                mimeType: d.original_mime_type,
+                sha256Hash: d.sha256_hash,
+                perceptualHash: d.perceptual_hash ?? null,
+                derivativeStatus: d.derivative_status ?? "PENDING",
+                publicAccessState: accessState,
+                previewUrl:
+                  accessState === "PUBLIC" &&
+                  d.derivative_storage_key &&
+                  d.derivative_status === "READY"
+                    ? await evidenceStorage.createSignedDerivativeUrl(
+                        d.derivative_storage_key,
+                        300
+                      )
+                    : null,
+              };
+            })
         );
 
         const ruleFlags = evaluateVerificationRules({
@@ -912,26 +920,50 @@ export const resultsRepo = {
     const detail = await this.getPollingUnitDetail(pollingUnitIdOrCode, electionId);
     if (!detail) return null;
 
+    const [checkpoints, submissionsWithProofs] = await Promise.all([
+      securityIntegrityRepo.listCheckpoints(1),
+      Promise.all(
+        detail.submissions.map(async (s) => ({
+          ...s,
+          // Strip ephemeral signed URLs from the deterministic hashable bundle
+          documents: await Promise.all(
+            s.documents.map(async ({ previewUrl: _omit, ...doc }) => ({
+              ...doc,
+              merkleInclusion: await securityIntegrityRepo
+                .findDocumentInclusionProof(doc.sha256Hash)
+                .catch(() => null),
+            }))
+          ),
+        }))
+      ),
+    ]);
+
+    const latestCheckpoint = checkpoints[0] ?? null;
     const generatedAt = new Date().toISOString();
     const corePayload = {
-      schemaVersion: "votetrace-evidence-bundle-1.0",
+      schemaVersion: "votetrace-evidence-bundle-1.1",
       generatedAt,
       sourceAttribution:
         "Electoral geography and party/candidate reference data credited to INEC Nigeria (inecnigeria.org). Citizen submissions are independent civic records, distinct from official INEC results.",
       neutralityNotice:
         "VoteTrace Nigeria never declares or projects election winners. All corroborated and conflicting records are preserved.",
       evidenceActSection84Statement:
-        "All uploaded artifacts are sealed with SHA-256 digests on receipt and logged to an append-only hash-chained audit ledger.",
+        "All uploaded artifacts are sealed with SHA-256 digests on receipt, logged to an append-only hash-chained audit ledger, and anchored to RFC 6962 Merkle checkpoints.",
+      latestIntegrityCheckpoint: latestCheckpoint
+        ? {
+            checkpointCode: latestCheckpoint.checkpointCode,
+            merkleRoot: latestCheckpoint.merkleRoot,
+            headEventHash: latestCheckpoint.headEventHash,
+            rfc3161Status: latestCheckpoint.rfc3161Status,
+            createdAt: latestCheckpoint.createdAt,
+          }
+        : null,
       pollingUnit: detail.pollingUnit,
       verificationState: detail.verificationState,
       consensus: detail.consensus,
       officialInecRecord: detail.officialInecRecord,
       discrepancies: detail.discrepancies,
-      submissions: detail.submissions.map((s) => ({
-        ...s,
-        // Strip ephemeral signed URLs from the deterministic hashable bundle
-        documents: s.documents.map(({ previewUrl: _omit, ...doc }) => doc),
-      })),
+      submissions: submissionsWithProofs,
     };
 
     const manifestSha256 = crypto

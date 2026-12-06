@@ -470,6 +470,30 @@ export {
   type PromptClassificationResult,
 } from "./assistant-guardrails";
 
+export {
+  sha256HexFromBytes,
+  sha256HexFromUtf8,
+  hexToBytes,
+  hashMerkleLeaf,
+  hashMerkleNode,
+  computeMerkleRoot,
+  buildMerkleInclusionProof,
+  verifyMerkleInclusionProof,
+  buildRfc3161TimeStampReqDer,
+  type MerkleProofStep,
+  type MerkleInclusionProof,
+} from "./merkle-integrity";
+
+export {
+  SUPPORTED_LOCALES,
+  LOCALE_DISPLAY_NAMES,
+  UI_TRANSLATIONS,
+  isSupportedLocale,
+  getTranslations,
+  type SupportedLocale,
+  type CivicUiStrings,
+} from "./i18n";
+
 export type SubmissionStatus = import("./verification-rules").DbSubmissionStatus;
 
 export interface PartyVoteInput {

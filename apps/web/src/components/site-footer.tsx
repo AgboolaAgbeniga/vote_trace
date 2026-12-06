@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LanguageSwitcher } from "@/components/language-switcher";
 
 export function SiteFooter() {
   return (
@@ -60,6 +61,11 @@ export function SiteFooter() {
                 </Link>
               </li>
               <li>
+                <Link href="/integrity" className="vt-link text-vt-green">
+                  CRYPTOGRAPHIC INTEGRITY &amp; NDPA
+                </Link>
+              </li>
+              <li>
                 <Link href="/api/v1/states" className="vt-link">
                   /API/V1/STATES JSON
                 </Link>
@@ -70,10 +76,13 @@ export function SiteFooter() {
           <div className="md:col-span-3">
             <h2 className="vt-mono-label text-vt-green">SYSTEM STATUS</h2>
             <div className="mt-4 space-y-2 font-mono text-[11px] uppercase tracking-[1.3px] text-vt-secondary">
-              <p className="text-vt-white">PHASES 1 TO 4: LIVE ON SUPABASE</p>
+              <p className="text-vt-white">PHASES 1 TO 8: LIVE ON SUPABASE</p>
               <p>SOURCE AUTHORITY: INEC NIGERIA</p>
               <p>STATES + FCT: 37 · LGAS: 774</p>
               <p>WARDS: 8,809 · PUS: 176,846</p>
+              <div className="pt-2">
+                <LanguageSwitcher />
+              </div>
             </div>
           </div>
         </div>

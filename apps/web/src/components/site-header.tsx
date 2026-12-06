@@ -4,15 +4,17 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, Search, UserCheck, X } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useLocale } from "@/lib/locale-context";
+import { LanguageSwitcher } from "@/components/language-switcher";
 
 const NAV_ITEMS = [
-  { href: "/dashboard", label: "DASHBOARD" },
-  { href: "/discrepancies", label: "DISCREPANCIES" },
-  { href: "/assistant", label: "ASSISTANT" },
-  { href: "/map", label: "MAP" },
-  { href: "/polling-units", label: "POLLING UNITS" },
-  { href: "/parties", label: "PARTIES" },
-  { href: "/candidates", label: "2027 CANDIDATES" },
+  { href: "/dashboard", key: "navDashboard" as const },
+  { href: "/discrepancies", key: "navDiscrepancies" as const },
+  { href: "/assistant", key: "navAssistant" as const },
+  { href: "/map", key: "navMap" as const },
+  { href: "/polling-units", key: "navPollingUnits" as const },
+  { href: "/parties", key: "navParties" as const },
+  { href: "/candidates", key: "navCandidates" as const },
 ];
 
 interface HeaderUserSummary {
@@ -23,6 +25,7 @@ interface HeaderUserSummary {
 
 export function SiteHeader() {
   const pathname = usePathname();
+  const { t } = useLocale();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [userSummary, setUserSummary] = useState<HeaderUserSummary | null>(
     null
@@ -96,7 +99,7 @@ export function SiteHeader() {
                       : "text-vt-white"
                   }`}
                 >
-                  {item.label}
+                  {t[item.key]}
                 </Link>
               );
             })}
@@ -112,16 +115,17 @@ export function SiteHeader() {
                       : "text-vt-green"
                   }`}
                 >
-                  REVIEW
+                  {t.navReview}
                 </Link>
               )}
           </nav>
         </div>
 
-        <div className="hidden items-center gap-3 lg:flex">
+        <div className="hidden items-center gap-2.5 lg:flex">
+          <LanguageSwitcher compact />
           <Link
             href="/polling-units"
-            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-vt-slate text-vt-white transition-colors duration-150 hover:border-vt-green hover:text-vt-hover"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-vt-slate text-vt-white transition-colors duration-150 hover:border-vt-green hover:text-vt-hover"
             aria-label="Search Polling Units"
           >
             <Search className="h-4 w-4" />
@@ -129,8 +133,8 @@ export function SiteHeader() {
 
           {userSummary ? (
             <>
-              <Link href="/submit" className="vt-btn-primary">
-                SUBMIT RESULT
+              <Link href="/submit" className="vt-btn-primary whitespace-nowrap">
+                {t.ctaSubmitResult}
               </Link>
               <Link
                 href="/profile"
@@ -148,12 +152,12 @@ export function SiteHeader() {
             <>
               <Link
                 href="/login"
-                className="vt-btn-secondary font-mono text-xs font-bold uppercase tracking-[1.4px]"
+                className="vt-btn-secondary whitespace-nowrap font-mono text-xs font-bold uppercase tracking-[1.4px]"
               >
-                SIGN IN
+                {t.ctaSignIn}
               </Link>
-              <Link href="/register" className="vt-btn-primary">
-                CITIZEN SIGN UP
+              <Link href="/register" className="vt-btn-primary whitespace-nowrap">
+                {t.ctaSignUp}
               </Link>
             </>
           )}
@@ -180,9 +184,12 @@ export function SiteHeader() {
                 onClick={() => setMobileOpen(false)}
                 className="py-2 font-mono text-xs font-bold uppercase tracking-[1.6px] text-vt-white hover:text-vt-hover"
               >
-                {item.label}
+                {t[item.key]}
               </Link>
             ))}
+            <div className="pt-1">
+              <LanguageSwitcher />
+            </div>
             {userSummary ? (
               <Link
                 href="/profile"

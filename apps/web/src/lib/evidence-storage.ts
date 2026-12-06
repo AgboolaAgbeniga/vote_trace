@@ -1,6 +1,15 @@
 import fs from "node:fs";
 import path from "node:path";
 import {
+  buildWormPutHeaders,
+  createS3PresignedGetUrl,
+  getS3WormConfig,
+  isS3WormConfigured,
+  s3DeleteObject,
+  s3GetObject,
+  s3PutObject,
+} from "@/lib/s3-worm-client";
+import {
   createSupabaseAdminClient,
   isSupabaseServiceRoleConfigured,
 } from "@/lib/supabase-server";
@@ -36,13 +45,15 @@ async function ensureSupabaseBuckets() {
 }
 
 /**
- * Dual-mode Evidence Storage Adapter.
- * Uses Self-Hosted Supabase Storage private buckets when configured on OVH VPS
- * (and falls back to local disk for offline dev). Structured for clean swap-in
- * of AWS S3 Object Lock Compliance Mode in production.
+ * Tri-mode Evidence Storage Adapter.
+ * 1. AWS_S3_WORM: S3 Object Lock Compliance Mode (7-year retain-until, SSE-KMS)
+ *    when EVIDENCE_STORAGE_BACKEND=s3 + S3_EVIDENCE_BUCKET + AWS creds are set.
+ * 2. SUPABASE_STORAGE: Self-Hosted Supabase private buckets on OVH VPS.
+ * 3. LOCAL_DISK_VAULT: Offline local-dev fallback.
  */
 export const evidenceStorage = {
-  getBackend(): "SUPABASE_STORAGE" | "LOCAL_DISK_VAULT" {
+  getBackend(): "AWS_S3_WORM" | "SUPABASE_STORAGE" | "LOCAL_DISK_VAULT" {
+    if (isS3WormConfigured()) return "AWS_S3_WORM";
     return isSupabaseServiceRoleConfigured()
       ? "SUPABASE_STORAGE"
       : "LOCAL_DISK_VAULT";
@@ -53,6 +64,24 @@ export const evidenceStorage = {
     buffer: Buffer,
     mimeType: string
   ): Promise<{ storageKey: string }> {
+    if (isS3WormConfigured()) {
+      const cfg = getS3WormConfig();
+      await s3PutObject(
+        cfg.stagingBucket,
+        stagingKey,
+        buffer,
+        {
+          "content-type": mimeType,
+          "x-amz-server-side-encryption": cfg.kmsKeyArn ? "aws:kms" : "AES256",
+          ...(cfg.kmsKeyArn
+            ? { "x-amz-server-side-encryption-aws-kms-key-id": cfg.kmsKeyArn }
+            : {}),
+        },
+        cfg
+      );
+      return { storageKey: `s3-staging/${stagingKey}` };
+    }
+
     if (isSupabaseServiceRoleConfigured()) {
       await ensureSupabaseBuckets();
       const admin = createSupabaseAdminClient();
@@ -80,9 +109,18 @@ export const evidenceStorage = {
     mimeType: string
   ): Promise<{ wormKey: string }> {
     const cleanStaging = stagingKey.replace(
-      new RegExp(`^(${STAGING_BUCKET}|local-staging)/`),
+      new RegExp(`^(${STAGING_BUCKET}|local-staging|s3-staging)/`),
       ""
     );
+
+    if (isS3WormConfigured()) {
+      const cfg = getS3WormConfig();
+      const bytes = await s3GetObject(cfg.stagingBucket, cleanStaging, cfg);
+      const wormHeaders = buildWormPutHeaders(bytes, mimeType, cfg);
+      await s3PutObject(cfg.evidenceBucket, evidenceKey, bytes, wormHeaders, cfg);
+      await s3DeleteObject(cfg.stagingBucket, cleanStaging, cfg);
+      return { wormKey: `s3-worm/${evidenceKey}` };
+    }
 
     if (isSupabaseServiceRoleConfigured()) {
       await ensureSupabaseBuckets();
@@ -122,9 +160,14 @@ export const evidenceStorage = {
 
   async downloadFromEvidenceVault(wormKey: string): Promise<Buffer> {
     const cleanKey = wormKey.replace(
-      new RegExp(`^(${EVIDENCE_BUCKET}|local-evidence)/`),
+      new RegExp(`^(${EVIDENCE_BUCKET}|local-evidence|s3-worm)/`),
       ""
     );
+
+    if (isS3WormConfigured()) {
+      const cfg = getS3WormConfig();
+      return s3GetObject(cfg.evidenceBucket, cleanKey, cfg);
+    }
 
     if (isSupabaseServiceRoleConfigured()) {
       await ensureSupabaseBuckets();
@@ -152,6 +195,21 @@ export const evidenceStorage = {
     bytes: Buffer,
     mimeType = "image/webp"
   ): Promise<{ storageKey: string }> {
+    if (isS3WormConfigured()) {
+      const cfg = getS3WormConfig();
+      await s3PutObject(
+        cfg.derivativesBucket,
+        derivativeKey,
+        bytes,
+        {
+          "content-type": mimeType,
+          "cache-control": "public, max-age=31536000, immutable",
+        },
+        cfg
+      );
+      return { storageKey: `s3-derivatives/${derivativeKey}` };
+    }
+
     if (isSupabaseServiceRoleConfigured()) {
       await ensureSupabaseBuckets();
       const admin = createSupabaseAdminClient();
@@ -178,9 +236,19 @@ export const evidenceStorage = {
     expiresInSeconds = 300
   ): Promise<string | null> {
     const cleanKey = storageKey.replace(
-      new RegExp(`^(${DERIVATIVES_BUCKET}|local-derivatives)/`),
+      new RegExp(`^(${DERIVATIVES_BUCKET}|local-derivatives|s3-derivatives)/`),
       ""
     );
+
+    if (isS3WormConfigured()) {
+      const cfg = getS3WormConfig();
+      return createS3PresignedGetUrl(
+        cfg.derivativesBucket,
+        cleanKey,
+        cfg,
+        expiresInSeconds
+      );
+    }
 
     if (isSupabaseServiceRoleConfigured()) {
       await ensureSupabaseBuckets();

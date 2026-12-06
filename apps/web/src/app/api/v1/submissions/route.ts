@@ -13,6 +13,26 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json();
+    const forwardedFor = request.headers.get("x-forwarded-for");
+    const clientIp =
+      forwardedFor?.split(",")[0]?.trim() ||
+      request.headers.get("cf-connecting-ip") ||
+      request.headers.get("x-real-ip") ||
+      null;
+    const gpsCoordinates =
+      body?.gpsCoordinates &&
+      typeof body.gpsCoordinates.lat === "number" &&
+      typeof body.gpsCoordinates.lng === "number"
+        ? {
+            lat: body.gpsCoordinates.lat,
+            lng: body.gpsCoordinates.lng,
+            accuracyMeters:
+              typeof body.gpsCoordinates.accuracyMeters === "number"
+                ? body.gpsCoordinates.accuracyMeters
+                : null,
+          }
+        : null;
+
     const draft = await submissionRepo.createDraft(citizen, {
       electionId: String(body?.electionId ?? ""),
       pollingUnitId: String(body?.pollingUnitId ?? ""),
@@ -25,6 +45,11 @@ export async function POST(request: NextRequest) {
           ? body.distanceToPuMeters
           : null,
       consentVersion: body?.consentVersion ?? null,
+      gpsCoordinates,
+      requestMetadata: {
+        userAgent: request.headers.get("user-agent"),
+        clientIp,
+      },
     });
 
     return NextResponse.json({ data: draft }, { status: 201 });

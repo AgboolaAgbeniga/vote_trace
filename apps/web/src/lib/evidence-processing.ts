@@ -86,11 +86,77 @@ export async function generateCleanWebpDerivative(
   };
 }
 
+export type MalwareScanVerdict = "PENDING" | "CLEAN" | "QUARANTINED";
+
+/**
+ * Optional ClamAV HTTP scanner integration (e.g., clamav-rest / clamd proxy).
+ * Returns PENDING if CLAMAV_SCAN_URL is not configured or unreachable so we never
+ * falsely report CLEAN without a real scan.
+ */
+export async function scanBufferWithClamAv(
+  bytes: Buffer,
+  fileName: string,
+  scanUrl = process.env.CLAMAV_SCAN_URL
+): Promise<{ status: MalwareScanVerdict; signature: string | null }> {
+  if (!scanUrl || !scanUrl.trim()) {
+    return { status: "PENDING", signature: null };
+  }
+
+  try {
+    const form = new FormData();
+    form.append(
+      "FILES",
+      new Blob([new Uint8Array(bytes)], { type: "application/octet-stream" }),
+      fileName
+    );
+    const res = await fetch(scanUrl.trim(), {
+      method: "POST",
+      body: form,
+      signal: AbortSignal.timeout(15000),
+    });
+
+    if (!res.ok) {
+      return { status: "PENDING", signature: null };
+    }
+
+    const bodyText = await res.text();
+    try {
+      const parsed = JSON.parse(bodyText) as {
+        data?: { result?: Array<{ is_infected?: boolean; viruses?: string[] }> };
+        is_infected?: boolean;
+        infected?: boolean;
+        viruses?: string[];
+      };
+      const firstResult = parsed.data?.result?.[0];
+      const infected = Boolean(
+        firstResult?.is_infected ?? parsed.is_infected ?? parsed.infected ?? false
+      );
+      const sig = firstResult?.viruses?.[0] ?? parsed.viruses?.[0] ?? null;
+      return infected
+        ? { status: "QUARANTINED", signature: sig ?? "MALWARE_DETECTED" }
+        : { status: "CLEAN", signature: null };
+    } catch {
+      const upper = bodyText.toUpperCase();
+      if (upper.includes("FOUND") || upper.includes("INFECTED")) {
+        return { status: "QUARANTINED", signature: bodyText.trim().slice(0, 120) };
+      }
+      if (upper.includes("OK") || upper.includes("CLEAN")) {
+        return { status: "CLEAN", signature: null };
+      }
+      return { status: "PENDING", signature: null };
+    }
+  } catch (err) {
+    console.warn("[evidence-processing] ClamAV scan unavailable; keeping PENDING:", err);
+    return { status: "PENDING", signature: null };
+  }
+}
+
 /**
  * Processes a confirmed result_documents row:
+ * - Optionally scans original bytes via CLAMAV_SCAN_URL (quarantining infected uploads)
  * - Generates re-encoded WebP derivative in `votetrace-derivatives`
  * - Computes server-side 64-bit pHash
- * - Keeps `malware_scan_status` as `PENDING` (never falsely `CLEAN` without ClamAV)
+ * - Keeps `malware_scan_status` as `PENDING` if ClamAV is not configured
  * - Leaves original WORM file untouched
  */
 export async function processEvidenceDocument(doc: {
@@ -102,26 +168,53 @@ export async function processEvidenceDocument(doc: {
   derivativeStatus: "READY" | "UNSUPPORTED" | "FAILED";
   derivativeStorageKey: string | null;
   perceptualHash: string | null;
+  malwareScanStatus: MalwareScanVerdict;
 }> {
-  if (doc.mimeType === "application/pdf") {
-    if (isSupabaseServiceRoleConfigured()) {
-      const admin = createSupabaseAdminClient();
-      await admin
-        .from("result_documents")
-        .update({ derivative_status: "UNSUPPORTED" })
-        .eq("id", doc.id);
-    }
-    return {
-      derivativeStatus: "UNSUPPORTED",
-      derivativeStorageKey: null,
-      perceptualHash: null,
-    };
-  }
-
   try {
     const originalBytes = await evidenceStorage.downloadFromEvidenceVault(
       doc.storageWormKey
     );
+
+    const scan = await scanBufferWithClamAv(originalBytes, `${doc.id}`);
+    if (scan.status === "QUARANTINED") {
+      if (isSupabaseServiceRoleConfigured()) {
+        const admin = createSupabaseAdminClient();
+        await admin
+          .from("result_documents")
+          .update({
+            malware_scan_status: "QUARANTINED",
+            derivative_status: "FAILED",
+            public_access_state: "TAKEN_DOWN",
+          })
+          .eq("id", doc.id);
+      }
+      return {
+        derivativeStatus: "FAILED",
+        derivativeStorageKey: null,
+        perceptualHash: null,
+        malwareScanStatus: "QUARANTINED",
+      };
+    }
+
+    if (doc.mimeType === "application/pdf") {
+      if (isSupabaseServiceRoleConfigured()) {
+        const admin = createSupabaseAdminClient();
+        await admin
+          .from("result_documents")
+          .update({
+            derivative_status: "UNSUPPORTED",
+            malware_scan_status: scan.status,
+          })
+          .eq("id", doc.id);
+      }
+      return {
+        derivativeStatus: "UNSUPPORTED",
+        derivativeStorageKey: null,
+        perceptualHash: null,
+        malwareScanStatus: scan.status,
+      };
+    }
+
     const { webpBytes, width, height, phash } =
       await generateCleanWebpDerivative(originalBytes);
 
@@ -142,6 +235,7 @@ export async function processEvidenceDocument(doc: {
           derivative_width: width,
           derivative_height: height,
           perceptual_hash: phash,
+          malware_scan_status: scan.status,
         })
         .eq("id", doc.id);
     }
@@ -150,6 +244,7 @@ export async function processEvidenceDocument(doc: {
       derivativeStatus: "READY",
       derivativeStorageKey: storageKey,
       perceptualHash: phash,
+      malwareScanStatus: scan.status,
     };
   } catch (err) {
     console.error(`[evidence-processing] Failed for doc ${doc.id}:`, err);
@@ -164,6 +259,7 @@ export async function processEvidenceDocument(doc: {
       derivativeStatus: "FAILED",
       derivativeStorageKey: null,
       perceptualHash: null,
+      malwareScanStatus: "PENDING",
     };
   }
 }

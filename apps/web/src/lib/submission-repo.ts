@@ -15,6 +15,10 @@ import {
 import { electoralRepo } from "@/lib/electoral-repo";
 import { evidenceStorage } from "@/lib/evidence-storage";
 import {
+  computePerElectionHmac,
+  encryptPrivateLocationPayload,
+} from "@/lib/private-security-crypto";
+import {
   createSupabaseAdminClient,
   isSupabaseServiceRoleConfigured,
 } from "@/lib/supabase-server";
@@ -127,6 +131,15 @@ export const submissionRepo = {
       locationStatus: LocationVerificationStatus;
       distanceToPuMeters: number | null;
       consentVersion?: string | null;
+      gpsCoordinates?: {
+        lat: number;
+        lng: number;
+        accuracyMeters?: number | null;
+      } | null;
+      requestMetadata?: {
+        userAgent?: string | null;
+        clientIp?: string | null;
+      } | null;
     }
   ): Promise<{
     id: string;
@@ -206,6 +219,80 @@ export const submissionRepo = {
         throw new Error(
           error?.message ?? "Failed to initialize submission draft in database."
         );
+      }
+
+      // Encrypt optional citizen GPS coordinates with AES-256-GCM and hash device/IP
+      // with per-election keyed HMAC before writing to private_security.submission_location.
+      const locKey = process.env.LOCATION_ENCRYPTION_KEY;
+      const hmacSecret = process.env.DEVICE_HMAC_SECRET_2027;
+      const hasGps =
+        Boolean(locKey) &&
+        input.gpsCoordinates &&
+        Number.isFinite(input.gpsCoordinates.lat) &&
+        Number.isFinite(input.gpsCoordinates.lng);
+      const hasMeta =
+        Boolean(hmacSecret) &&
+        Boolean(
+          input.requestMetadata?.userAgent || input.requestMetadata?.clientIp
+        );
+
+      if (hasGps || hasMeta) {
+        try {
+          const encrypted =
+            hasGps && locKey && input.gpsCoordinates
+              ? encryptPrivateLocationPayload(
+                  {
+                    lat: input.gpsCoordinates.lat,
+                    lng: input.gpsCoordinates.lng,
+                    accuracyMeters: input.gpsCoordinates.accuracyMeters ?? null,
+                    capturedAt: now,
+                  },
+                  locKey,
+                  process.env.LOCATION_ENCRYPTION_KEY_ID || "v1-aes256gcm-2027"
+                )
+              : null;
+
+          const deviceHash =
+            hmacSecret && input.requestMetadata?.userAgent
+              ? computePerElectionHmac(
+                  input.requestMetadata.userAgent,
+                  "device",
+                  hmacSecret
+                )
+              : null;
+          const ipHash =
+            hmacSecret && input.requestMetadata?.clientIp
+              ? computePerElectionHmac(
+                  input.requestMetadata.clientIp,
+                  "ip_asn",
+                  hmacSecret
+                )
+              : null;
+
+          const { error: rpcErr } = await admin.rpc(
+            "record_private_submission_location",
+            {
+              p_submission_id: inserted.id,
+              p_gps_encrypted: encrypted?.byteaHex ?? null,
+              p_encryption_key_id: encrypted?.keyId ?? null,
+              p_accuracy_meters: input.gpsCoordinates?.accuracyMeters ?? null,
+              p_device_fingerprint_hash: deviceHash,
+              p_ip_asn_hash: ipHash,
+              p_consent_text_version: input.consentVersion ?? null,
+            }
+          );
+          if (rpcErr) {
+            console.warn(
+              "[submission-repo] Private location RPC skipped:",
+              rpcErr.message
+            );
+          }
+        } catch (cryptoErr) {
+          console.warn(
+            "[submission-repo] Private location encryption skipped:",
+            cryptoErr
+          );
+        }
       }
 
       return {

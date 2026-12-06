@@ -474,34 +474,65 @@ export const authRepo = {
     return { redirectUrl: `${origin}${nextPath}` };
   },
 
-  async verifyContactOtp(code: string): Promise<AuthenticatedCitizen> {
+  async verifyContactOtp(
+    code: string,
+    contact?: { email?: string | null; phone?: string | null }
+  ): Promise<{
+    verified: boolean;
+    hasSession: boolean;
+    citizen: AuthenticatedCitizen | null;
+  }> {
     const trimmed = code.trim();
     if (!trimmed) throw new Error("Enter your 6-digit verification code.");
 
     if (isSupabaseConfigured()) {
       const citizen = await this.getCurrentCitizen();
-      if (!citizen) throw new Error("Sign in first to verify your contact.");
       const supabase = await createSupabaseServerClient();
 
-      if (citizen.user.phone && !citizen.user.phoneVerifiedAt) {
+      const targetPhone =
+        (citizen?.user.phone && !citizen.user.phoneVerifiedAt
+          ? citizen.user.phone
+          : null) ||
+        contact?.phone?.trim() ||
+        null;
+      const targetEmail =
+        citizen?.user.email || contact?.email?.trim().toLowerCase() || null;
+
+      if (!targetPhone && !targetEmail) {
+        throw new Error(
+          "Enter the email address or phone number you registered with to verify your code."
+        );
+      }
+
+      if (targetPhone && !targetEmail) {
         const { error } = await supabase.auth.verifyOtp({
-          phone: citizen.user.phone,
+          phone: targetPhone,
           token: trimmed,
           type: "sms",
         });
         if (error) throw new Error(error.message);
-      } else if (citizen.user.email) {
+      } else if (targetEmail) {
         const { error } = await supabase.auth.verifyOtp({
-          email: citizen.user.email,
+          email: targetEmail,
           token: trimmed,
           type: "signup",
         });
-        if (error) throw new Error(error.message);
+        if (error) {
+          const { error: fallbackErr } = await supabase.auth.verifyOtp({
+            email: targetEmail,
+            token: trimmed,
+            type: "email",
+          });
+          if (fallbackErr) throw new Error(error.message);
+        }
       }
 
       const refreshed = await this.getCurrentCitizen();
-      if (!refreshed) throw new Error("Unable to reload verified profile.");
-      return refreshed;
+      return {
+        verified: true,
+        hasSession: Boolean(refreshed),
+        citizen: refreshed,
+      };
     }
 
     const cookieStore = await cookies();
@@ -538,10 +569,14 @@ export const authRepo = {
 
     const hydrated = hydrateSavedUnits(found.savedPollingUnits);
     return {
-      user: found.account,
-      profile: found.profile,
-      savedPollingUnits: hydrated,
-      primaryPollingUnit: hydrated.find((u) => u.isPrimary) ?? hydrated[0] ?? null,
+      verified: true,
+      hasSession: true,
+      citizen: {
+        user: found.account,
+        profile: found.profile,
+        savedPollingUnits: hydrated,
+        primaryPollingUnit: hydrated.find((u) => u.isPrimary) ?? hydrated[0] ?? null,
+      },
     };
   },
 

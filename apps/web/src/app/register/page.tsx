@@ -31,8 +31,12 @@ export default function RegisterPage() {
         throw new Error(json?.error ?? "Registration failed.");
       }
 
-      const otpHint = json?.meta?.devOtpHint ? "?dev_otp=123456" : "";
-      router.push(`/verify${otpHint}`);
+      const params = new URLSearchParams();
+      if (email.trim()) params.set("email", email.trim().toLowerCase());
+      if (phone.trim()) params.set("phone", phone.trim());
+      if (json?.meta?.devOtpHint) params.set("dev_otp", "123456");
+      const qs = params.toString();
+      router.push(`/verify${qs ? `?${qs}` : ""}`);
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Registration failed.");

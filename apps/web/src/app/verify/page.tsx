@@ -9,29 +9,47 @@ function VerifyOtpInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const devOtp = searchParams.get("dev_otp");
+  const initialEmail = searchParams.get("email") ?? "";
+  const initialPhone = searchParams.get("phone") ?? "";
 
+  const [email, setEmail] = useState(initialEmail);
   const [code, setCode] = useState(devOtp ?? "");
   const [loading, setLoading] = useState(false);
+  const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   async function handleVerify(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
     setError(null);
+    setSuccessMsg(null);
 
     try {
       const res = await fetch("/api/v1/auth/verify", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code }),
+        body: JSON.stringify({
+          code,
+          email: email.trim() || undefined,
+          phone: initialPhone.trim() || undefined,
+        }),
       });
       const json = await res.json();
       if (!res.ok) {
         throw new Error(json?.error ?? "Verification failed.");
       }
 
-      router.push("/onboarding");
-      router.refresh();
+      const hasSession = Boolean(json?.meta?.hasSession);
+      setSuccessMsg(
+        hasSession
+          ? "Verification successful! Redirecting to Polling Unit setup..."
+          : "Verification successful! Redirecting you to Sign In..."
+      );
+
+      setTimeout(() => {
+        router.push(hasSession ? "/onboarding" : "/login?verified=1");
+        router.refresh();
+      }, 1200);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Verification failed.");
       setLoading(false);
@@ -50,6 +68,16 @@ function VerifyOtpInner() {
         </div>
       )}
 
+      {successMsg && (
+        <div
+          role="status"
+          className="mb-5 flex items-start gap-2 rounded-ledger border border-vt-green bg-vt-flag/30 p-3 font-mono text-xs uppercase tracking-[1.3px] text-vt-hover"
+        >
+          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-vt-green" />
+          <span>{successMsg}</span>
+        </div>
+      )}
+
       {error && (
         <div
           role="alert"
@@ -61,6 +89,26 @@ function VerifyOtpInner() {
       )}
 
       <form onSubmit={handleVerify} className="space-y-4">
+        {!initialPhone && (
+          <div>
+            <label
+              htmlFor="otp-email"
+              className="vt-mono-label mb-1.5 block text-vt-secondary"
+            >
+              REGISTERED EMAIL ADDRESS
+            </label>
+            <input
+              id="otp-email"
+              type="email"
+              required={!initialPhone}
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="you@example.com"
+              className="vt-input w-full"
+            />
+          </div>
+        )}
+
         <div>
           <label
             htmlFor="otp-code"
@@ -83,19 +131,23 @@ function VerifyOtpInner() {
 
         <button
           type="submit"
-          disabled={loading}
+          disabled={loading || Boolean(successMsg)}
           className="vt-btn-primary w-full disabled:opacity-60"
         >
-          {loading ? "VERIFYING..." : "VERIFY & CONTINUE TO POLLING UNIT SETUP"}
+          {loading
+            ? "VERIFYING..."
+            : successMsg
+            ? "VERIFIED! REDIRECTING..."
+            : "VERIFY ACCOUNT"}
         </button>
       </form>
 
       <div className="mt-5 text-center">
         <Link
-          href="/onboarding"
+          href="/login"
           className="vt-link font-mono text-[11px] uppercase tracking-[1.4px] text-vt-secondary"
         >
-          SKIP FOR NOW & SELECT DEFAULT POLLING UNIT →
+          ALREADY VERIFIED? SIGN IN →
         </Link>
       </div>
     </div>

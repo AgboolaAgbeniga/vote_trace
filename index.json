@@ -3,7 +3,7 @@
     "name": "VoteTrace Nigeria",
     "category": "AI-Powered Electoral Transparency and Citizen Reporting Infrastructure",
     "targetElectionCycle": "2027 Nigerian General Elections",
-    "status": "phase_5_public_dashboard_and_map_implemented",
+    "status": "phase_6_official_inec_ingestion_and_discrepancy_engine_implemented",
     "supabaseConnection": "live_ovh_self_hosted_supabase_connected",
     "scheduleWeeks": 15,
     "stack": {
@@ -54,7 +54,9 @@
   "scripts": {
     "taskLogger": "scripts/task-logger.mjs",
     "dbBootstrap": "packages/db/scripts/migrate-and-seed.mjs",
-    "dbImportFullInec": "packages/db/scripts/import-full-inec.mjs"
+    "dbMigrateOnly": "packages/db/scripts/migrate-and-seed.mjs --migrate-only",
+    "dbImportFullInec": "packages/db/scripts/import-full-inec.mjs",
+    "dbImportOfficialResults": "packages/db/scripts/import-official-results.mjs"
   },
   "workspaces": {
     "web": "apps/web",
@@ -74,6 +76,10 @@
     "profilePage": "apps/web/src/app/profile/page.tsx",
     "submitPage": "apps/web/src/app/submit/page.tsx",
     "submissionReceiptPage": "apps/web/src/app/submissions/[slug]/page.tsx",
+    "discrepanciesPage": "apps/web/src/app/discrepancies/page.tsx",
+    "discrepancyDetailPage": "apps/web/src/app/discrepancies/[id]/page.tsx",
+    "reconciliationEngine": "packages/shared/src/reconciliation-engine.ts",
+    "reconciliationRepository": "apps/web/src/lib/reconciliation-repo.ts",
     "reportingLocationSwitcher": "apps/web/src/components/reporting-location-switcher.tsx",
     "submissionRepository": "apps/web/src/lib/submission-repo.ts",
     "evidenceStorageAdapter": "apps/web/src/lib/evidence-storage.ts",
@@ -89,7 +95,10 @@
   "migrations": [
     "packages/db/migrations/0001_votetrace_core.sql",
     "packages/db/migrations/0002_hardening.sql",
-    "packages/db/migrations/0003_retention_and_holds.sql"
+    "packages/db/migrations/0003_retention_and_holds.sql",
+    "packages/db/migrations/0004_vote_source_transcription.sql",
+    "packages/db/migrations/0005_phase4_foundations.sql",
+    "packages/db/migrations/0006_phase6_reconciliation.sql"
   ],
   "phases": {
     "phase_0": "COMPLETED — Product Discovery, Architecture, DB/API/AI/Security Specs & DESIGN.md",
@@ -98,8 +107,8 @@
     "phase_3": "COMPLETED - Election Result Reporting Engine Core MVP (/submit, /submissions/[slug], IndexedDB outbox, WebCrypto SHA-256, 5 /api/v1/submissions endpoints)",
     "phase_4": "COMPLETED - Verification Without AI (blind double-entry transcription, R1-R10 rules, sharp WebP + DCT pHash, independence-weighted consensus, /review portal, hardened INEC PDF/CSV ingester, 0004-0005 migrations)",
     "phase_5": "COMPLETED - Public Election Dashboard (/dashboard), 5-tier Hierarchy Drill-Downs, Polling-Unit Detail & Evidence Bundle (/results/polling-unit/[id]), Interactive MapLibre GL + OSM Map (/map), and 4 /api/v1/results/* APIs",
-    "phase_6": "NEXT - Official INEC Ingestion & Multi-Level Discrepancy Engine",
-    "phase_7": "PENDING — Grounded Conversational AI Election Assistant & Analytics",
+    "phase_6": "COMPLETED - Official INEC Ingestion (EC8A-EC8E), Deterministic Multi-Level Reconciliation Engine, Immutable Discrepancy Reports (0006), RBAC Investigation Panel & Public Discrepancy Explorer (/discrepancies & /discrepancies/[id])",
+    "phase_7": "NEXT - Grounded Conversational AI Election Assistant & Analytics",
     "phase_8": "PENDING — Security Hardening, Performance/Queue Load Testing & Independent Audit",
     "phase_9": "PENDING — Pilot Deployment, Nationwide Rollout & Election-Day Command Centre"
   },
@@ -129,7 +138,11 @@
     "GET /api/v1/elections/[id]/parties",
     "GET /api/v1/elections/[id]/candidates?include_history=",
     "GET /api/v1/parties?q=",
-    "GET /api/v1/candidates?category=&party_id=&state_id=&include_history=&q="
+    "GET /api/v1/candidates?category=&party_id=&state_id=&include_history=&q=",
+    "GET /api/v1/discrepancies?election_id=&state_id=&level=&status=&category=",
+    "GET /api/v1/discrepancies/[id]",
+    "PATCH /api/v1/discrepancies/[id]",
+    "POST /api/v1/official-results"
   ],
   "dataShape": {
     "coreEntities22": [

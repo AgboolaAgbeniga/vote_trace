@@ -125,41 +125,107 @@ export default async function PollingUnitDetailPage({
               OFFICIAL INEC PUBLISHED RECORD (SEPARATE FROM CITIZEN REPORTS)
             </span>
             {detail.officialInecRecord.available ? (
-              <dl className="mt-4 grid grid-cols-2 gap-3 font-mono text-xs">
-                <div>
-                  <dt className="text-vt-secondary">ACCREDITED</dt>
-                  <dd className="text-vt-white tabular-nums">
-                    {detail.officialInecRecord.accreditedVoters ?? "N/A"}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-vt-secondary">VALID VOTES</dt>
-                  <dd className="text-vt-white tabular-nums">
-                    {detail.officialInecRecord.totalValidVotes ?? "N/A"}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-vt-secondary">REJECTED</dt>
-                  <dd className="text-vt-white tabular-nums">
-                    {detail.officialInecRecord.rejectedVotes ?? "N/A"}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-vt-secondary">TOTAL CAST</dt>
-                  <dd className="text-vt-white tabular-nums">
-                    {detail.officialInecRecord.totalVotesCast ?? "N/A"}
-                  </dd>
-                </div>
-              </dl>
+              <div className="mt-4 space-y-4">
+                <dl className="grid grid-cols-2 gap-3 font-mono text-xs">
+                  <div>
+                    <dt className="text-vt-secondary">ACCREDITED</dt>
+                    <dd className="text-vt-white tabular-nums">
+                      {detail.officialInecRecord.accreditedVoters ?? "N/A"}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-vt-secondary">VALID VOTES</dt>
+                    <dd className="text-vt-white tabular-nums">
+                      {detail.officialInecRecord.totalValidVotes ?? "N/A"}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-vt-secondary">REJECTED</dt>
+                    <dd className="text-vt-white tabular-nums">
+                      {detail.officialInecRecord.rejectedVotes ?? "N/A"}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-vt-secondary">TOTAL CAST</dt>
+                    <dd className="text-vt-white tabular-nums">
+                      {detail.officialInecRecord.totalVotesCast ?? "N/A"}
+                    </dd>
+                  </div>
+                </dl>
+
+                {detail.officialInecRecord.partyVotes.length > 0 && (
+                  <div className="flex flex-wrap gap-2 border-t border-vt-frame pt-3">
+                    {detail.officialInecRecord.partyVotes.map((pv) => (
+                      <span
+                        key={pv.partyId}
+                        className="rounded border border-vt-flag bg-vt-slate/40 px-2.5 py-1 font-mono text-xs text-vt-white tabular-nums"
+                      >
+                        {pv.acronym}: <strong>{pv.votes}</strong>
+                      </span>
+                    ))}
+                  </div>
+                )}
+
+                <p className="font-mono text-[11px] text-vt-secondary">
+                  Version v{detail.officialInecRecord.documentVersion ?? 1}
+                  {detail.officialInecRecord.sourceDocumentUrl ? (
+                    <>
+                      {" "}
+                      |{" "}
+                      <a
+                        href={detail.officialInecRecord.sourceDocumentUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="text-vt-green underline"
+                      >
+                        Official Source Document
+                      </a>
+                    </>
+                  ) : null}
+                </p>
+              </div>
             ) : (
               <p className="mt-3 font-sans text-sm text-vt-muted">
-                Awaiting Official INEC Publication for this polling unit. Official
-                INEC results will be ingested and reconciled in Phase 6 without
-                altering citizen records.
+                Awaiting Official INEC Publication for this polling unit. When
+                official INEC results are ingested, they are reconciled
+                deterministically without altering citizen records.
               </p>
             )}
           </section>
         </div>
+
+        {/* Linked Discrepancy Reports */}
+        {detail.discrepancies.length > 0 && (
+          <section className="rounded-feature border border-vt-amber/70 bg-vt-canvas p-6">
+            <span className="vt-mono-label text-vt-amber">
+              RECONCILIATION DISCREPANCY REPORTS ({detail.discrepancies.length})
+            </span>
+            <div className="mt-4 space-y-3">
+              {detail.discrepancies.map((d) => (
+                <div
+                  key={d.id}
+                  className="rounded-tile border border-vt-frame bg-vt-slate/40 p-4"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
+                    <Link
+                      href={`/discrepancies/${encodeURIComponent(d.discrepancyCode)}`}
+                      className="font-bold text-vt-green hover:underline"
+                    >
+                      {d.discrepancyCode}
+                    </Link>
+                    <span className="text-vt-amber uppercase">
+                      {d.discrepancyCategory.replaceAll("_", " ")} |{" "}
+                      {d.humanReviewStatus.replaceAll("_", " ")}
+                    </span>
+                  </div>
+                  <p className="mt-2 font-sans text-sm text-vt-white">
+                    {d.factualSummary}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* Confirmed Submissions Timeline */}
         <section className="rounded-feature border border-vt-white bg-vt-canvas p-6 lg:p-8">

@@ -142,13 +142,31 @@ export interface PollingUnitDetailResult {
   consensus: ConsensusResult | null;
   officialInecRecord: {
     available: boolean;
+    electionId: string | null;
+    documentVersion: number | null;
     sourceDocumentUrl: string | null;
+    documentSha256: string | null;
     publishedAt: string | null;
     accreditedVoters: number | null;
     totalValidVotes: number | null;
     rejectedVotes: number | null;
     totalVotesCast: number | null;
+    partyVotes: Array<{
+      partyId: number;
+      acronym: string;
+      votes: number;
+    }>;
   };
+  discrepancies: Array<{
+    id: string;
+    discrepancyCode: string;
+    electionId: string;
+    comparisonLevel: string;
+    discrepancyCategory: string;
+    humanReviewStatus: string;
+    factualSummary: string;
+    detectedAt: string;
+  }>;
   submissions: Array<{
     id: string;
     evidenceReferenceNo: string;
@@ -632,13 +650,18 @@ export const resultsRepo = {
         consensus: null,
         officialInecRecord: {
           available: false,
+          electionId: null,
+          documentVersion: null,
           sourceDocumentUrl: null,
+          documentSha256: null,
           publishedAt: null,
           accreditedVoters: null,
           totalValidVotes: null,
           rejectedVotes: null,
           totalVotesCast: null,
+          partyVotes: [],
         },
+        discrepancies: [],
         submissions: [],
       };
     }
@@ -658,28 +681,57 @@ export const resultsRepo = {
       subQuery = subQuery.eq("election_id", electionId);
     }
 
+    let verQuery = admin
+      .from("verification_records")
+      .select("decision, consensus_report, created_at")
+      .eq("polling_unit_id", pu.id)
+      .order("created_at", { ascending: false })
+      .limit(1);
+
+    let officialQuery = admin
+      .from("official_inec_results")
+      .select("*")
+      .eq("polling_unit_id", pu.id)
+      .order("document_version", { ascending: false })
+      .limit(1);
+
+    let discQuery = admin
+      .from("discrepancy_reports")
+      .select(
+        "id, discrepancy_code, election_id, comparison_level, discrepancy_category, human_review_status, ai_explanation, detected_at"
+      )
+      .eq("polling_unit_id", pu.id)
+      .order("detected_at", { ascending: false })
+      .limit(20);
+
+    if (electionId && UUID_REGEX.test(electionId)) {
+      verQuery = verQuery.eq("election_id", electionId);
+      officialQuery = officialQuery.eq("election_id", electionId);
+      discQuery = discQuery.eq("election_id", electionId);
+    }
+
     const [
       { data: subRows },
       { data: verRows },
-      { data: officialRow },
+      { data: officialRows },
+      { data: discRows },
       allParties,
     ] = await Promise.all([
       subQuery,
-      admin
-        .from("verification_records")
-        .select("decision, consensus_report, created_at")
-        .eq("polling_unit_id", pu.id)
-        .order("created_at", { ascending: false })
-        .limit(1),
-      admin
-        .from("official_inec_results")
-        .select("*")
-        .eq("polling_unit_id", pu.id)
-        .order("document_version", { ascending: false })
-        .limit(1)
-        .maybeSingle(),
+      verQuery,
+      officialQuery,
+      discQuery,
       electoralRepo.getPoliticalPartiesLive(),
     ]);
+
+    const officialRow = officialRows?.[0] ?? null;
+    const { data: officialVoteRows } = officialRow
+      ? await admin
+          .from("party_vote_records")
+          .select("political_party_id, votes_numeric")
+          .eq("official_result_id", officialRow.id)
+          .eq("source", "OFFICIAL_INEC")
+      : { data: [] };
 
     const partyById = new Map(allParties.map((p) => [p.id, p]));
     const subIds = (subRows ?? []).map((s) => s.id);
@@ -809,22 +861,46 @@ export const resultsRepo = {
       officialInecRecord: officialRow
         ? {
             available: true,
+            electionId: officialRow.election_id ?? null,
+            documentVersion: officialRow.document_version ?? 1,
             sourceDocumentUrl: officialRow.source_document_url ?? null,
+            documentSha256: officialRow.document_sha256 ?? null,
             publishedAt: officialRow.published_at ?? null,
             accreditedVoters: officialRow.accredited_voters ?? null,
             totalValidVotes: officialRow.total_valid_votes ?? null,
             rejectedVotes: officialRow.rejected_votes ?? null,
             totalVotesCast: officialRow.total_votes_cast ?? null,
+            partyVotes: (officialVoteRows ?? []).map((v) => ({
+              partyId: v.political_party_id,
+              acronym:
+                partyById.get(v.political_party_id)?.acronym ??
+                `P${v.political_party_id}`,
+              votes: v.votes_numeric,
+            })),
           }
         : {
             available: false,
+            electionId: null,
+            documentVersion: null,
             sourceDocumentUrl: null,
+            documentSha256: null,
             publishedAt: null,
             accreditedVoters: null,
             totalValidVotes: null,
             rejectedVotes: null,
             totalVotesCast: null,
+            partyVotes: [],
           },
+      discrepancies: (discRows ?? []).map((d) => ({
+        id: d.id,
+        discrepancyCode: d.discrepancy_code,
+        electionId: d.election_id,
+        comparisonLevel: d.comparison_level,
+        discrepancyCategory: d.discrepancy_category,
+        humanReviewStatus: d.human_review_status,
+        factualSummary: d.ai_explanation,
+        detectedAt: d.detected_at,
+      })),
       submissions,
     };
   },
@@ -850,6 +926,7 @@ export const resultsRepo = {
       verificationState: detail.verificationState,
       consensus: detail.consensus,
       officialInecRecord: detail.officialInecRecord,
+      discrepancies: detail.discrepancies,
       submissions: detail.submissions.map((s) => ({
         ...s,
         // Strip ephemeral signed URLs from the deterministic hashable bundle

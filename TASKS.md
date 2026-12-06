@@ -27,6 +27,7 @@
 | 2026-12-05 | Phase 1 / 3 (Full 176,846 INEC Geography) | `1ee9d39` | Added nigeria-inec-geo (MIT) verified 37-State / 774-LGA / 8,809-Ward / 176,846-PU bulk Postgres importer (pnpm.cmd db:import-inec) and wired live Supabase PostgreSQL geography queries across electoral-repo.ts, 5 /api/v1 geography routes, auth-repo.ts, and submission-repo.ts | Completed & verified (typecheck + 10/10 tests) |
 | 2026-12-05 | Phase 4 (No-AI Verification & INEC PDF Ingester) | `3235d5c` | Implemented migrations 0004-0005, dual-sync db:grant-role, constituency importer, hardened official INEC PDF/CSV ingester (9 pytest passing), sharp WebP + DCT pHash derivative processing via after(), deterministic R1-R10 rules, blind double-entry transcription resolver, independence-weighted consensus, RBAC /review portal, 6 verification/review API routes, receipt verification display, and removed overstated AI copy | Completed & verified (typecheck, 15/15 web tests, 9/9 pytest, next build) |
 | 2026-12-05 | Phase 5 (Dashboard, Drill-Downs, Map & Lossless Ticket Dedupe) | `77cc786` | Fixed INEC PDF watermark/state bugs recovering 18/18 Presidential & 445/445 Governorship paired tickets with zero-loss deduplication, implemented 4 /api/v1/results/* APIs + downloadable SHA-256 evidence bundle, /dashboard 5-tier drill-downs, /results/polling-unit/[id] dossier, and interactive MapLibre GL + OSM /map | Completed & verified (typecheck, 17/17 web tests, 10/10 pytest, next build) |
+| 2026-12-06 | Phase 6 (Official INEC Ingestion & Discrepancy Engine) | `a60bd15` | Implemented migration 0006 (immutability triggers, append-only investigation_history guard, NULL-safe partial unique indexes, RLS), --migrate-only db:migrate script, deterministic reconciliation-engine.ts, paginated bidirectional reconciliation-repo.ts, 3 /api/v1/discrepancies & /official-results endpoints, db:import-official-results CLI, election-scoped PU dossier hydration, /discrepancies explorer, /discrepancies/[id] dossier with inline RBAC investigation panel, and 6 Phase 6 unit tests | typecheck, 23/23 web tests, next build (39 routes) pass |
 <!-- TASK_LOG_END -->
 
 ---
@@ -127,10 +128,10 @@
 - [x] Implement downloadable Polling-Unit Evidence Package (`?format=evidence_bundle` self-verifying JSON + `SHA-256` integrity manifest + Evidence Act s.84 statement).
 
 ### Phase 6: Official INEC Ingestion & Discrepancy Detection (Week 12)
-- [ ] Build compliant official document ingestion service for INEC Polling-Unit (`EC8A`) and Ward/LGA/State/National collation records (`EC8B`-`EC8E`) with document version tracking.
-- [ ] Implement multi-tier reconciliation engine comparing citizen evidence against official records across PU, Ward, LGA, State, and National levels.
-- [ ] Generate structured `discrepancy_reports` (`DSC-2027-...`) with party-by-party deltas and strictly neutral factual `ai_explanation` (never alleging fraud).
-- [ ] Build Public Discrepancy Explorer (`/discrepancies` and `/discrepancies/[id]`) + `GET /api/v1/discrepancies`.
+- [x] Build compliant official document ingestion service for INEC Polling-Unit (`EC8A`) and Ward/LGA/State/National collation records (`EC8B`-`EC8E`) with document version tracking (`0006_phase6_reconciliation.sql`, `POST /api/v1/official-results`, `pnpm.cmd db:import-official-results`, and `pnpm.cmd db:migrate` `--migrate-only`).
+- [x] Implement multi-tier deterministic reconciliation engine (`reconciliation-engine.ts` + `reconciliation-repo.ts` + bidirectional `verification-repo.ts` hooks) comparing qualified citizen evidence against official records across PU, Ward, LGA, State, and National levels with completeness-aware roll-up checks and PostgREST pagination.
+- [x] Generate immutable structured `discrepancy_reports` (`DSC-2027-...`) with party-by-party signed deltas, append-only `investigation_history`, DB immutability triggers, and strictly neutral factual explanations (never alleging fraud).
+- [x] Build Public Discrepancy Explorer (`/discrepancies` and `/discrepancies/[id]` with inline RBAC Investigation Panel) + `GET /api/v1/discrepancies` + `GET/PATCH /api/v1/discrepancies/[id]` + election-scoped PU Dossier integration.
 
 ### Phase 7: Grounded AI Election Assistant & Analytics (Week 13)
 - [ ] Build read-only analytical SQL/tool functions for coverage, candidate lookups, conflicting PUs, missing evidence uploads, and citizen-vs-INEC comparisons.

@@ -62,6 +62,7 @@ loadEnvFile(path.join(repoRoot, "apps/web/.env.local"));
 loadEnvFile(path.join(repoRoot, ".env"));
 
 const isDryRun = process.argv.includes("--dry-run") || !process.env.DATABASE_URL;
+const isMigrateOnly = process.argv.includes("--migrate-only");
 
 async function main() {
   console.log("==================================================================");
@@ -183,6 +184,9 @@ async function main() {
       }
     }
 
+    if (isMigrateOnly) {
+      console.log("  [SKIP] --migrate-only passed: skipping sample seed dataset.");
+    } else {
     console.log("  [SEED] Upserting Phase 1 INEC master reference tables (batched)...");
     await client.query("BEGIN");
     try {
@@ -443,6 +447,7 @@ async function main() {
     } catch (err) {
       await client.query("ROLLBACK").catch(() => {});
       throw err;
+    }
     }
 
     // Print live row-count verification in one round-trip

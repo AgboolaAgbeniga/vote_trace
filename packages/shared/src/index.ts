@@ -425,6 +425,32 @@ export {
   type ConsensusResult,
 } from "./verification-rules";
 
+export {
+  DB_COLLATION_LEVELS,
+  DB_COMPARISON_LEVELS,
+  DB_DISCREPANCY_CATEGORIES,
+  DB_DISCREPANCY_REVIEW_STATUSES,
+  DISCREPANCY_CATEGORY_PRECEDENCE,
+  formatSignedDelta,
+  pickPrimaryCategory,
+  reconcilePollingUnitRecord,
+  reconcileCollationRollup,
+  type CollationLevel,
+  type ComparisonLevel,
+  type DiscrepancyCategory,
+  type DiscrepancyReviewStatus,
+  type ReconciliationPartyVote,
+  type ReconciliationTally,
+  type PartyDeltaEntry,
+  type SummaryMetricField,
+  type SummaryDeltaEntry,
+  type PollingUnitReconciliationInput,
+  type PollingUnitReconciliationResult,
+  type CollationRollupReconciliationInput,
+  type RollupCoverageStatus,
+  type CollationRollupReconciliationResult,
+} from "./reconciliation-engine";
+
 export type SubmissionStatus = import("./verification-rules").DbSubmissionStatus;
 
 export interface PartyVoteInput {

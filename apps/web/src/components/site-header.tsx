@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 
 const NAV_ITEMS = [
   { href: "/dashboard", label: "DASHBOARD" },
+  { href: "/discrepancies", label: "DISCREPANCIES" },
   { href: "/map", label: "MAP" },
   { href: "/polling-units", label: "POLLING UNITS" },
   { href: "/parties", label: "PARTIES" },
@@ -88,7 +89,7 @@ export function SiteHeader() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`py-2 font-mono text-xs font-bold uppercase tracking-[1.5px] transition-colors duration-150 hover:text-vt-hover ${
+                  className={`whitespace-nowrap py-2 font-mono text-xs font-bold uppercase tracking-[1.5px] transition-colors duration-150 hover:text-vt-hover ${
                     active
                       ? "text-vt-green shadow-[inset_0_-1px_0_0_#2ED47A]"
                       : "text-vt-white"
@@ -104,7 +105,7 @@ export function SiteHeader() {
               ) && (
                 <Link
                   href="/review"
-                  className={`py-2 font-mono text-xs font-bold uppercase tracking-[1.5px] transition-colors duration-150 hover:text-vt-hover ${
+                  className={`whitespace-nowrap py-2 font-mono text-xs font-bold uppercase tracking-[1.5px] transition-colors duration-150 hover:text-vt-hover ${
                     pathname.startsWith("/review")
                       ? "text-vt-green shadow-[inset_0_-1px_0_0_#2ED47A]"
                       : "text-vt-green"

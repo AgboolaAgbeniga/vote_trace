@@ -12,9 +12,11 @@
     "tasks:status": "node scripts/task-logger.mjs status",
     "tasks:log": "node scripts/task-logger.mjs log",
     "db:bootstrap": "node packages/db/scripts/migrate-and-seed.mjs",
+    "db:migrate": "node packages/db/scripts/migrate-and-seed.mjs --migrate-only",
     "db:import-inec": "node packages/db/scripts/import-full-inec.mjs",
     "db:import-constituencies": "node packages/db/scripts/import-constituencies.mjs",
     "db:import-candidates": "node packages/db/scripts/import-inec-extracted.mjs",
+    "db:import-official-results": "node packages/db/scripts/import-official-results.mjs",
     "db:dedupe-tickets": "node packages/db/scripts/dedupe-paired-tickets.mjs",
     "db:grant-role": "node packages/db/scripts/grant-role.mjs"
   },

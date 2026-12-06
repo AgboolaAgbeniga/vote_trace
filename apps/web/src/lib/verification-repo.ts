@@ -20,6 +20,7 @@ import {
 import { electoralRepo } from "@/lib/electoral-repo";
 import { processEvidenceDocument } from "@/lib/evidence-processing";
 import { evidenceStorage } from "@/lib/evidence-storage";
+import { reconciliationRepo } from "@/lib/reconciliation-repo";
 import {
   createSupabaseAdminClient,
   isSupabaseServiceRoleConfigured,
@@ -275,17 +276,40 @@ export const verificationRepo = {
     if (!subs || subs.length === 0) return null;
 
     const subIds = subs.map((s) => s.id);
-    const [{ data: docs }, { data: votes }] = await Promise.all([
-      admin
-        .from("result_documents")
-        .select("submission_id, perceptual_hash")
-        .in("submission_id", subIds),
-      admin
-        .from("party_vote_records")
-        .select("submission_id, source, political_party_id, votes_numeric")
-        .in("submission_id", subIds)
-        .in("source", ["VERIFIED_TRANSCRIPTION", "MANUAL_ENTRY"]),
-    ]);
+    const [{ data: docs }, { data: votes }, { data: extractedRows }] =
+      await Promise.all([
+        admin
+          .from("result_documents")
+          .select("submission_id, perceptual_hash")
+          .in("submission_id", subIds),
+        admin
+          .from("party_vote_records")
+          .select("submission_id, source, political_party_id, votes_numeric")
+          .in("submission_id", subIds)
+          .in("source", ["VERIFIED_TRANSCRIPTION", "MANUAL_ENTRY"]),
+        admin
+          .from("extracted_results")
+          .select(
+            "submission_id, accredited_voters, total_valid_votes, rejected_votes, total_votes_cast, created_at"
+          )
+          .in("submission_id", subIds)
+          .order("created_at", { ascending: false }),
+      ]);
+
+    const latestExtBySub = new Map<
+      string,
+      {
+        accredited_voters: number | null;
+        total_valid_votes: number | null;
+        rejected_votes: number | null;
+        total_votes_cast: number | null;
+      }
+    >();
+    for (const ext of extractedRows ?? []) {
+      if (!latestExtBySub.has(ext.submission_id)) {
+        latestExtBySub.set(ext.submission_id, ext);
+      }
+    }
 
     const inputs = subs.map((s) => {
       const subDocs = (docs ?? [])
@@ -298,6 +322,7 @@ export const verificationRepo = {
         (v) => v.submission_id === s.id && v.source === "MANUAL_ENTRY"
       );
       const bestVotes = verifiedVotes.length > 0 ? verifiedVotes : manualVotes;
+      const ext = latestExtBySub.get(s.id);
 
       return {
         submissionId: s.id,
@@ -308,10 +333,14 @@ export const verificationRepo = {
           bestVotes.length > 0
             ? {
                 puCode: null,
-                accreditedVoters: s.manual_accredited_voters,
-                totalValidVotes: s.manual_valid_votes,
-                rejectedVotes: s.manual_rejected_votes,
-                totalVotesCast: s.manual_total_votes_cast,
+                accreditedVoters:
+                  ext?.accredited_voters ?? s.manual_accredited_voters ?? null,
+                totalValidVotes:
+                  ext?.total_valid_votes ?? s.manual_valid_votes ?? null,
+                rejectedVotes:
+                  ext?.rejected_votes ?? s.manual_rejected_votes ?? null,
+                totalVotesCast:
+                  ext?.total_votes_cast ?? s.manual_total_votes_cast ?? null,
                 partyVotes: bestVotes.map((v) => ({
                   partyId: v.political_party_id,
                   votes: v.votes_numeric,
@@ -354,6 +383,11 @@ export const verificationRepo = {
             status: "PENDING",
           });
         }
+      }
+      if (consensus.decision === "CORROBORATED") {
+        await reconciliationRepo
+          .reconcilePollingUnitIfOfficialExists(electionId, pollingUnitId)
+          .catch(() => {});
       }
     }
 
@@ -941,6 +975,11 @@ export const verificationRepo = {
     });
 
     await this.recomputePollingUnitConsensus(sub.election_id, sub.polling_unit_id);
+    if (resolution.submissionStatus === "VERIFIED") {
+      await reconciliationRepo
+        .reconcilePollingUnitIfOfficialExists(sub.election_id, sub.polling_unit_id)
+        .catch(() => {});
+    }
     return resolution;
   },
 
@@ -1022,6 +1061,11 @@ export const verificationRepo = {
     });
 
     await this.recomputePollingUnitConsensus(sub.election_id, sub.polling_unit_id);
+    if (nextStatus === "VERIFIED") {
+      await reconciliationRepo
+        .reconcilePollingUnitIfOfficialExists(sub.election_id, sub.polling_unit_id)
+        .catch(() => {});
+    }
     return { submissionId: sub.id, status: nextStatus, decision: input.decision };
   },
 

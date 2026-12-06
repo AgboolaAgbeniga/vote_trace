@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { electoralRepo } from "@/lib/electoral-repo";
 import { resultsRepo } from "@/lib/results-repo";
 import { InecAttributionBanner } from "@/components/inec-attribution-banner";
@@ -36,6 +37,14 @@ export default async function DashboardPage({
           Citizen-reported records are displayed separately from official INEC
           publications. VoteTrace never projects or declares winners.
         </p>
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          <Link href="/assistant" className="vt-btn-outline">
+            OPEN GROUNDED ANALYTICS &amp; ASSISTANT
+          </Link>
+          <Link href="/discrepancies" className="vt-btn-secondary">
+            DISCREPANCY EXPLORER
+          </Link>
+        </div>
         <div className="mt-4">
           <InecAttributionBanner
             datasetLabel="electoral geography, party, and candidate reference data"

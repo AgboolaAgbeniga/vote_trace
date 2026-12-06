@@ -28,6 +28,7 @@
 | 2026-12-05 | Phase 4 (No-AI Verification & INEC PDF Ingester) | `3235d5c` | Implemented migrations 0004-0005, dual-sync db:grant-role, constituency importer, hardened official INEC PDF/CSV ingester (9 pytest passing), sharp WebP + DCT pHash derivative processing via after(), deterministic R1-R10 rules, blind double-entry transcription resolver, independence-weighted consensus, RBAC /review portal, 6 verification/review API routes, receipt verification display, and removed overstated AI copy | Completed & verified (typecheck, 15/15 web tests, 9/9 pytest, next build) |
 | 2026-12-05 | Phase 5 (Dashboard, Drill-Downs, Map & Lossless Ticket Dedupe) | `77cc786` | Fixed INEC PDF watermark/state bugs recovering 18/18 Presidential & 445/445 Governorship paired tickets with zero-loss deduplication, implemented 4 /api/v1/results/* APIs + downloadable SHA-256 evidence bundle, /dashboard 5-tier drill-downs, /results/polling-unit/[id] dossier, and interactive MapLibre GL + OSM /map | Completed & verified (typecheck, 17/17 web tests, 10/10 pytest, next build) |
 | 2026-12-06 | Phase 6 (Official INEC Ingestion & Discrepancy Engine) | `a60bd15` | Implemented migration 0006 (immutability triggers, append-only investigation_history guard, NULL-safe partial unique indexes, RLS), --migrate-only db:migrate script, deterministic reconciliation-engine.ts, paginated bidirectional reconciliation-repo.ts, 3 /api/v1/discrepancies & /official-results endpoints, db:import-official-results CLI, election-scoped PU dossier hydration, /discrepancies explorer, /discrepancies/[id] dossier with inline RBAC investigation panel, and 6 Phase 6 unit tests | typecheck, 23/23 web tests, next build (39 routes) pass |
+| 2026-12-06 | Phase 7 (Grounded Election Assistant & Civic Analytics) | `5f04616` | Implemented deterministic SQL-grounded assistant guardrails (assistant-guardrails.ts refusing winner projections, fraud allegations, and PII), 6 read-only zero-PII analytical tools (analytics-repo.ts), POST /api/v1/assistant/query, GET /api/v1/analytics/overview, /assistant console UI with mandatory completeness disclaimers and clickable citations, geopolitical-zone and 2027 INEC contest charts (analytics-charts.tsx), header/dashboard links, and 6 Phase 7 unit tests | typecheck, 29/29 web tests, next build (41 routes) pass |
 <!-- TASK_LOG_END -->
 
 ---
@@ -133,10 +134,10 @@
 - [x] Generate immutable structured `discrepancy_reports` (`DSC-2027-...`) with party-by-party signed deltas, append-only `investigation_history`, DB immutability triggers, and strictly neutral factual explanations (never alleging fraud).
 - [x] Build Public Discrepancy Explorer (`/discrepancies` and `/discrepancies/[id]` with inline RBAC Investigation Panel) + `GET /api/v1/discrepancies` + `GET/PATCH /api/v1/discrepancies/[id]` + election-scoped PU Dossier integration.
 
-### Phase 7: Grounded AI Election Assistant & Analytics (Week 13)
-- [ ] Build read-only analytical SQL/tool functions for coverage, candidate lookups, conflicting PUs, missing evidence uploads, and citizen-vs-INEC comparisons.
-- [ ] Implement `POST /api/v1/assistant/query` with mandatory record citations, missing/incomplete data disclaimers, and hard refusal on winner projections.
-- [ ] Build Conversational AI Election Assistant UI (`/assistant`) and State/LGA analytical charts.
+### Phase 7: Grounded Election Assistant & Civic Analytics (Week 13)
+- [x] Build read-only analytical SQL/tool functions (`analytics-repo.ts`: `get_national_coverage`, `get_state_lga_summary`, `get_candidates_by_election`, `list_conflicting_polling_units`, `compare_citizen_vs_inec`, `list_missing_evidence_pus`) and `GET /api/v1/analytics/overview`.
+- [x] Implement `POST /api/v1/assistant/query` and `packages/shared/src/assistant-guardrails.ts` with mandatory record citations, data completeness disclaimers, and deterministic hard refusal on winner projections, fraud allegations, and PII requests.
+- [x] Build Grounded Election Assistant UI (`/assistant`, `assistant-client.tsx`) and accessible Geopolitical Zone / Verification / Discrepancy / 2027 INEC Contest analytical charts (`analytics-charts.tsx`).
 
 ### Phase 8: Security, Performance & Independent Audit (Week 14)
 - [ ] Implement hourly Merkle root builder + RFC 3161 trusted timestamping + off-account `audit_events` checkpoint sync.

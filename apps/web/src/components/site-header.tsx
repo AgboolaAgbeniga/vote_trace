@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 const NAV_ITEMS = [
   { href: "/dashboard", label: "DASHBOARD" },
   { href: "/discrepancies", label: "DISCREPANCIES" },
+  { href: "/assistant", label: "ASSISTANT" },
   { href: "/map", label: "MAP" },
   { href: "/polling-units", label: "POLLING UNITS" },
   { href: "/parties", label: "PARTIES" },
@@ -78,7 +79,7 @@ export function SiteHeader() {
 
           <nav
             aria-label="Primary Navigation"
-            className="hidden items-center gap-5 lg:flex"
+            className="hidden items-center gap-3.5 xl:gap-5 lg:flex"
           >
             {NAV_ITEMS.map((item) => {
               const active =
@@ -89,7 +90,7 @@ export function SiteHeader() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`whitespace-nowrap py-2 font-mono text-xs font-bold uppercase tracking-[1.5px] transition-colors duration-150 hover:text-vt-hover ${
+                  className={`whitespace-nowrap py-2 font-mono text-[11px] xl:text-xs font-bold uppercase tracking-[1.3px] xl:tracking-[1.5px] transition-colors duration-150 hover:text-vt-hover ${
                     active
                       ? "text-vt-green shadow-[inset_0_-1px_0_0_#2ED47A]"
                       : "text-vt-white"

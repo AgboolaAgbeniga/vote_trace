@@ -23,7 +23,7 @@ venv/
 !.env.example
 .local-dev-store.json
 .local-evidence-vault/
-data/
+/data/
 apps/backend-ai/data/
 
 # Logs & OS

@@ -38,7 +38,7 @@
 ## 2. Infrastructure, Accounts & Credentials Setup Checklist (What Needs to Be Set Up)
 
 ### 2.1 Source Control & CI/CD Setup
-- [ ] **GitHub Remote Repository:** Re-authenticate GitHub CLI (`gh auth login -h github.com`), add remote `origin` (`git remote add origin <repo-url>`), and push `main`.
+- [x] **GitHub Remote Repository:** Connected `origin` (`https://github.com/AgboolaAgbeniga/vote_trace.git`) and pushed `main` (`8ac1bb6`).
 - [ ] **GitHub Branch Protection & Secrets:** Protect `main` branch and store CI/CD secrets (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `DATABASE_URL`, `OPENAI_API_KEY`, AWS S3 keys).
 - [x] **GitHub Actions Pipeline:** Configured automated PR/push workflow (`.github/workflows/ci.yml`) running migration dry-run, `pnpm typecheck`, `pnpm test`, `pnpm test:chaos`, `pnpm test:pilot`, `pnpm build`, and Python `pytest`.
 
@@ -46,7 +46,7 @@
 - [x] **Create Supabase Project:** Provision a Supabase PostgreSQL 16 project (deployed Self-Hosted Supabase on OVHcloud `VPS-2` via Dokploy).
 - [x] **Enable PostgreSQL Extensions:** Enable `postgis`, `pg_trgm`, `pgcrypto`, and `pg_cron` in the Supabase SQL Editor / Dashboard.
 - [x] **Apply Core Migrations:** Execute `0001_votetrace_core.sql`, `0002_hardening.sql`, and `0003_retention_and_holds.sql` in sequence and verify triggers + RLS policies.
-- [ ] **Load Official INEC Dataset into Supabase:** Run bulk ingestion loading full INEC polling-unit register (`176,846` rows with PostGIS points), `8,809` wards, `774` LGAs, `37` states, `18` parties, and constituencies (Phase 1 sample seed + all 37 states & 18 parties already loaded!).
+- [x] **Load Official INEC Dataset into Supabase:** Loaded all `37` States + FCT, `774` LGAs, `8,809` Wards, `176,846` Polling Units, `22` registered political parties, `103` official source documents, and `15,128` active 2027 candidacies into live OVHcloud Supabase (full `109 / 360 / 993` constituency delimitation tracked in Item #12).
 - [x] **Configure `.env.local`:** Populate `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, and `DATABASE_URL`.
 
 ### 2.3 Authentication Providers Setup (Phase 2)

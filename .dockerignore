@@ -1,0 +1,33 @@
+# Git & Editor
+.git
+.gitignore
+.vscode
+.idea
+
+# Dependencies & Build Caches
+node_modules
+**/node_modules
+.pnpm-store
+.next
+**/.next
+out
+dist
+coverage
+.turbo
+*.tsbuildinfo
+
+# Environment & Local Secrets
+.env
+.env.*
+!.env.example
+.local-dev-store.json
+.local-evidence-vault
+
+# Heavy Local Data & Python Artifacts
+data
+apps/backend-ai
+**/*.pdf
+**/*.zip
+**/*.log
+.DS_Store
+Thumbs.db

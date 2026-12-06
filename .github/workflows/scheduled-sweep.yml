@@ -1,0 +1,55 @@
+name: VoteTrace Scheduled Sweeper & Merkle Anchor
+
+on:
+  schedule:
+    # Run every hour at minute 15 (UTC)
+    - cron: "15 * * * *"
+  workflow_dispatch:
+
+jobs:
+  sweep:
+    name: Hourly Sweeper & Merkle Checkpoint Anchor
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate deployment URL secret
+        id: check_url
+        env:
+          PROD_APP_URL: ${{ secrets.PROD_APP_URL }}
+          INTERNAL_API_SECRET: ${{ secrets.INTERNAL_API_SECRET }}
+        run: |
+          if [ -z "$PROD_APP_URL" ]; then
+            if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+              echo "ERROR: PROD_APP_URL secret is not configured. Set it after deploying apps/web."
+              exit 1
+            fi
+            echo "PROD_APP_URL secret not yet configured; skipping scheduled run."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ -z "$INTERNAL_API_SECRET" ]; then
+            echo "ERROR: INTERNAL_API_SECRET secret is not configured."
+            exit 1
+          fi
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+
+      - name: Trigger production sweeper & Merkle checkpoint anchor
+        if: steps.check_url.outputs.ready == 'true'
+        env:
+          PROD_APP_URL: ${{ secrets.PROD_APP_URL }}
+          INTERNAL_API_SECRET: ${{ secrets.INTERNAL_API_SECRET }}
+        run: |
+          BASE_URL="${PROD_APP_URL%/}"
+          HTTP_CODE=$(curl -sS -o /tmp/sweep_response.json -w "%{http_code}" \
+            -X POST "${BASE_URL}/api/v1/internal/jobs/sweep" \
+            -H "x-internal-secret: ${INTERNAL_API_SECRET}" \
+            -H "content-type: application/json" \
+            --max-time 60)
+
+          echo "HTTP Status: ${HTTP_CODE}"
+          cat /tmp/sweep_response.json
+          echo ""
+
+          if [ "$HTTP_CODE" -ne 200 ]; then
+            echo "Sweeper endpoint failed with HTTP ${HTTP_CODE}."
+            exit 1
+          fi

@@ -30,7 +30,7 @@ export function VoteTraceMark({
     <svg
       width={size}
       height={size}
-      viewBox="0 0 64 64"
+      viewBox="10 8 44 48"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
@@ -39,10 +39,10 @@ export function VoteTraceMark({
       <defs>
         <linearGradient
           id={`vt-fp-grad-${gradId}`}
-          x1="8"
-          y1="8"
-          x2="56"
-          y2="56"
+          x1="14"
+          y1="12"
+          x2="50"
+          y2="52"
           gradientUnits="userSpaceOnUse"
         >
           <stop offset="0%" stopColor="#9CF5C8" />
@@ -50,18 +50,6 @@ export function VoteTraceMark({
           <stop offset="100%" stopColor="#008751" />
         </linearGradient>
       </defs>
-
-      {/* Rounded Editorial Badge */}
-      <rect
-        x="2"
-        y="2"
-        width="60"
-        height="60"
-        rx="14"
-        fill="#131313"
-        stroke={`url(#vt-fp-grad-${gradId})`}
-        strokeWidth="2.4"
-      />
 
       {/* Outer Index Fingerprint Ridge Arch */}
       <path

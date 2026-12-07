@@ -55,17 +55,7 @@ export function renderDynamicOgCard(input: {
             }}
           >
             <div style={{ display: "flex", alignItems: "center", gap: "18px" }}>
-              <svg width="58" height="58" viewBox="0 0 64 64" fill="none">
-                <rect
-                  x="2"
-                  y="2"
-                  width="60"
-                  height="60"
-                  rx="14"
-                  fill="#131313"
-                  stroke="#2ED47A"
-                  strokeWidth="2.8"
-                />
+              <svg width="56" height="56" viewBox="10 8 44 48" fill="none">
                 <path
                   d="M16 33C16 21.5 23.2 13 32 13C40.8 13 48 21.5 48 33C48 40.5 46.5 46.2 44.2 50"
                   stroke="#2ED47A"

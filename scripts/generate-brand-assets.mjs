@@ -37,7 +37,6 @@ function buildIconSvg(maskable = false) {
     </defs>
     <rect width="64" height="64" rx="${maskable ? 0 : 14}" fill="#131313" />
     <g transform="translate(${pad}, ${pad}) scale(${scale})">
-      ${maskable ? "" : '<rect x="2" y="2" width="60" height="60" rx="14" fill="#131313" stroke="url(#g)" stroke-width="2.6" />'}
       <path d="M16 33C16 21.5 23.2 13 32 13C40.8 13 48 21.5 48 33C48 40.5 46.5 46.2 44.2 50" stroke="url(#g)" stroke-width="3.2" stroke-linecap="round" />
       <path d="M17.2 42.5C16.4 39.6 16 36.4 16 33" stroke="#2ED47A" stroke-width="3.2" stroke-linecap="round" />
       <path d="M21.5 48.5C20.2 44.2 20.5 38.4 20.8 33C21.2 24.4 25.8 18.5 32 18.5C38.2 18.5 42.8 24.4 42.8 33C42.8 39.2 41.2 44.8 38.4 49.5" stroke="url(#g)" stroke-width="3.2" stroke-linecap="round" />
@@ -80,8 +79,7 @@ function buildDefaultOgSvg() {
     </g>
 
     <!-- Main Brand Header Lockup -->
-    <g transform="translate(72, 64) scale(1.25)">
-      <rect x="2" y="2" width="60" height="60" rx="14" fill="#131313" stroke="url(#fpGrad)" stroke-width="2.6" />
+    <g transform="translate(64, 56) scale(1.45)">
       <path d="M16 33C16 21.5 23.2 13 32 13C40.8 13 48 21.5 48 33C48 40.5 46.5 46.2 44.2 50" stroke="url(#fpGrad)" stroke-width="3" stroke-linecap="round" />
       <path d="M21.5 48.5C20.2 44.2 20.5 38.4 20.8 33C21.2 24.4 25.8 18.5 32 18.5C38.2 18.5 42.8 24.4 42.8 33C42.8 39.2 41.2 44.8 38.4 49.5" stroke="url(#fpGrad)" stroke-width="3" stroke-linecap="round" />
       <path d="M26.8 50.5C25.6 46 25.5 39.6 25.8 33.4C26.1 27.6 28.6 24 32 24C35.4 24 37.8 27.6 37.8 33.4C37.8 37.5 37 41.5 35.2 45.2" stroke="#9CF5C8" stroke-width="3" stroke-linecap="round" />

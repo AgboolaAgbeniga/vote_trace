@@ -81,7 +81,7 @@ export function SiteFooter() {
           <div className="md:col-span-3">
             <h2 className="vt-mono-label text-vt-green">SYSTEM STATUS</h2>
             <div className="mt-4 space-y-2 font-mono text-[11px] uppercase tracking-[1.3px] text-vt-secondary">
-              <p className="text-vt-white">PHASES 1 TO 8: LIVE ON SUPABASE</p>
+              <p className="text-vt-white">PHASES 1 TO 9: LIVE ON SUPABASE</p>
               <p>SOURCE AUTHORITY: INEC NIGERIA</p>
               <p>STATES + FCT: 37 · LGAS: 774</p>
               <p>WARDS: 8,809 · PUS: 176,846</p>
@@ -92,9 +92,17 @@ export function SiteFooter() {
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col justify-between gap-4 border-t border-vt-frame pt-6 font-mono text-[11px] uppercase tracking-[1.4px] text-vt-secondary sm:flex-row">
+        <div className="mt-10 flex flex-col justify-between gap-4 border-t border-vt-frame pt-6 font-mono text-[11px] uppercase tracking-[1.4px] text-vt-secondary sm:flex-row sm:items-center">
           <span>EVERY POLLING UNIT · EVERY RESULT · EVERY RECORD</span>
-          <span>2027 NIGERIAN GENERAL ELECTIONS TRANSPARENCY INFRASTRUCTURE</span>
+          <div className="flex flex-wrap items-center gap-4">
+            <Link href="/privacy" className="vt-link text-vt-white hover:text-vt-green">
+              PRIVACY POLICY
+            </Link>
+            <Link href="/terms" className="vt-link text-vt-white hover:text-vt-green">
+              TERMS OF SERVICE
+            </Link>
+            <span>2027 NIGERIAN GENERAL ELECTIONS</span>
+          </div>
         </div>
       </div>
     </footer>

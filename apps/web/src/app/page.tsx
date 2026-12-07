@@ -427,7 +427,25 @@ export default async function LandingPage() {
               </h3>
               <p className="mt-3 font-sans text-sm leading-relaxed text-vt-muted">
                 Supports{" "}
-                {elections.map((e) => e.category.replaceAll("_", " ")).join(", ")}{" "}
+                {[
+                  "PRESIDENTIAL",
+                  "GOVERNORSHIP",
+                  "SENATORIAL",
+                  "HOUSE_OF_REPS",
+                  "STATE_HOUSE_OF_ASSEMBLY",
+                ]
+                  .filter((cat) =>
+                    elections.length === 0
+                      ? true
+                      : elections.some((e) => e.category === cat)
+                  )
+                  .map((cat) =>
+                    cat
+                      .replaceAll("_", " ")
+                      .toLowerCase()
+                      .replace(/\b\w/g, (ch) => ch.toUpperCase())
+                  )
+                  .join(", ")}{" "}
                 using election-specific Form EC8A templates that load strictly
                 the parties contesting that constituency.
               </p>

@@ -1,10 +1,19 @@
 import { resultsRepo } from "@/lib/results-repo";
 import { NigeriaMapClient } from "@/components/nigeria-map-client";
 import { InecAttributionBanner } from "@/components/inec-attribution-banner";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata = {
-  title: "Interactive Nigeria Election Map | VoteTrace Nigeria",
-};
+export const metadata = buildPageMetadata({
+  title: "Nigeria 2027 Interactive Election Coverage Map",
+  description:
+    "View state-by-state polling-unit reporting coverage and verification statuses across Nigeria's 36 States and FCT on an accessible interactive choropleth map.",
+  path: "/map",
+  keywords: [
+    "Nigeria 2027 election map",
+    "interactive Nigeria polling unit coverage map",
+    "36 states and FCT election map",
+  ],
+});
 
 export default async function MapPage() {
   const overview = await resultsRepo.getNationalOverview();

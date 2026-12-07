@@ -1,10 +1,20 @@
 import { electoralRepo } from "@/lib/electoral-repo";
 import { PuExplorerClient } from "@/components/pu-explorer-client";
 import { InecAttributionBanner } from "@/components/inec-attribution-banner";
+import { JsonLd } from "@/components/json-ld";
+import { buildDatasetJsonLd, buildPageMetadata } from "@/lib/seo";
 
-export const metadata = {
-  title: "Polling-Unit Directory | VoteTrace Nigeria",
-};
+export const metadata = buildPageMetadata({
+  title: "INEC Polling Unit Lookup (176,846 Units)",
+  description:
+    "Search all 176,846 Nigerian polling units by INEC code (SS-LL-WW-PPP), state, LGA, ward, or location name for the 2027 General Elections.",
+  path: "/polling-units",
+  keywords: [
+    "INEC polling unit lookup Nigeria",
+    "check polling unit code Nigeria",
+    "176846 polling units Nigeria register",
+  ],
+});
 
 export default async function PollingUnitsPage({
   searchParams,
@@ -23,6 +33,20 @@ export default async function PollingUnitsPage({
 
   return (
     <div className="mx-auto max-w-[1280px] px-6 py-12 lg:px-12">
+      <JsonLd
+        data={buildDatasetJsonLd({
+          name: "Nigeria 2027 INEC Polling Unit Register (176,846 Units)",
+          description:
+            "Complete post-expansion register of 176,846 polling units across 8,809 wards, 774 local governments, and 36 states plus FCT in Nigeria.",
+          path: "/polling-units",
+          keywords: [
+            "Nigeria polling units",
+            "INEC PU codes",
+            "176846 polling units",
+            "2027 Nigerian General Elections",
+          ],
+        })}
+      />
       <div className="border-b border-vt-slate pb-8">
         <span className="vt-mono-label text-vt-green">
           MODULE A · ELECTORAL GEOGRAPHY HIERARCHY

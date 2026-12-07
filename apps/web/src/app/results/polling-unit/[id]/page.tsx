@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { resultsRepo } from "@/lib/results-repo";
@@ -5,9 +6,40 @@ import { StatusPill } from "@/components/status-pill";
 import { InecAttributionBanner } from "@/components/inec-attribution-banner";
 import { Download, FileCheck2, ShieldCheck } from "lucide-react";
 
-export const metadata = {
-  title: "Polling-Unit Evidence Dossier | VoteTrace Nigeria",
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
+  const { id } = await params;
+  const detail = await resultsRepo.getPollingUnitDetail(id).catch(() => null);
+  if (!detail) {
+    return {
+      title: "Polling-Unit Evidence Dossier",
+      description:
+        "Citizen-submitted Form EC8A polling-unit evidence dossier and official INEC record comparison on VoteTrace Nigeria.",
+    };
+  }
+  const pu = detail.pollingUnit;
+  const title = `${pu.puCode} · ${pu.name} (${pu.stateName})`;
+  const description = `Polling-unit evidence dossier for ${pu.name} (${pu.puCode}), ${pu.wardName} Ward, ${pu.lgaName} LGA, ${pu.stateName}. ${detail.submissions.length} citizen submission(s) documented separately from official INEC records.`;
+  return {
+    title,
+    description,
+    alternates: { canonical: `/results/polling-unit/${encodeURIComponent(pu.id)}` },
+    openGraph: {
+      title: `${title} | VoteTrace Nigeria`,
+      description,
+      url: `/results/polling-unit/${encodeURIComponent(pu.id)}`,
+      type: "article",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${title} | VoteTrace Nigeria`,
+      description,
+    },
+  };
+}
 
 export default async function PollingUnitDetailPage({
   params,

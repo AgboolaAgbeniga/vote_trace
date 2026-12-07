@@ -4,14 +4,21 @@ import {
   securityIntegrityRepo,
 } from "@/lib/security-integrity-repo";
 import { IntegrityClient } from "@/components/integrity-client";
+import { buildPageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = {
-  title: "Cryptographic Integrity & NDPA Compliance | VoteTrace Nigeria",
+export const metadata = buildPageMetadata({
+  title: "Cryptographic Integrity & Offline Bundle Verifier",
   description:
-    "Public audit-chain verification, RFC 6962 Merkle checkpoints, RFC 3161 timestamps, offline Evidence Bundle verifier, and NDPA 2023 legal hold governance.",
-};
+    "Verify VoteTrace Nigeria's SHA-256 hash chain, hourly RFC 6962 Merkle roots, FreeTSA RFC 3161 timestamps, and downloadable Evidence Act Section 84 bundles offline.",
+  path: "/integrity",
+  keywords: [
+    "SHA-256 election evidence verifier Nigeria",
+    "Evidence Act Section 84 digital election proof",
+    "RFC 6962 Merkle root audit Nigeria",
+  ],
+});
 
 export default async function IntegrityPage() {
   const [chainHealth, checkpoints, citizen] = await Promise.all([

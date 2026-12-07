@@ -7,7 +7,8 @@ import { OpsCommandClient } from "@/components/ops-command-client";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Election-Day Command Centre | VoteTrace Nigeria",
+  title: "Election-Day Command Centre",
+  robots: { index: false, follow: false },
 };
 
 export default async function OpsCommandPage() {

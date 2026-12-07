@@ -2,14 +2,21 @@ import { electoralRepo } from "@/lib/electoral-repo";
 import { reconciliationRepo } from "@/lib/reconciliation-repo";
 import { DiscrepanciesClient } from "@/components/discrepancies-client";
 import { InecAttributionBanner } from "@/components/inec-attribution-banner";
+import { buildPageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = {
-  title: "Public Discrepancy Explorer | VoteTrace Nigeria",
+export const metadata = buildPageMetadata({
+  title: "Citizen vs Official INEC Discrepancy Tracker",
   description:
-    "Deterministic multi-tier comparison ledger between corroborated citizen evidence and official INEC published results.",
-};
+    "Audit factual numerical differences between corroborated citizen Form EC8A records and published INEC collation figures (EC8A to EC8E) with full evidence trails.",
+  path: "/discrepancies",
+  keywords: [
+    "Form EC8A vs INEC IReV comparison",
+    "Nigeria election result discrepancies tracker",
+    "EC8A EC8B EC8C EC8D EC8E collation audit",
+  ],
+});
 
 export default async function DiscrepanciesPage() {
   const [initialItems, states, elections] = await Promise.all([

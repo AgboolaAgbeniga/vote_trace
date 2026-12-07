@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { LanguageSwitcher } from "@/components/language-switcher";
+import { VoteTraceLogo } from "@/components/votetrace-logo";
 
 export function SiteFooter() {
   return (
@@ -7,12 +8,9 @@ export function SiteFooter() {
       <div className="mx-auto max-w-[1280px] px-6 py-12 lg:px-12">
         <div className="grid gap-10 md:grid-cols-12">
           <div className="md:col-span-6">
-            <div className="flex items-center gap-2.5">
-              <span className="h-2.5 w-2.5 rounded-full bg-vt-green" />
-              <span className="font-sans text-lg font-bold text-vt-white">
-                VOTETRACE NIGERIA
-              </span>
-            </div>
+            <Link href="/" className="inline-flex items-center group">
+              <VoteTraceLogo variant="horizontal" size="sm" />
+            </Link>
             <p className="mt-3 max-w-xl font-sans text-sm leading-relaxed text-vt-secondary">
               Independent, non-partisan citizen election result documentation,
               cryptographic evidence preservation, and official INEC collation

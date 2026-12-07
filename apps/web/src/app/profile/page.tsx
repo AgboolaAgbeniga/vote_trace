@@ -4,7 +4,8 @@ import { electoralRepo } from "@/lib/electoral-repo";
 import { ProfileClient } from "@/components/profile-client";
 
 export const metadata = {
-  title: "Citizen Reporter Profile | VoteTrace Nigeria",
+  title: "Citizen Reporter Profile",
+  robots: { index: false, follow: false },
 };
 
 export default async function ProfilePage() {

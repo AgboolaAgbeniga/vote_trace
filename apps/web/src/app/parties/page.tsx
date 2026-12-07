@@ -1,10 +1,19 @@
 import { electoralRepo } from "@/lib/electoral-repo";
 import { StatusPill } from "@/components/status-pill";
 import { InecAttributionBanner } from "@/components/inec-attribution-banner";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata = {
-  title: "Registered Political Parties | VoteTrace Nigeria",
-};
+export const metadata = buildPageMetadata({
+  title: "Registered Political Parties in Nigeria (2027)",
+  description:
+    "Official directory of all INEC-registered political parties contesting the 2027 Nigerian General Elections, acronyms, and active ballot participation.",
+  path: "/parties",
+  keywords: [
+    "INEC registered political parties 2027",
+    "22 political parties in Nigeria",
+    "Nigerian political party acronyms",
+  ],
+});
 
 export default async function PartiesPage() {
   const parties = await electoralRepo.getPoliticalPartiesLive();

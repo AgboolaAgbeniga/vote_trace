@@ -4,7 +4,8 @@ import { electoralRepo } from "@/lib/electoral-repo";
 import { SubmitWizardClient } from "@/components/submit-wizard-client";
 
 export const metadata = {
-  title: "Submit Polling-Unit Result | VoteTrace Nigeria",
+  title: "Submit Polling-Unit Result",
+  robots: { index: false, follow: false },
 };
 
 export default async function SubmitPage() {

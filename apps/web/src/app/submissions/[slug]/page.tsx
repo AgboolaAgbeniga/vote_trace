@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { submissionRepo } from "@/lib/submission-repo";
@@ -6,9 +7,39 @@ import { StatusPill } from "@/components/status-pill";
 import { ReceiptCopyActions } from "@/components/receipt-copy-actions";
 import { AlertTriangle, FileCheck2, ShieldCheck } from "lucide-react";
 
-export const metadata = {
-  title: "Submission Receipt | VoteTrace Nigeria",
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const receipt = await submissionRepo.getSubmissionReceipt(slug).catch(() => null);
+  if (!receipt) {
+    return {
+      title: "Submission Receipt",
+      description:
+        "Verifiable SHA-256 citizen Form EC8A submission receipt on VoteTrace Nigeria.",
+    };
+  }
+  const title = `Receipt ${receipt.evidenceReferenceNo} (${receipt.pollingUnitCode})`;
+  const description = `SHA-256 sealed citizen Form EC8A submission for ${receipt.pollingUnitName} (PU ${receipt.pollingUnitCode}) in ${receipt.electionTitle}. Citizen evidence is displayed separately from official INEC records.`;
+  return {
+    title,
+    description,
+    alternates: { canonical: `/submissions/${encodeURIComponent(slug)}` },
+    openGraph: {
+      title: `${title} | VoteTrace Nigeria`,
+      description,
+      url: `/submissions/${encodeURIComponent(slug)}`,
+      type: "article",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${title} | VoteTrace Nigeria`,
+      description,
+    },
+  };
+}
 
 export default async function SubmissionReceiptPage({
   params,

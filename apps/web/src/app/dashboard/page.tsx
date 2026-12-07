@@ -3,10 +3,19 @@ import { electoralRepo } from "@/lib/electoral-repo";
 import { resultsRepo } from "@/lib/results-repo";
 import { InecAttributionBanner } from "@/components/inec-attribution-banner";
 import { DashboardClient } from "@/components/dashboard-client";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata = {
-  title: "National Transparency Dashboard | VoteTrace Nigeria",
-};
+export const metadata = buildPageMetadata({
+  title: "2027 Election Coverage Dashboard",
+  description:
+    "Explore live citizen reporting coverage across all 36 States, FCT, 774 LGAs, and 8,809 Wards. Citizen evidence is displayed separately from official INEC records.",
+  path: "/dashboard",
+  keywords: [
+    "Nigeria 2027 election results dashboard",
+    "polling unit results by state LGA ward",
+    "Form EC8A citizen tally tracker",
+  ],
+});
 
 export default async function DashboardPage({
   searchParams,

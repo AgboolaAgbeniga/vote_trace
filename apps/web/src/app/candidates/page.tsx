@@ -4,10 +4,19 @@ import type { ElectionCategory } from "@votetrace/shared";
 import { StatusPill } from "@/components/status-pill";
 import { InecAttributionBanner } from "@/components/inec-attribution-banner";
 import { FileText, History } from "lucide-react";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata = {
-  title: "2027 Elections & Versioned Candidates | VoteTrace Nigeria",
-};
+export const metadata = buildPageMetadata({
+  title: "2027 Nigeria Election Candidates (INEC Lists)",
+  description:
+    "Browse official INEC-published 2027 Presidential, Governorship, Senatorial, House of Reps, and State Assembly candidacies with full versioned substitution history.",
+  path: "/candidates",
+  keywords: [
+    "2027 Nigeria presidential candidates list INEC",
+    "2027 governorship senatorial house of reps candidates Nigeria",
+    "INEC final list of candidates 2027",
+  ],
+});
 
 const CATEGORIES: Array<{ label: string; value?: ElectionCategory }> = [
   { label: "ALL CONTESTS" },

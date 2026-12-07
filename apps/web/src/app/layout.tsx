@@ -1,9 +1,18 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Anton, Newsreader, Space_Grotesk, Space_Mono } from "next/font/google";
 import "./globals.css";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { JsonLd } from "@/components/json-ld";
 import { LocaleProvider } from "@/lib/locale-context";
+import {
+  CORE_SEO_KEYWORDS,
+  DEFAULT_OG_IMAGE,
+  SITE_NAME,
+  SITE_URL,
+  buildOrganizationJsonLd,
+  buildWebsiteJsonLd,
+} from "@/lib/seo";
 
 const anton = Anton({
   weight: "400",
@@ -34,10 +43,75 @@ const newsreader = Newsreader({
   display: "swap",
 });
 
+export const viewport: Viewport = {
+  themeColor: "#008751",
+  colorScheme: "dark",
+};
+
 export const metadata: Metadata = {
-  title: "VoteTrace Nigeria | Citizen Election Evidence & Transparency Ledger",
+  metadataBase: new URL(SITE_URL),
+  applicationName: SITE_NAME,
+  title: {
+    default: "VoteTrace Nigeria | 2027 Citizen Election Evidence & Transparency",
+    template: "%s | VoteTrace Nigeria",
+  },
   description:
-    "Nationwide citizen polling-unit result documentation, cryptographic evidence preservation, independent blind verification, and official INEC collation reconciliation for the 2027 Nigerian General Elections.",
+    "Track citizen-documented Form EC8A polling-unit results across Nigeria's 176,846 polling units, verify SHA-256 evidence, and compare official INEC collation records.",
+  keywords: CORE_SEO_KEYWORDS,
+  authors: [{ name: SITE_NAME, url: SITE_URL }],
+  creator: SITE_NAME,
+  publisher: SITE_NAME,
+  alternates: {
+    canonical: "/",
+  },
+  icons: {
+    icon: [
+      { url: "/icons/icon-32.png", sizes: "32x32", type: "image/png" },
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+    ],
+    apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }],
+  },
+  openGraph: {
+    title: "VoteTrace Nigeria | 2027 Citizen Election Evidence & Transparency",
+    description:
+      "Track citizen-documented Form EC8A polling-unit results across Nigeria's 176,846 polling units, verify SHA-256 evidence, and compare official INEC collation records.",
+    url: SITE_URL,
+    siteName: SITE_NAME,
+    locale: "en_NG",
+    type: "website",
+    images: [
+      {
+        url: DEFAULT_OG_IMAGE,
+        width: 1200,
+        height: 630,
+        alt: "VoteTrace Nigeria Index Fingerprint Emblem and 2027 Citizen Election Transparency Ledger",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "VoteTrace Nigeria | 2027 Citizen Election Evidence & Transparency",
+    description:
+      "Track citizen-documented Form EC8A polling-unit results across 176,846 Nigerian polling units, verify SHA-256 proofs, and audit official INEC collation records.",
+    images: [DEFAULT_OG_IMAGE],
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
+  ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+    ? {
+        verification: {
+          google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
+        },
+      }
+    : {}),
 };
 
 export default function RootLayout({
@@ -51,6 +125,7 @@ export default function RootLayout({
       className={`${anton.variable} ${spaceGrotesk.variable} ${spaceMono.variable} ${newsreader.variable}`}
     >
       <body className="min-h-screen bg-vt-canvas font-sans text-vt-white antialiased flex flex-col">
+        <JsonLd data={[buildOrganizationJsonLd(), buildWebsiteJsonLd()]} />
         <LocaleProvider>
           <SiteHeader />
           <main className="flex-1">{children}</main>

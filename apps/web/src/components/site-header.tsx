@@ -6,6 +6,7 @@ import { Menu, Search, UserCheck, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useLocale } from "@/lib/locale-context";
 import { LanguageSwitcher } from "@/components/language-switcher";
+import { VoteTraceLogo } from "@/components/votetrace-logo";
 
 const NAV_ITEMS = [
   { href: "/dashboard", key: "navDashboard" as const },
@@ -68,16 +69,10 @@ export function SiteHeader() {
         <div className="flex items-center gap-6">
           <Link
             href="/"
-            className="vt-link flex items-baseline gap-2.5 group"
+            className="vt-link flex items-center group"
             aria-label="VoteTrace Nigeria Home"
           >
-            <span className="inline-block h-2.5 w-2.5 rounded-full bg-vt-green" />
-            <span className="font-sans text-xl font-bold tracking-tight text-vt-white group-hover:text-vt-hover">
-              VOTETRACE
-            </span>
-            <span className="rounded-ledger border border-vt-flag bg-vt-flag px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[1.5px] text-vt-white">
-              NG · 2027
-            </span>
+            <VoteTraceLogo variant="horizontal" size="sm" />
           </Link>
 
           <nav

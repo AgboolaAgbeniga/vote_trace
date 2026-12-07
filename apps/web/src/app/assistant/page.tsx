@@ -3,14 +3,21 @@ import { electoralRepo } from "@/lib/electoral-repo";
 import { AnalyticsCharts } from "@/components/analytics-charts";
 import { AssistantClient } from "@/components/assistant-client";
 import { InecAttributionBanner } from "@/components/inec-attribution-banner";
+import { buildPageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = {
-  title: "Grounded Election Assistant & Analytics | VoteTrace Nigeria",
+export const metadata = buildPageMetadata({
+  title: "Grounded 2027 Nigeria Election Data Assistant",
   description:
-    "Deterministic SQL-grounded civic query assistant and geopolitical coverage analytics with mandatory citations and winner-projection refusal.",
-};
+    "Query verified polling-unit coverage, 2027 INEC candidate lists, and factual discrepancy statistics with direct record citations and strict neutrality guardrails.",
+  path: "/assistant",
+  keywords: [
+    "Nigeria election data assistant",
+    "2027 Nigeria election statistics",
+    "polling unit coverage analytics",
+  ],
+});
 
 export default async function AssistantPage() {
   const [overview, states, elections] = await Promise.all([

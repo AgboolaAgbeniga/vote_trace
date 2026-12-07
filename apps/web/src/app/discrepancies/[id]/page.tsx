@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { formatSignedDelta } from "@votetrace/shared";
@@ -19,9 +20,47 @@ import {
 
 export const dynamic = "force-dynamic";
 
-export const metadata = {
-  title: "Discrepancy Dossier | VoteTrace Nigeria",
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
+  const { id } = await params;
+  const item = await reconciliationRepo.getDiscrepancyByIdOrCode(id).catch(() => null);
+  if (!item) {
+    return {
+      title: "Discrepancy Dossier",
+      description:
+        "Factual numerical reconciliation dossier comparing corroborated citizen Form EC8A records against official INEC publications.",
+    };
+  }
+  const locationText = [
+    item.stateName,
+    item.lgaName,
+    item.wardName,
+    item.pollingUnitCode ? `PU ${item.pollingUnitCode}` : null,
+  ]
+    .filter(Boolean)
+    .join(", ") || "Nigeria";
+  const title = `${item.discrepancyCode} · ${item.comparisonLevel.replaceAll("_", " ")} Audit`;
+  const description = `Factual comparison for ${locationText} (${item.electionTitle}). Status: ${item.humanReviewStatus.replaceAll("_", " ")}. Highlights numerical variances for human scrutiny without alleging fraud.`;
+  return {
+    title,
+    description,
+    alternates: { canonical: `/discrepancies/${encodeURIComponent(item.id)}` },
+    openGraph: {
+      title: `${title} | VoteTrace Nigeria`,
+      description,
+      url: `/discrepancies/${encodeURIComponent(item.id)}`,
+      type: "article",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${title} | VoteTrace Nigeria`,
+      description,
+    },
+  };
+}
 
 export default async function DiscrepancyDetailPage({
   params,

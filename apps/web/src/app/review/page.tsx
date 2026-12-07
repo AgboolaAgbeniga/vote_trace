@@ -6,7 +6,8 @@ import { canAdjudicateRole, canClaimTaskType } from "@/lib/verification-repo";
 import { ReviewPortalClient } from "@/components/review-portal-client";
 
 export const metadata = {
-  title: "Independent Review Portal | VoteTrace Nigeria",
+  title: "Independent Review Portal",
+  robots: { index: false, follow: false },
 };
 
 export default async function ReviewPortalPage() {

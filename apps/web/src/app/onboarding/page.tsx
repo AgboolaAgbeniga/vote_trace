@@ -4,7 +4,8 @@ import { electoralRepo } from "@/lib/electoral-repo";
 import { OnboardingClient } from "@/components/onboarding-client";
 
 export const metadata = {
-  title: "Select Default Polling Unit | VoteTrace Nigeria",
+  title: "Select Default Polling Unit",
+  robots: { index: false, follow: false },
 };
 
 export default async function OnboardingPage() {

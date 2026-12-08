@@ -21,7 +21,7 @@ CREATE TABLE IF NOT EXISTS public.partner_organizations (
     )
   ),
   country_code CHAR(2) NOT NULL DEFAULT 'NG',
-  linked_party_id INT NULL REFERENCES public.parties(id) ON DELETE RESTRICT,
+  linked_party_id INT NULL REFERENCES public.political_parties(id) ON DELETE RESTRICT,
   accreditation_reference VARCHAR(160),
   official_contact_email TEXT NOT NULL,
   website_url TEXT,

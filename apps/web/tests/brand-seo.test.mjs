@@ -20,22 +20,38 @@ test("Brand & SEO: Index Fingerprint icon suite and WhatsApp-safe (<250KB) 1200x
   assert.equal(meta.width, 1200);
   assert.equal(meta.height, 630);
 
-  for (const [rel, expectedSize] of [
-    ["public/icons/icon-32.png", 32],
-    ["public/apple-icon.png", 180],
-    ["public/icons/icon-192.png", 192],
-    ["public/icons/icon-512.png", 512],
-    ["public/icons/icon-maskable-512.png", 512],
+  const faviconPath = path.join(WEB_ROOT, "public/favicon.ico");
+  assert.ok(fs.existsSync(faviconPath), "public/favicon.ico must exist");
+  const icoBuf = fs.readFileSync(faviconPath);
+  assert.equal(icoBuf.readUInt16LE(0), 0, "ICO reserved bytes must be 0");
+  assert.equal(icoBuf.readUInt16LE(2), 1, "ICO type must be 1");
+  assert.equal(icoBuf.readUInt16LE(4), 3, "favicon.ico must embed 16, 32, and 48px icons");
+  assert.ok(icoBuf.includes(Buffer.from([0x89, 0x50, 0x4e, 0x47])), "favicon.ico must embed PNG frames");
+
+  for (const [rel, expectedSize, requireTransparent] of [
+    ["public/icons/icon-32.png", 32, true],
+    ["public/icons/icon-48.png", 48, true],
+    ["public/icons/icon-96.png", 96, true],
+    ["public/apple-icon.png", 180, false],
+    ["public/icons/icon-192.png", 192, true],
+    ["public/icons/icon-512.png", 512, true],
+    ["public/icons/icon-maskable-512.png", 512, false],
   ]) {
     const p = path.join(WEB_ROOT, rel);
     assert.ok(fs.existsSync(p), `Missing brand icon ${rel}`);
     const m = await sharp(p).metadata();
     assert.equal(m.width, expectedSize);
     assert.equal(m.height, expectedSize);
+    if (requireTransparent) {
+      assert.equal(m.hasAlpha, true, `${rel} must have transparent alpha channel`);
+      const { data } = await sharp(p).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+      assert.equal(data[3], 0, `${rel} corner pixel must be fully transparent (no background color/border)`);
+    }
   }
 
   const iconSvg = fs.readFileSync(path.join(WEB_ROOT, "src/app/icon.svg"), "utf-8");
-  assert.ok(iconSvg.includes("<svg") && iconSvg.includes("#2ED47A"));
+  assert.ok(iconSvg.includes("<svg") && iconSvg.includes("#008751"));
+  assert.equal(iconSvg.includes("<rect"), false, "src/app/icon.svg must not have a background or border rect");
 });
 
 test("Brand & SEO: layout.tsx, robots.ts, sitemap.ts, dynamic OG routes, and VoteTraceLogo are wired cleanly with zero em-dashes", () => {
@@ -59,6 +75,10 @@ test("Brand & SEO: layout.tsx, robots.ts, sitemap.ts, dynamic OG routes, and Vot
 
   const layoutSrc = fs.readFileSync(path.join(WEB_ROOT, "src/app/layout.tsx"), "utf-8");
   assert.ok(layoutSrc.includes("metadataBase"));
+  assert.ok(layoutSrc.includes("/favicon.ico"));
+  assert.ok(layoutSrc.includes("/icons/icon-48.png"));
+  assert.ok(layoutSrc.includes("/icons/icon-96.png"));
+  assert.ok(layoutSrc.includes("/icons/icon-192.png"));
   assert.ok(layoutSrc.includes("summary_large_image"));
   assert.ok(layoutSrc.includes("buildOrganizationJsonLd"));
   assert.ok(layoutSrc.includes("buildWebsiteJsonLd"));

@@ -24,27 +24,66 @@ const OG_DIR = path.join(PUBLIC_DIR, "og");
 fs.mkdirSync(ICONS_DIR, { recursive: true });
 fs.mkdirSync(OG_DIR, { recursive: true });
 
-function buildIconSvg(maskable = false) {
-  const pad = maskable ? 12 : 0;
-  const scale = maskable ? (64 - pad * 2) / 64 : 1;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 64 64" fill="none">
+function buildIconSvg(mode = "transparent") {
+  const isMaskable = mode === "maskable";
+  const hasWhiteBg = mode === "whiteBg" || isMaskable;
+  const pad = isMaskable ? 10 : 0;
+  const scale = isMaskable ? (48 - pad * 2) / 48 : 1;
+  const bgRect = hasWhiteBg
+    ? '<rect x="8" y="8" width="48" height="48" fill="#FFFFFF" />'
+    : "";
+  const transformAttr = isMaskable
+    ? `transform="translate(${8 + pad}, ${8 + pad}) scale(${scale}) translate(-8, -8)"`
+    : "";
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="8 8 48 48" fill="none">
     <defs>
-      <linearGradient id="g" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
-        <stop offset="0%" stop-color="#9CF5C8" />
-        <stop offset="45%" stop-color="#2ED47A" />
-        <stop offset="100%" stop-color="#008751" />
+      <linearGradient id="g" x1="14" y1="12" x2="50" y2="52" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#059669" />
+        <stop offset="50%" stop-color="#008751" />
+        <stop offset="100%" stop-color="#064E3B" />
       </linearGradient>
     </defs>
-    <rect width="64" height="64" rx="${maskable ? 0 : 14}" fill="#131313" />
-    <g transform="translate(${pad}, ${pad}) scale(${scale})">
-      <path d="M16 33C16 21.5 23.2 13 32 13C40.8 13 48 21.5 48 33C48 40.5 46.5 46.2 44.2 50" stroke="url(#g)" stroke-width="3.2" stroke-linecap="round" />
-      <path d="M17.2 42.5C16.4 39.6 16 36.4 16 33" stroke="#2ED47A" stroke-width="3.2" stroke-linecap="round" />
-      <path d="M21.5 48.5C20.2 44.2 20.5 38.4 20.8 33C21.2 24.4 25.8 18.5 32 18.5C38.2 18.5 42.8 24.4 42.8 33C42.8 39.2 41.2 44.8 38.4 49.5" stroke="url(#g)" stroke-width="3.2" stroke-linecap="round" />
-      <path d="M26.8 50.5C25.6 46 25.5 39.6 25.8 33.4C26.1 27.6 28.6 24 32 24C35.4 24 37.8 27.6 37.8 33.4C37.8 37.5 37 41.5 35.2 45.2" stroke="#9CF5C8" stroke-width="3.2" stroke-linecap="round" />
-      <path d="M32 29.5C30.4 29.5 30 31.2 30 33.8C30 39.2 30.6 44.8 32.5 50.8" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" />
-      <circle cx="44" cy="48.5" r="3.2" fill="#2ED47A" />
+    ${bgRect}
+    <g ${transformAttr}>
+      <path d="M16 33C16 21.5 23.2 13 32 13C40.8 13 48 21.5 48 33C48 40.5 46.5 46.2 44.2 50" stroke="url(#g)" stroke-width="3.4" stroke-linecap="round" />
+      <path d="M17.2 42.5C16.4 39.6 16 36.4 16 33" stroke="#008751" stroke-width="3.4" stroke-linecap="round" />
+      <path d="M21.5 48.5C20.2 44.2 20.5 38.4 20.8 33C21.2 24.4 25.8 18.5 32 18.5C38.2 18.5 42.8 24.4 42.8 33C42.8 39.2 41.2 44.8 38.4 49.5" stroke="url(#g)" stroke-width="3.4" stroke-linecap="round" />
+      <path d="M26.8 50.5C25.6 46 25.5 39.6 25.8 33.4C26.1 27.6 28.6 24 32 24C35.4 24 37.8 27.6 37.8 33.4C37.8 37.5 37 41.5 35.2 45.2" stroke="#065F46" stroke-width="3.4" stroke-linecap="round" />
+      <path d="M32 29.5C30.4 29.5 30 31.2 30 33.8C30 39.2 30.6 44.8 32.5 50.8" stroke="#111827" stroke-width="3.4" stroke-linecap="round" />
+      <circle cx="44" cy="48.5" r="3.2" fill="#008751" />
     </g>
   </svg>`;
+}
+
+function buildIcoBuffer(entries) {
+  const headerSize = 6;
+  const dirEntrySize = 16;
+  const count = entries.length;
+  const totalPngSize = entries.reduce((sum, item) => sum + item.buffer.length, 0);
+  const out = Buffer.alloc(headerSize + count * dirEntrySize + totalPngSize);
+
+  out.writeUInt16LE(0, 0);
+  out.writeUInt16LE(1, 2);
+  out.writeUInt16LE(count, 4);
+
+  let dataOffset = headerSize + count * dirEntrySize;
+  for (let i = 0; i < count; i++) {
+    const { size, buffer } = entries[i];
+    const entryOffset = headerSize + i * dirEntrySize;
+    out.writeUInt8(size >= 256 ? 0 : size, entryOffset);
+    out.writeUInt8(size >= 256 ? 0 : size, entryOffset + 1);
+    out.writeUInt8(0, entryOffset + 2);
+    out.writeUInt8(0, entryOffset + 3);
+    out.writeUInt16LE(1, entryOffset + 4);
+    out.writeUInt16LE(32, entryOffset + 6);
+    out.writeUInt32LE(buffer.length, entryOffset + 8);
+    out.writeUInt32LE(dataOffset, entryOffset + 12);
+
+    buffer.copy(out, dataOffset);
+    dataOffset += buffer.length;
+  }
+
+  return out;
 }
 
 function buildDefaultOgSvg() {
@@ -125,13 +164,29 @@ function buildDefaultOgSvg() {
 }
 
 async function main() {
-  const iconSvg = Buffer.from(buildIconSvg(false), "utf-8");
-  const maskableSvg = Buffer.from(buildIconSvg(true), "utf-8");
+  const transparentSvg = Buffer.from(buildIconSvg("transparent"), "utf-8");
+  const whiteBgSvg = Buffer.from(buildIconSvg("whiteBg"), "utf-8");
+  const maskableSvg = Buffer.from(buildIconSvg("maskable"), "utf-8");
 
-  await sharp(iconSvg).resize(32, 32).png().toFile(path.join(ICONS_DIR, "icon-32.png"));
-  await sharp(iconSvg).resize(180, 180).png().toFile(path.join(PUBLIC_DIR, "apple-icon.png"));
-  await sharp(iconSvg).resize(192, 192).png().toFile(path.join(ICONS_DIR, "icon-192.png"));
-  await sharp(iconSvg).resize(512, 512).png().toFile(path.join(ICONS_DIR, "icon-512.png"));
+  const ico16 = await sharp(transparentSvg).resize(16, 16).png().toBuffer();
+  const ico32 = await sharp(transparentSvg).resize(32, 32).png().toBuffer();
+  const ico48 = await sharp(transparentSvg).resize(48, 48).png().toBuffer();
+
+  fs.writeFileSync(
+    path.join(PUBLIC_DIR, "favicon.ico"),
+    buildIcoBuffer([
+      { size: 16, buffer: ico16 },
+      { size: 32, buffer: ico32 },
+      { size: 48, buffer: ico48 },
+    ])
+  );
+
+  await sharp(transparentSvg).resize(32, 32).png().toFile(path.join(ICONS_DIR, "icon-32.png"));
+  await sharp(transparentSvg).resize(48, 48).png().toFile(path.join(ICONS_DIR, "icon-48.png"));
+  await sharp(transparentSvg).resize(96, 96).png().toFile(path.join(ICONS_DIR, "icon-96.png"));
+  await sharp(whiteBgSvg).resize(180, 180).png().toFile(path.join(PUBLIC_DIR, "apple-icon.png"));
+  await sharp(transparentSvg).resize(192, 192).png().toFile(path.join(ICONS_DIR, "icon-192.png"));
+  await sharp(transparentSvg).resize(512, 512).png().toFile(path.join(ICONS_DIR, "icon-512.png"));
   await sharp(maskableSvg)
     .resize(512, 512)
     .png()
@@ -152,8 +207,10 @@ async function main() {
 
   console.log("[OK] Generated VoteTrace Index Fingerprint brand icons & OG card:");
   console.log(`  - public/og/votetrace-default.jpg (1200x630, ${kb} KB - WhatsApp safe < 300 KB)`);
-  console.log("  - public/apple-icon.png (180x180)");
-  console.log("  - public/icons/icon-{32,192,512,maskable-512}.png");
+  console.log("  - public/favicon.ico (16x16, 32x32, 48x48 transparent)");
+  console.log("  - public/apple-icon.png (180x180 white bg, zero border)");
+  console.log("  - public/icons/icon-{32,48,96,192,512}.png (transparent, zero border)");
+  console.log("  - public/icons/icon-maskable-512.png (512x512 white bg, safe-zone)");
 }
 
 main().catch((err) => {

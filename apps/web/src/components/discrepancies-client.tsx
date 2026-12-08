@@ -131,7 +131,7 @@ export function DiscrepanciesClient({
           </span>
         </div>
 
-        <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-5">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
           <select
             aria-label="Filter by election"
             value={electionId}
@@ -139,7 +139,7 @@ export function DiscrepanciesClient({
               setElectionId(e.target.value);
               applyFilters({ electionId: e.target.value });
             }}
-            className="rounded-tile border border-vt-frame bg-vt-slate px-3 py-2.5 font-mono text-xs text-vt-white"
+            className="vt-select"
           >
             <option value="">ALL ELECTIONS</option>
             {elections.map((el) => (
@@ -156,7 +156,7 @@ export function DiscrepanciesClient({
               setStateId(e.target.value);
               applyFilters({ stateId: e.target.value });
             }}
-            className="rounded-tile border border-vt-frame bg-vt-slate px-3 py-2.5 font-mono text-xs text-vt-white"
+            className="vt-select"
           >
             <option value="">ALL 36 STATES + FCT</option>
             {states.map((st) => (
@@ -173,7 +173,7 @@ export function DiscrepanciesClient({
               setLevel(e.target.value);
               applyFilters({ level: e.target.value });
             }}
-            className="rounded-tile border border-vt-frame bg-vt-slate px-3 py-2.5 font-mono text-xs text-vt-white"
+            className="vt-select"
           >
             <option value="">ALL TIERS</option>
             {DB_COMPARISON_LEVELS.map((lv) => (
@@ -190,7 +190,7 @@ export function DiscrepanciesClient({
               setStatus(e.target.value);
               applyFilters({ status: e.target.value });
             }}
-            className="rounded-tile border border-vt-frame bg-vt-slate px-3 py-2.5 font-mono text-xs text-vt-white"
+            className="vt-select"
           >
             <option value="">ALL REVIEW STATUSES</option>
             {DB_DISCREPANCY_REVIEW_STATUSES.map((st) => (
@@ -207,7 +207,7 @@ export function DiscrepanciesClient({
               setCategory(e.target.value);
               applyFilters({ category: e.target.value });
             }}
-            className="rounded-tile border border-vt-frame bg-vt-slate px-3 py-2.5 font-mono text-xs text-vt-white"
+            className="vt-select"
           >
             <option value="">ALL CATEGORIES</option>
             {DB_DISCREPANCY_CATEGORIES.map((cat) => (

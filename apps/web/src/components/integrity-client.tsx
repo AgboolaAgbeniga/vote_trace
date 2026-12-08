@@ -447,7 +447,7 @@ export function IntegrityClient({
             <select
               value={holdScope}
               onChange={(e) => setHoldScope(e.target.value as LegalHoldScope)}
-              className="rounded-tile border border-vt-frame bg-vt-slate px-3 py-2.5 font-mono text-xs text-vt-white"
+              className="vt-select"
             >
               <option value="POLLING_UNIT">SCOPE: POLLING UNIT</option>
               <option value="SUBMISSION">SCOPE: SUBMISSION</option>

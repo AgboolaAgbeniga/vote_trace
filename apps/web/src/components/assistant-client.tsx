@@ -104,7 +104,7 @@ export function AssistantClient({
               aria-label="Scope query to state"
               value={stateId}
               onChange={(e) => setStateId(e.target.value)}
-              className="rounded-tile border border-vt-frame bg-vt-slate px-3 py-2.5 font-mono text-xs text-vt-white"
+              className="vt-select"
             >
               <option value="">SCOPE: ALL 36 STATES + FCT</option>
               {states.map((s) => (
@@ -118,7 +118,7 @@ export function AssistantClient({
               aria-label="Scope query to election"
               value={electionId}
               onChange={(e) => setElectionId(e.target.value)}
-              className="rounded-tile border border-vt-frame bg-vt-slate px-3 py-2.5 font-mono text-xs text-vt-white"
+              className="vt-select"
             >
               <option value="">SCOPE: ALL 2027 ELECTIONS</option>
               {elections.map((el) => (

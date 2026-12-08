@@ -96,7 +96,7 @@ export function DiscrepancyStatusPanel({
             id="disc-review-status"
             value={status}
             onChange={(e) => setStatus(e.target.value as DiscrepancyReviewStatus)}
-            className="mt-1.5 w-full rounded-tile border border-vt-frame bg-vt-slate px-3 py-2.5 font-mono text-xs text-vt-white"
+            className="vt-select mt-1.5"
           >
             {DB_DISCREPANCY_REVIEW_STATUSES.map((st) => (
               <option key={st} value={st}>

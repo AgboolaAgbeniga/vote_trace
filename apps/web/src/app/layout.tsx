@@ -1,12 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import {
-  Anton,
-  Newsreader,
-  Noto_Sans,
-  Noto_Sans_Mono,
-  Space_Grotesk,
-  Space_Mono,
-} from "next/font/google";
+import "./fonts.css";
 import "./globals.css";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
@@ -21,49 +14,6 @@ import {
   buildOrganizationJsonLd,
   buildWebsiteJsonLd,
 } from "@/lib/seo";
-
-const anton = Anton({
-  weight: "400",
-  subsets: ["latin", "latin-ext"],
-  variable: "--font-display",
-  display: "swap",
-});
-
-const spaceGrotesk = Space_Grotesk({
-  weight: ["300", "400", "500", "700"],
-  subsets: ["latin", "latin-ext"],
-  variable: "--font-sans",
-  display: "swap",
-});
-
-const spaceMono = Space_Mono({
-  weight: ["400", "700"],
-  subsets: ["latin", "latin-ext"],
-  variable: "--font-mono",
-  display: "swap",
-});
-
-const newsreader = Newsreader({
-  weight: ["400"],
-  style: ["normal", "italic"],
-  subsets: ["latin", "latin-ext"],
-  variable: "--font-serif",
-  display: "swap",
-});
-
-const notoSans = Noto_Sans({
-  weight: ["400", "500", "600", "700", "800"],
-  subsets: ["latin", "latin-ext"],
-  variable: "--font-noto-sans",
-  display: "swap",
-});
-
-const notoSansMono = Noto_Sans_Mono({
-  weight: ["400", "700"],
-  subsets: ["latin", "latin-ext"],
-  variable: "--font-noto-mono",
-  display: "swap",
-});
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -150,10 +100,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      className={`${anton.variable} ${spaceGrotesk.variable} ${spaceMono.variable} ${newsreader.variable} ${notoSans.variable} ${notoSansMono.variable}`}
-    >
+    <html lang="en">
       <body className="min-h-screen bg-vt-canvas font-sans text-vt-white antialiased flex flex-col">
         <a
           href="#main-content"

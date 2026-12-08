@@ -82,10 +82,27 @@ test("Pure Orthography & Key Parity: all 5 languages (en, ha, yo, ig, pcm) have 
   assert.match(tf(UI_TRANSLATIONS.ha.bentoWardsSub, { count: 774 }), /774/);
 });
 
-test("Diacritic Typography & Full Component Wiring: Noto Sans fonts loaded, line-height guards present, and core UI components consume useLocale()", () => {
+test("Diacritic Typography & Full Component Wiring: self-hosted Noto Sans fonts loaded, line-height guards present, and core UI components consume useLocale()", () => {
   const layout = fs.readFileSync(path.join(WEB_ROOT, "src/app/layout.tsx"), "utf8");
-  assert.match(layout, /Noto_Sans/);
-  assert.match(layout, /Noto_Sans_Mono/);
+  assert.match(layout, /import "\.\/fonts\.css";/);
+  assert.ok(
+    !layout.includes("next/font/google"),
+    "layout.tsx must not depend on next/font/google during Docker builds"
+  );
+
+  const fontsCss = fs.readFileSync(path.join(WEB_ROOT, "src/app/fonts.css"), "utf8");
+  assert.match(fontsCss, /font-family:\s*['"]Noto Sans['"]/);
+  assert.match(fontsCss, /font-family:\s*['"]Noto Sans Mono['"]/);
+  assert.match(fontsCss, /--font-noto-sans/);
+  assert.match(fontsCss, /--font-noto-mono/);
+
+  const fontUrls = [...fontsCss.matchAll(/url\("\/fonts\/([^"]+\.woff2)"\)/g)];
+  assert.ok(fontUrls.length >= 12, "Expected self-hosted WOFF2 font subsets in fonts.css");
+  for (const [, filename] of fontUrls) {
+    const filePath = path.join(WEB_ROOT, "public/fonts", filename);
+    assert.ok(fs.existsSync(filePath), `Missing self-hosted font asset: ${filename}`);
+    assert.ok(fs.statSync(filePath).size > 4096, `Self-hosted font asset too small: ${filename}`);
+  }
 
   const css = fs.readFileSync(path.join(WEB_ROOT, "src/app/globals.css"), "utf8");
   assert.match(css, /html\[lang="yo"\] \.font-display/);

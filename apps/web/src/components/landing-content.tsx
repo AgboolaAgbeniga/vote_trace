@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { tf, type CivicUiStrings } from "@votetrace/shared";
 import { StatusPill, type CivicStatusVariant } from "@/components/status-pill";
+import { SdgAlignmentSection } from "@/components/sdg-alignment-section";
 import { useLocale } from "@/lib/locale-context";
 
 const EVIDENCE_STREAM_SPECS: Array<{
@@ -463,7 +464,10 @@ export function LandingContent({
         </div>
       </section>
 
-      {/* 5. PUBLIC REST API */}
+      {/* 5. UN SDG IMPACT ALIGNMENT */}
+      <SdgAlignmentSection />
+
+      {/* 6. PUBLIC REST API */}
       <section id="api-explorer">
         <div className="mx-auto max-w-[1280px] px-4 py-12 sm:px-6 lg:px-12 lg:py-20">
           <div className="grid gap-8 lg:grid-cols-12">

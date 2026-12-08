@@ -77,6 +77,30 @@ export interface LandingStrings {
   apiEp4Desc: string;
   apiEp5Desc: string;
   apiEp6Desc: string;
+  sdgEyebrow: string;
+  sdgTitle: string;
+  sdgDesc: string;
+  sdgPartnerCta: string;
+  sdg16Code: string;
+  sdg16Badge: string;
+  sdg16Title: string;
+  sdg16Desc: string;
+  sdg10Code: string;
+  sdg10Badge: string;
+  sdg10Title: string;
+  sdg10Desc: string;
+  sdg17Code: string;
+  sdg17Badge: string;
+  sdg17Title: string;
+  sdg17Desc: string;
+  sdg9Code: string;
+  sdg9Badge: string;
+  sdg9Title: string;
+  sdg9Desc: string;
+  sdg5Code: string;
+  sdg5Badge: string;
+  sdg5Title: string;
+  sdg5Desc: string;
 }
 
 export const LANDING_STRINGS: Record<SupportedLocale, LandingStrings> = {
@@ -180,6 +204,36 @@ export const LANDING_STRINGS: Record<SupportedLocale, LandingStrings> = {
       "Instant Polling-Unit lookup by INEC code, legacy slash code, or name",
     apiEp5Desc: "All officially registered INEC political parties",
     apiEp6Desc: "Versioned candidacies preserving substitutions & court orders",
+    sdgEyebrow: "UN SUSTAINABLE DEVELOPMENT GOALS (SDG) ALIGNMENT",
+    sdgTitle: "Advancing free, fair, and verifiable elections across Nigeria",
+    sdgDesc:
+      "By giving every citizen across all 176,846 polling units a free, multilingual, tamper-evident way to document publicly announced results, VoteTrace Nigeria directly advances five United Nations Sustainable Development Goals.",
+    sdgPartnerCta: "Partner & Grant Inquiries",
+    sdg16Code: "SDG 16",
+    sdg16Badge: "PRIMARY ANCHOR · TARGETS 16.1, 16.5, 16.6, 16.7, 16.10",
+    sdg16Title: "Peace, Justice & Strong Institutions",
+    sdg16Desc:
+      "Independent SHA-256 and Merkle-anchored Form EC8A documentation builds accountable institutions (16.6), expands participatory oversight (16.7), guarantees open public access to verifiable records (16.10), deters tampering (16.5), and reduces rumor-driven election violence (16.1).",
+    sdg10Code: "SDG 10",
+    sdg10Badge: "TARGET 10.2",
+    sdg10Title: "Reduced Inequalities",
+    sdg10Desc:
+      "Full 5-language support (English, Hausa, Yorùbá, Igbo, and Nigerian Pidgin) with low-bandwidth mobile access ensures rural and non-English-speaking citizens have equal civic documentation power.",
+    sdg17Code: "SDG 17",
+    sdg17Badge: "TARGETS 17.16 & 17.17",
+    sdg17Title: "Partnerships for the Goals",
+    sdg17Desc:
+      "Accredited Observer and Partner workspaces unite domestic CSOs, international election missions, newsrooms, and researchers under shared non-partisan verification standards.",
+    sdg9Code: "SDG 9",
+    sdg9Badge: "TARGET 9.C",
+    sdg9Title: "Industry, Innovation & Infrastructure",
+    sdg9Desc:
+      "Open, zero-AI, cryptographically verifiable digital public infrastructure engineered to stay resilient under real Nigerian election-day mobile network conditions.",
+    sdg5Code: "SDG 5",
+    sdg5Badge: "TARGET 5.5",
+    sdg5Title: "Gender Equality",
+    sdg5Desc:
+      "Privacy-preserving, NDPA-compliant pseudonymous reporting lowers physical and social barriers so women and youth can participate safely as polling-unit observers and verifiers.",
   },
   ha: {
     heroBadge: "ZAƁEN NAJERIYA NA 2027",
@@ -279,6 +333,36 @@ export const LANDING_STRINGS: Record<SupportedLocale, LandingStrings> = {
     apiEp4Desc: "Neman Rumfar Zaɓe nan take ta lambar INEC ko sunan wuri",
     apiEp5Desc: "Dukkan jam'iyyun siyasar da INEC ta yi wa rajista",
     apiEp6Desc: "Jerin 'yan takara masu ɗauke da sauye-sauye da umarnin kotu",
+    sdgEyebrow: "DAIDAI DA MANUFAR CIGABA MAI ƊOREWA TA MAJALISAR ƊINKIN DUNIYA (SDG)",
+    sdgTitle: "Ƙarfafa zaɓe mai 'yanci, adalci, da tabbatacciyar shaida a Najeriya",
+    sdgDesc:
+      "Ta hanyar ba kowane ɗan ƙasa a dukkan rumfunan zaɓe 176,846 hanyar adana sakamako cikin harsuna biyar da tsaro mai ƙarfi, VoteTrace Nigeria tana cika manufofin SDG guda biyar.",
+    sdgPartnerCta: "Haɗin Gwiwa da Tallafin Aiki",
+    sdg16Code: "SDG 16",
+    sdg16Badge: "BABBAR MANUFA · 16.1, 16.5, 16.6, 16.7, 16.10",
+    sdg16Title: "Zaman Lafiya, Adalci da Cibiyoyi Masu Ƙarfi",
+    sdg16Desc:
+      "Adana hoton Form EC8A da akara SHA-256 da Merkle yana ƙarfafa gaskiyar cibiyoyi (16.6), faɗaɗa sa idon jama'a (16.7), buɗe samun sahihin bayani (16.10), hana maguɗi (16.5), da rage tashin hankalin jita-jita (16.1).",
+    sdg10Code: "SDG 10",
+    sdg10Badge: "MANUFA 10.2",
+    sdg10Title: "Rage Rashin Daidaito",
+    sdg10Desc:
+      "Tallafin harsuna 5 (Turanci, Hausa, Yorùbá, Igbo, da Pidgin) tare da tsarin waya mai sauƙin data yana bai wa mazauna karkara da birni daidaitacciyar damar sa ido.",
+    sdg17Code: "SDG 17",
+    sdg17Badge: "MANUFA 17.16 DA 17.17",
+    sdg17Title: "Haɗin Gwiwa Don Cimma Manufofi",
+    sdg17Desc:
+      "Tsarin abokan hulɗa yana haɗa ƙungiyoyin farar hula na gida, masu sa ido na ƙasa da ƙasa, 'yan jarida, da masu bincike a ƙarƙashin ƙa'idar rashin banbanci.",
+    sdg9Code: "SDG 9",
+    sdg9Badge: "MANUFA 9.C",
+    sdg9Title: "Masana'antu, Ƙirƙira da Kayan Aiki",
+    sdg9Desc:
+      "Buɗaɗɗen tsarin fasahar jama'a ba tare da AI ba wanda aka gina don jure matsalolin hanyar sadarwa a ranar zaɓe a Najeriya.",
+    sdg5Code: "SDG 5",
+    sdg5Badge: "MANUFA 5.5",
+    sdg5Title: "Daidaiton Jinsi",
+    sdg5Desc:
+      "Tsarin rahoto mai kare sirri bisa dokar NDPA yana sauƙaƙe wa mata da matasa shiga aikin sa ido a rumfunan zaɓe cikin aminci.",
   },
   yo: {
     heroBadge: "ÌDÌBÒ GBOGBOGBÒ NÀÌJÍRÍÀ 2027",
@@ -378,6 +462,36 @@ export const LANDING_STRINGS: Record<SupportedLocale, LandingStrings> = {
     apiEp4Desc: "Ṣíṣàwárí Ìbùdó Ìdìbò lẹ́sẹ̀kẹsẹ̀ nípasẹ̀ kóòdù INEC tàbí orúkọ ibi",
     apiEp5Desc: "Gbogbo àwọn ẹgbẹ́ òṣèlú tí INEC forúkọsílẹ̀",
     apiEp6Desc: "Àkọsílẹ̀ olùdíje pẹ̀lú àyípadà àti àṣẹ ilé-ẹjọ́",
+    sdgEyebrow: "ÌBÁMU PẸ̀LÚ ÀWỌN ÈRÒǸGBÀ ÌDÀGBÀSÓKÈ ÀGBÁYÉ (UN SDG)",
+    sdgTitle: "Ìgbélárugẹ ìdìbò olómìnira, òdodo, àti ẹ̀rí tó ṣeé fìdí múlẹ̀ ní Nàìjíríà",
+    sdgDesc:
+      "Nípa fífún gbogbo aráàlú ní gbogbo ìbùdó ìdìbò 176,846 ní ọ̀nà ọ̀fẹ́, oní-èdè márùn-ún, àti aláàbò láti kọ èsì ìdìbò sílẹ̀, VoteTrace Nigeria ń ṣàṣeyọrí àwọn èròǹgbà UN SDG márùn-ún.",
+    sdgPartnerCta: "Ìbáṣepọ̀ àti Ìfọwọ́sowọ́pọ̀ Owó Ìrànlọ́wọ́",
+    sdg16Code: "SDG 16",
+    sdg16Badge: "ÒPÓ PÀTÀKÌ · 16.1, 16.5, 16.6, 16.7, 16.10",
+    sdg16Title: "Àlàáfíà, Ìdájọ́ Òdodo àti Àwọn Ilé-iṣẹ́ Alágbára",
+    sdg16Desc:
+      "Ìpamọ́ Form EC8A pẹ̀lú SHA-256 àti Merkle ń gbé ilé-iṣẹ́ òdodo lárugẹ (16.6), ń fẹ̀ ìkópa aráàlú gbòòrò (16.7), ń jẹ́ kí gbogbo ènìyàn rí ẹ̀rí òtítọ́ (16.10), ń dènà ìyípadà èsì (16.5), ó sì ń dín wàhálà òfófó ìdìbò kù (16.1).",
+    sdg10Code: "SDG 10",
+    sdg10Badge: "ÈRÒǸGBÀ 10.2",
+    sdg10Title: "Dídín Àìdọ́gba Kù",
+    sdg10Desc:
+      "Ìtìlẹ́yìn èdè 5 (Gẹ̀ẹ́sì, Hausa, Yorùbá, Igbo, àti Pidgin) pẹ̀lú ètò fóònù tó ń lo dátà díẹ̀ fún àwọn ará ìgbèríko àti ìlú ńlá ní agbára ìkọsílẹ̀ kan náà.",
+    sdg17Code: "SDG 17",
+    sdg17Badge: "ÈRÒǸGBÀ 17.16 ÀTI 17.17",
+    sdg17Title: "Ìfọwọ́sowọ́pọ̀ fún Àwọn Èròǹgbà",
+    sdg17Desc:
+      "Ojú-òpó àwọn alábàáṣepọ̀ ń so àwọn ẹgbẹ́ aráàlú abẹ́lé, àwọn olùṣọ́ ìdìbò àgbáyé, àwọn akọ̀ròyìn, àti àwọn olùwádìí pọ̀ lábẹ́ ìlànà àìlàìṣoju.",
+    sdg9Code: "SDG 9",
+    sdg9Badge: "ÈRÒǸGBÀ 9.C",
+    sdg9Title: "Ilé-iṣẹ́, Ìmọ̀ Tuntun àti Àwọn Ọ̀nà Ìbánisọ̀rọ̀",
+    sdg9Desc:
+      "Ètò ìmọ̀-ẹ̀rọ gbogbogbòò tí kò lo AI, tó ṣeé yẹ̀ wò pẹ̀lú ìdánilójú cryptographic, tí a ṣe láti dúró ṣinṣin lọ́jọ́ ìdìbò ní Nàìjíríà.",
+    sdg5Code: "SDG 5",
+    sdg5Badge: "ÈRÒǸGBÀ 5.5",
+    sdg5Title: "Ìdọ́gba Àkọ àti Abo",
+    sdg5Desc:
+      "Ìròyìn àṣírí tí ó tẹ̀lé òfin NDPA ń mú ìdènà kúrò kí àwọn obìnrin àti ọ̀dọ́ lè kópa láìsí ewu gẹ́gẹ́ bí olùṣọ́ ìbùdó ìdìbò.",
   },
   ig: {
     heroBadge: "NTỤLI AKA NAIJIRIA 2027",
@@ -477,6 +591,36 @@ export const LANDING_STRINGS: Record<SupportedLocale, LandingStrings> = {
     apiEp4Desc: "Ọchụchọ Ebe Ntụli Aka ozugbo site na koodu INEC ma ọ bụ aha ebe",
     apiEp5Desc: "Òtù ndọrọndọrọ ọchịchị niile INEC debanyere aha",
     apiEp6Desc: "Ndekọ ndị na-azọ ọkwa nwere mgbanwe na iwu ụlọ ikpe",
+    sdgEyebrow: "NKWADO EBUMNUCHE MMEPE NKE MBA ỤWA (UN SDG)",
+    sdgTitle: "Ịkwalite ntụli aka ziri ezi, nwere onwe, na ihe àkàebe doro anya na Naịjirịa",
+    sdgDesc:
+      "Site n'inye nwa amaala ọ bụla n'ebe ntụli aka 176,846 niile ụzọ efu, n'asụsụ ise, na nke echedoro iji dekọọ nsonaazụ, VoteTrace Nigeria na-akwado ebumnuche UN SDG ise.",
+    sdgPartnerCta: "Mmekọrịta na Ajụjụ Enyemaka Ego",
+    sdg16Code: "SDG 16",
+    sdg16Badge: "ISIOKWU PỤRỤ ICHE · 16.1, 16.5, 16.6, 16.7, 16.10",
+    sdg16Title: "Udo, Ikpe Ziri Ezi na Ụlọ Ọrụ Sịrị Ike",
+    sdg16Desc:
+      "Ndekọ Form EC8A nwere akara SHA-256 na Merkle na-ewulite ụlọ ọrụ doro anya (16.6), na-agbasa nsonye ndị obodo (16.7), na-enye ohere ọha ịnweta eziokwu (16.10), na-egbochi wayo (16.5), ma na-ebelata ime ihe ike sitere n'asịrị (16.1).",
+    sdg10Code: "SDG 10",
+    sdg10Badge: "EBUMNUCHE 10.2",
+    sdg10Title: "Mbelata Ịkpa Ókè",
+    sdg10Desc:
+      "Nkwado asụsụ 5 (Bekee, Hausa, Yorùbá, Igbo, na Pidgin) na ekwentị na-adịghị eri ọtụtụ data na-enye ndị ime obodo na ndị obodo ukwu otu ike ndekọ ntụli aka.",
+    sdg17Code: "SDG 17",
+    sdg17Badge: "EBUMNUCHE 17.16 NA 17.17",
+    sdg17Title: "Mmekọrịta Maka Ebumnuche",
+    sdg17Desc:
+      "Ebe ọrụ ndị mmekọ na-ejikọta òtù obodo, ndị nlekọta mba ụwa, ndị nta akụkọ, na ndị nchọpụta n'okpuru ụkpụrụ enweghị mmasị.",
+    sdg9Code: "SDG 9",
+    sdg9Badge: "EBUMNUCHE 9.C",
+    sdg9Title: "Ụlọ Ọrụ, Nchepụta Ọhụrụ na Ngwa Ọrụ",
+    sdg9Desc:
+      "Ngwa teknụzụ ọha mepere emepe na-enweghị AI, nke nwere nchebe cryptographic e wuru ka ọ rụọ ọrụ nke ọma n'ọnọdụ netwọk ụbọchị ntụli aka na Naịjirịa.",
+    sdg5Code: "SDG 5",
+    sdg5Badge: "EBUMNUCHE 5.5",
+    sdg5Title: "Ịha Nha N'etiti Nwoke na Nwaanyị",
+    sdg5Desc:
+      "Nnyefe akụkọ na-echebe nzuzo dịka iwu NDPA si dị na-ewepụ ihe mgbochi ka ụmụ nwaanyị na ndị ntorobịa nwee ike isonye n'enweghị egwu dịka ndị nlekọta ebe ntụli aka.",
   },
   pcm: {
     heroBadge: "2027 NIGERIA GENERAL ELECTIONS",
@@ -576,5 +720,35 @@ export const LANDING_STRINGS: Record<SupportedLocale, LandingStrings> = {
     apiEp4Desc: "Quick Polling-Unit search by INEC code or area name",
     apiEp5Desc: "All political parties wey INEC register",
     apiEp6Desc: "2027 candidate lists including substitutions & court orders",
+    sdgEyebrow: "UN SUSTAINABLE DEVELOPMENT GOALS (SDG) ALIGNMENT",
+    sdgTitle: "We dey push free, fair, and verifiable election for Nigeria",
+    sdgDesc:
+      "As we dey give every citizen across all 176,846 polling units free, 5-language, tamper-proof way to record announced result, VoteTrace Nigeria dey directly support five UN Sustainable Development Goals.",
+    sdgPartnerCta: "Partner & Grant Enquiries",
+    sdg16Code: "SDG 16",
+    sdg16Badge: "MAIN GOAL · TARGETS 16.1, 16.5, 16.6, 16.7, 16.10",
+    sdg16Title: "Peace, Justice & Strong Institutions",
+    sdg16Desc:
+      "Independent SHA-256 and Merkle-locked Form EC8A records dey build accountable institutions (16.6), open citizen participation (16.7), give everybody open access to truth (16.10), block result rigging (16.5), and reduce rumor violence (16.1).",
+    sdg10Code: "SDG 10",
+    sdg10Badge: "TARGET 10.2",
+    sdg10Title: "Reduced Inequalities",
+    sdg10Desc:
+      "Full 5-language support (English, Hausa, Yorùbá, Igbo, and Pidgin) with low-data mobile design make sure village and city citizens get equal power to record results.",
+    sdg17Code: "SDG 17",
+    sdg17Badge: "TARGETS 17.16 & 17.17",
+    sdg17Title: "Partnerships for the Goals",
+    sdg17Desc:
+      "Observer and Partner workspaces dey join Nigerian CSOs, international election observers, journalists, and researchers together under strict non-partisan rules.",
+    sdg9Code: "SDG 9",
+    sdg9Badge: "TARGET 9.C",
+    sdg9Title: "Industry, Innovation & Infrastructure",
+    sdg9Desc:
+      "Open, zero-AI, cryptographically verifiable civic tech built to work even when Nigeria election-day network dey slow.",
+    sdg5Code: "SDG 5",
+    sdg5Badge: "TARGET 5.5",
+    sdg5Title: "Gender Equality",
+    sdg5Desc:
+      "NDPA privacy-safe reporting with nickname identity dey remove fear so women and youth fit observe and verify polling units safely.",
   },
 };

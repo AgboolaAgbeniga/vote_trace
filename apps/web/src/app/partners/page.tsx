@@ -4,6 +4,7 @@ import { electoralRepo } from "@/lib/electoral-repo";
 import { governanceRepo } from "@/lib/governance-repo";
 import { resultsRepo } from "@/lib/results-repo";
 import { PartnerPortalClient } from "@/components/partner-portal-client";
+import { SdgAlignmentSection } from "@/components/sdg-alignment-section";
 import { TranslatedPageHeader } from "@/components/translated-page-header";
 
 export const dynamic = "force-dynamic";
@@ -60,6 +61,8 @@ export default async function PartnersPage() {
           }))}
           nationalCoverage={overview.states}
         />
+
+        <SdgAlignmentSection compact />
       </div>
     </div>
   );

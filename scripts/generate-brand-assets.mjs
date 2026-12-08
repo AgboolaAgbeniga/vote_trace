@@ -184,6 +184,7 @@ async function main() {
   await sharp(transparentSvg).resize(32, 32).png().toFile(path.join(ICONS_DIR, "icon-32.png"));
   await sharp(transparentSvg).resize(48, 48).png().toFile(path.join(ICONS_DIR, "icon-48.png"));
   await sharp(transparentSvg).resize(96, 96).png().toFile(path.join(ICONS_DIR, "icon-96.png"));
+  await sharp(transparentSvg).resize(120, 120).png().toFile(path.join(ICONS_DIR, "oauth-logo-120.png"));
   await sharp(whiteBgSvg).resize(180, 180).png().toFile(path.join(PUBLIC_DIR, "apple-icon.png"));
   await sharp(transparentSvg).resize(192, 192).png().toFile(path.join(ICONS_DIR, "icon-192.png"));
   await sharp(transparentSvg).resize(512, 512).png().toFile(path.join(ICONS_DIR, "icon-512.png"));
@@ -210,6 +211,7 @@ async function main() {
   console.log("  - public/favicon.ico (16x16, 32x32, 48x48 transparent)");
   console.log("  - public/apple-icon.png (180x180 white bg, zero border)");
   console.log("  - public/icons/icon-{32,48,96,192,512}.png (transparent, zero border)");
+  console.log("  - public/icons/oauth-logo-120.png (120x120 Google OAuth consent logo)");
   console.log("  - public/icons/icon-maskable-512.png (512x512 white bg, safe-zone)");
 }
 

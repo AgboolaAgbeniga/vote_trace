@@ -13,6 +13,7 @@
     "test:pilot": "node scripts/pilot-simulation-dryrun.mjs",
     "tasks:status": "node scripts/task-logger.mjs status",
     "tasks:log": "node scripts/task-logger.mjs log",
+    "hooks:install": "git config core.hooksPath .githooks",
     "db:bootstrap": "node packages/db/scripts/migrate-and-seed.mjs",
     "db:migrate": "node packages/db/scripts/migrate-and-seed.mjs --migrate-only",
     "db:verify-readiness": "node packages/db/scripts/verify-2027-readiness.mjs",

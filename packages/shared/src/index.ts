@@ -490,6 +490,7 @@ export {
   UI_TRANSLATIONS,
   isSupportedLocale,
   getTranslations,
+  tf,
   type SupportedLocale,
   type CivicUiStrings,
 } from "./i18n";

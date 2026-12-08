@@ -1,4 +1,8 @@
+"use client";
+
 import type { AnalyticsOverviewResult } from "@/lib/analytics-repo";
+import { tf } from "@votetrace/shared";
+import { useLocale } from "@/lib/locale-context";
 import { BarChart3, Layers, Scale, ShieldCheck } from "lucide-react";
 
 export function AnalyticsCharts({
@@ -6,6 +10,7 @@ export function AnalyticsCharts({
 }: {
   overview: AnalyticsOverviewResult;
 }) {
+  const { t } = useLocale();
   const maxZonePus = Math.max(
     1,
     ...overview.zoneCoverage.map((z) => z.officialPuCount)
@@ -27,12 +32,11 @@ export function AnalyticsCharts({
           <div className="flex items-center gap-2">
             <BarChart3 className="h-4 w-4 text-vt-green" />
             <h2 className="vt-mono-label text-vt-green">
-              GEOPOLITICAL ZONE INFRASTRUCTURE & COVERAGE (6 ZONES)
+              {t.chart1Title}
             </h2>
           </div>
           <p className="mt-1 font-sans text-xs text-vt-muted">
-            Official INEC polling-unit footprint across all 36 States + FCT
-            compared against confirmed citizen reporting.
+            {t.chart1Desc}
           </p>
 
           <div className="mt-5 space-y-3.5">
@@ -72,35 +76,34 @@ export function AnalyticsCharts({
           <div className="flex items-center gap-2">
             <ShieldCheck className="h-4 w-4 text-vt-green" />
             <h2 className="vt-mono-label text-vt-green">
-              VERIFICATION STATUS & REPORTING METHOD MIX
+              {t.chart2Title}
             </h2>
           </div>
           <p className="mt-1 font-sans text-xs text-vt-muted">
-            Live non-draft citizen submissions broken down by verification state
-            and evidence capture method.
+            {t.chart2Desc}
           </p>
 
           <div className="mt-5 grid grid-cols-2 gap-3 font-mono text-xs tabular-nums">
             <div className="rounded-tile border border-vt-frame bg-vt-slate/40 p-3.5">
-              <span className="text-vt-secondary">CORROBORATED PUs</span>
+              <span className="text-vt-secondary">{t.chart2Corroborated}</span>
               <p className="mt-1 font-display text-3xl text-vt-green">
                 {overview.corroboratedPollingUnits.toLocaleString()}
               </p>
             </div>
             <div className="rounded-tile border border-vt-frame bg-vt-slate/40 p-3.5">
-              <span className="text-vt-secondary">UNDER VERIFICATION</span>
+              <span className="text-vt-secondary">{t.chart2UnderVerification}</span>
               <p className="mt-1 font-display text-3xl text-vt-amber">
                 {overview.underVerificationPollingUnits.toLocaleString()}
               </p>
             </div>
             <div className="rounded-tile border border-vt-frame bg-vt-slate/40 p-3.5">
-              <span className="text-vt-secondary">CONFLICTING PUs</span>
+              <span className="text-vt-secondary">{t.chart2Conflicting}</span>
               <p className="mt-1 font-display text-3xl text-vt-orange">
                 {overview.conflictingPollingUnits.toLocaleString()}
               </p>
             </div>
             <div className="rounded-tile border border-vt-frame bg-vt-slate/40 p-3.5">
-              <span className="text-vt-secondary">TOTAL SUBMISSIONS</span>
+              <span className="text-vt-secondary">{t.chart2TotalSubmissions}</span>
               <p className="mt-1 font-display text-3xl text-vt-white">
                 {overview.totalSubmissions.toLocaleString()}
               </p>
@@ -126,14 +129,15 @@ export function AnalyticsCharts({
           <div className="flex items-center gap-2">
             <Layers className="h-4 w-4 text-vt-green" />
             <h2 className="vt-mono-label text-vt-green">
-              LIVE 2027 INEC CANDIDACIES BY CATEGORY (
-              {overview.contestProfile2027.totalCandidacies.toLocaleString()})
+              {tf(t.chart3Title, {
+                count: overview.contestProfile2027.totalCandidacies.toLocaleString(),
+              })}
             </h2>
           </div>
           <p className="mt-1 font-sans text-xs text-vt-muted">
-            Verified live candidacies extracted from official 2027 INEC
-            publications across {overview.contestProfile2027.registeredPartyCount}{" "}
-            registered political parties.
+            {tf(t.chart3Desc, {
+              parties: overview.contestProfile2027.registeredPartyCount,
+            })}
           </p>
 
           <div className="mt-5 space-y-3">
@@ -163,12 +167,11 @@ export function AnalyticsCharts({
           <div className="flex items-center gap-2">
             <Scale className="h-4 w-4 text-vt-green" />
             <h2 className="vt-mono-label text-vt-green">
-              TOP PARTICIPATING PARTIES (2027) & DISCREPANCY LEDGER
+              {t.chart4Title}
             </h2>
           </div>
           <p className="mt-1 font-sans text-xs text-vt-muted">
-            Parties ranked by number of official 2027 INEC candidacies fielded
-            nationwide (not vote counts).
+            {t.chart4Desc}
           </p>
 
           <div className="mt-4 space-y-2.5">

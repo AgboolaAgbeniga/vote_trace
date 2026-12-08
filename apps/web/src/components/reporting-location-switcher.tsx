@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { StatusPill } from "@/components/status-pill";
 import { useCascadingGeography } from "@/lib/use-cascading-geography";
+import { useLocale } from "@/lib/locale-context";
 
 export interface SelectedReportingLocation {
   pollingUnit: HydratedPollingUnit;
@@ -48,6 +49,7 @@ export function ReportingLocationSwitcher({
   pollingUnits,
   onSelectionChange,
 }: ReportingLocationSwitcherProps) {
+  const { t } = useLocale();
   const [mode, setMode] = useState<"SAVED" | "ALTERNATE">(
     primarySavedPu ? "SAVED" : "ALTERNATE"
   );
@@ -176,14 +178,13 @@ export function ReportingLocationSwitcher({
   return (
     <div className="rounded-feature border border-vt-white bg-vt-canvas p-6 lg:p-7">
       <span className="vt-mono-label text-vt-green">
-        REPORTING LOCATION SELECTOR · DECOUPLED PER SUBMISSION
+        {t.locSwitcherEyebrow}
       </span>
       <h3 className="mt-1.5 font-sans text-2xl font-bold text-vt-white">
-        Where are you reporting from?
+        {t.locSwitcherTitle}
       </h3>
       <p className="mt-1.5 font-sans text-sm text-vt-secondary">
-        Use your saved default polling unit in one tap, or choose any other
-        polling unit for this report without changing your saved profile.
+        {t.locOption2Desc}
       </p>
 
       {/* Two-Option Mode Switcher (Phase 2.3 Requirement) */}
@@ -211,15 +212,15 @@ export function ReportingLocationSwitcher({
           }`}
         >
           <span className="font-mono text-[11px] font-bold uppercase tracking-[1.5px] text-vt-green">
-            OPTION 1 · FASTEST
+            {t.locOption1Tag}
           </span>
           <p className="mt-1 font-sans text-base font-bold text-vt-white">
-            Use saved polling unit
+            {t.locOption1Title}
           </p>
           <p className="mt-1 font-sans text-xs text-vt-secondary">
             {primarySavedPu
               ? `${primarySavedPu.pollingUnit.puCode} · ${primarySavedPu.pollingUnit.name}`
-              : "No default polling unit saved yet"}
+              : t.locOption1Empty}
           </p>
         </button>
 
@@ -237,13 +238,13 @@ export function ReportingLocationSwitcher({
           }`}
         >
           <span className="font-mono text-[11px] font-bold uppercase tracking-[1.5px] text-vt-hover">
-            OPTION 2 · TEMPORARY OVERRIDE
+            {t.locOption2Tag}
           </span>
           <p className="mt-1 font-sans text-base font-bold text-vt-white">
-            Choose another polling unit
+            {t.locOption2Title}
           </p>
           <p className="mt-1 font-sans text-xs text-vt-secondary">
-            Report from another location without altering your default profile.
+            {t.locOption2Desc}
           </p>
         </button>
       </div>

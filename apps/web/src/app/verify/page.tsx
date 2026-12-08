@@ -4,8 +4,10 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { AlertCircle, CheckCircle2 } from "lucide-react";
+import { useLocale } from "@/lib/locale-context";
 
 function VerifyOtpInner() {
+  const { t } = useLocale();
   const router = useRouter();
   const searchParams = useSearchParams();
   const devOtp = searchParams.get("dev_otp");
@@ -95,7 +97,7 @@ function VerifyOtpInner() {
               htmlFor="otp-email"
               className="vt-mono-label mb-1.5 block text-vt-secondary"
             >
-              REGISTERED EMAIL ADDRESS
+              {t.registerEmailLabel}
             </label>
             <input
               id="otp-email"
@@ -114,7 +116,7 @@ function VerifyOtpInner() {
             htmlFor="otp-code"
             className="vt-mono-label mb-1.5 block text-vt-secondary"
           >
-            6-DIGIT VERIFICATION CODE
+            {t.verifyOtpLabel}
           </label>
           <input
             id="otp-code"
@@ -135,10 +137,8 @@ function VerifyOtpInner() {
           className="vt-btn-primary w-full disabled:opacity-60"
         >
           {loading
-            ? "VERIFYING..."
-            : successMsg
-            ? "VERIFIED! REDIRECTING..."
-            : "VERIFY ACCOUNT"}
+            ? t.commonLoading
+            : t.verifySubmitBtn}
         </button>
       </form>
 
@@ -147,7 +147,7 @@ function VerifyOtpInner() {
           href="/login"
           className="vt-link font-mono text-[11px] uppercase tracking-[1.4px] text-vt-secondary"
         >
-          ALREADY VERIFIED? SIGN IN →
+          {t.ctaSignIn} →
         </Link>
       </div>
     </div>
@@ -155,19 +155,19 @@ function VerifyOtpInner() {
 }
 
 export default function VerifyPage() {
+  const { t } = useLocale();
   return (
     <div className="mx-auto max-w-[1280px] px-4 sm:px-6 py-12 lg:px-12 lg:py-16">
       <div className="mx-auto max-w-xl">
         <div className="mb-6 text-center">
           <span className="vt-mono-label text-vt-green">
-            CONTACT VERIFICATION
+            {t.verifyEyebrow}
           </span>
           <h1 className="mt-2 font-display text-[36px] uppercase leading-[0.94] tracking-[1px] text-vt-white sm:text-[52px] lg:text-[60px]">
-            CONFIRM YOUR ACCOUNT
+            {t.verifyTitle}
           </h1>
           <p className="mt-2 font-sans text-sm text-vt-muted">
-            Enter the verification code sent to your email or phone number to
-            upgrade your reporter verification badge.
+            {t.verifyDesc}
           </p>
         </div>
 

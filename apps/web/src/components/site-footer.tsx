@@ -22,19 +22,16 @@ export function SiteFooter() {
               {t.footerMandate}
             </p>
             <p className="mt-3 font-sans text-xs leading-relaxed text-vt-secondary">
-              Official electoral data credit: All polling-unit directories,
-              registered political-party listings, and published 2023/2027
-              candidate records are sourced from the{" "}
+              {t.footerCreditPrefix}
               <a
                 href="https://www.inecnigeria.org"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-vt-green underline hover:text-vt-hover"
               >
-                Independent National Electoral Commission (INEC Nigeria)
+                {t.footerCreditOrg}
               </a>
-              . VoteTrace Nigeria is an independent civic platform, not
-              affiliated with INEC.
+              {t.footerCreditSuffix}
             </p>
           </div>
 
@@ -81,9 +78,8 @@ export function SiteFooter() {
               {t.footerAccountHeading}
             </h2>
             <div className="mt-4 space-y-2 font-mono text-[11px] uppercase tracking-[1.3px] text-vt-secondary">
-              <p className="text-vt-white">SOURCE AUTHORITY: INEC NIGERIA</p>
-              <p>STATES + FCT: 37 · LGAS: 774</p>
-              <p>WARDS: 8,809 · PUS: 176,846</p>
+              <p className="text-vt-white">{t.footerSourceAuthority}</p>
+              <p>{t.footerGeoStats}</p>
               <div className="pt-2">
                 <LanguageSwitcher />
               </div>
@@ -97,10 +93,10 @@ export function SiteFooter() {
           </span>
           <div className="flex flex-wrap items-center gap-4">
             <Link href="/privacy" className="vt-link text-vt-white hover:text-vt-green">
-              PRIVACY POLICY
+              {t.footerPrivacyPolicy}
             </Link>
             <Link href="/terms" className="vt-link text-vt-white hover:text-vt-green">
-              TERMS OF SERVICE
+              {t.footerTermsOfService}
             </Link>
             <span>{t.heroBadge}</span>
           </div>

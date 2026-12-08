@@ -284,16 +284,16 @@ export function NigeriaMapClient({ overview }: NigeriaMapClientProps) {
         <div className="mt-4 flex flex-wrap items-center gap-4 font-mono text-[11px] uppercase tracking-[1.3px] text-vt-muted">
           {(
             [
-              ["CORROBORATED_EVIDENCE", "Corroborated"],
-              ["UNDER_VERIFICATION", "Under Verification"],
-              ["CONFLICTING_SUBMISSIONS", "Conflicting"],
-              ["SUBMISSION_RECEIVED", "Received"],
-              ["NO_SUBMISSIONS", "No Reports Yet"],
+              ["CORROBORATED_EVIDENCE", t.mapLegendCorroborated],
+              ["UNDER_VERIFICATION", t.mapLegendVerification],
+              ["CONFLICTING_SUBMISSIONS", t.mapLegendConflicting],
+              ["SUBMISSION_RECEIVED", t.mapLegendReceived],
+              ["NO_SUBMISSIONS", t.mapLegendEmpty],
             ] as const
           ).map(([key, label]) => (
             <span key={key} className="inline-flex items-center gap-1.5">
               <span
-                className="inline-block h-3 w-3 rounded-full border border-vt-black"
+                className="inline-block h-3 w-3 rounded-full border border-[#111827]/40"
                 style={{ backgroundColor: STATE_COLOR[key] }}
               />
               <span>{label}</span>
@@ -303,12 +303,12 @@ export function NigeriaMapClient({ overview }: NigeriaMapClientProps) {
       </div>
 
       {/* Selected State Drawer */}
-      <aside className="rounded-feature border border-vt-white bg-vt-canvas p-6 lg:col-span-4">
+      <aside className="rounded-feature border border-vt-frame bg-white p-5 shadow-sm sm:p-6 lg:col-span-4">
         {selectedState ? (
           <div className="space-y-4">
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="vt-mono-label text-vt-green">
-                STATE [{selectedState.inecCode}] · {selectedState.geopoliticalZone}
+                {selectedState.inecCode} · {selectedState.geopoliticalZone}
               </span>
               <StatusPill variant={selectedState.dominantState} />
             </div>
@@ -319,25 +319,25 @@ export function NigeriaMapClient({ overview }: NigeriaMapClientProps) {
 
             <dl className="grid grid-cols-2 gap-3 border-y border-vt-frame py-4 font-mono text-xs">
               <div>
-                <dt className="text-vt-secondary">OFFICIAL LGAS</dt>
+                <dt className="text-vt-secondary">LGAS</dt>
                 <dd className="mt-1 text-lg font-bold text-vt-white tabular-nums">
                   {selectedState.officialLgaCount}
                 </dd>
               </div>
               <div>
-                <dt className="text-vt-secondary">OFFICIAL WARDS</dt>
+                <dt className="text-vt-secondary">WARDS</dt>
                 <dd className="mt-1 text-lg font-bold text-vt-white tabular-nums">
                   {selectedState.officialWardCount}
                 </dd>
               </div>
               <div>
-                <dt className="text-vt-secondary">POLLING UNITS</dt>
+                <dt className="text-vt-secondary">{t.mapDrawerTotalPus}</dt>
                 <dd className="mt-1 text-lg font-bold text-vt-white tabular-nums">
                   {selectedState.officialPuCount.toLocaleString()}
                 </dd>
               </div>
               <div>
-                <dt className="text-vt-secondary">REPORTING PUS</dt>
+                <dt className="text-vt-secondary">{t.mapDrawerReportingPus}</dt>
                 <dd className="mt-1 text-lg font-bold text-vt-green tabular-nums">
                   {selectedState.reportingPuCount.toLocaleString()} (
                   {selectedState.submissionCount})
@@ -348,23 +348,23 @@ export function NigeriaMapClient({ overview }: NigeriaMapClientProps) {
             <div className="space-y-2.5 pt-2">
               <Link
                 href={`/dashboard?state_id=${selectedState.stateId}`}
-                className="flex w-full items-center justify-between rounded-full bg-vt-green px-5 py-3 font-mono text-xs font-bold uppercase tracking-[1.4px] text-vt-black transition hover:bg-vt-hover"
+                className="flex min-h-[44px] w-full items-center justify-between rounded-full bg-vt-green px-5 py-3 font-mono text-xs font-bold uppercase tracking-[1.4px] text-white transition hover:bg-vt-rail"
               >
-                <span>OPEN {selectedState.name} DRILL-DOWN</span>
-                <ArrowRight className="h-4 w-4" />
+                <span>{t.mapDrawerOpenState}: {selectedState.name}</span>
+                <ArrowRight className="h-4 w-4 shrink-0" />
               </Link>
               <Link
                 href={`/polling-units?state_id=${selectedState.stateId}`}
-                className="flex w-full items-center justify-between rounded-full border border-vt-white px-5 py-3 font-mono text-xs font-bold uppercase tracking-[1.4px] text-vt-white transition hover:border-vt-green hover:text-vt-green"
+                className="flex min-h-[44px] w-full items-center justify-between rounded-full border-2 border-vt-frame px-5 py-3 font-mono text-xs font-bold uppercase tracking-[1.4px] text-vt-white transition hover:border-vt-green hover:text-vt-green"
               >
-                <span>BROWSE {selectedState.name} POLLING UNITS</span>
-                <ArrowRight className="h-4 w-4" />
+                <span>{t.navPollingUnits}: {selectedState.name}</span>
+                <ArrowRight className="h-4 w-4 shrink-0" />
               </Link>
             </div>
           </div>
         ) : (
           <p className="font-sans text-sm text-vt-muted">
-            Click any State marker on the map to inspect live reporting coverage.
+            {t.mapDrawerNoState}
           </p>
         )}
       </aside>

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import type { CommandCentrePayload } from "@/lib/ops-repo";
+import { useLocale } from "@/lib/locale-context";
 import {
   Activity,
   AlertTriangle,
@@ -19,6 +20,7 @@ export function OpsCommandClient({
   initialTelemetry: CommandCentrePayload;
   actorRole: string;
 }) {
+  const { t } = useLocale();
   const [telemetry, setTelemetry] =
     useState<CommandCentrePayload>(initialTelemetry);
   const [refreshing, setRefreshing] = useState(false);
@@ -138,7 +140,7 @@ export function OpsCommandClient({
             >
               <Wrench className="h-4 w-4" />
               <span>
-                {sweeping ? "RUNNING SWEEPER..." : "RUN SWEEPER & MAINTENANCE"}
+                {sweeping ? t.commonLoading : t.opsRunSweeperBtn}
               </span>
             </button>
           </div>
@@ -160,7 +162,7 @@ export function OpsCommandClient({
       {evaluation.alerts.length > 0 && (
         <section className="rounded-feature border border-vt-amber/70 bg-vt-canvas p-6">
           <span className="vt-mono-label text-vt-amber">
-            ACTIVE OPERATIONAL ALERTS ({evaluation.alerts.length})
+            {t.opsAlertsHeading} ({evaluation.alerts.length})
           </span>
           <div className="mt-4 space-y-3">
             {evaluation.alerts.map((al) => (

@@ -8,6 +8,7 @@ import { GoogleOAuthButton } from "@/components/google-oauth-button";
 import { useLocale } from "@/lib/locale-context";
 
 function LoginFormInner() {
+  const { t } = useLocale();
   const router = useRouter();
   const searchParams = useSearchParams();
   const oauthError = searchParams.get("error");
@@ -44,12 +45,12 @@ function LoginFormInner() {
 
   return (
     <div className="rounded-feature border border-vt-white bg-vt-canvas p-6 lg:p-8">
-      <GoogleOAuthButton label="SIGN IN WITH GOOGLE" />
+      <GoogleOAuthButton />
 
       <div className="my-6 flex items-center gap-3">
         <div className="h-px flex-1 bg-vt-frame" />
         <span className="font-mono text-[10px] uppercase tracking-[1.5px] text-vt-secondary">
-          OR SIGN IN WITH EMAIL / PHONE
+          {t.loginDivider}
         </span>
         <div className="h-px flex-1 bg-vt-frame" />
       </div>
@@ -70,7 +71,7 @@ function LoginFormInner() {
             htmlFor="login-id"
             className="vt-mono-label mb-1.5 block text-vt-secondary"
           >
-            EMAIL ADDRESS OR PHONE NUMBER
+            {t.loginIdentifierLabel}
           </label>
           <input
             id="login-id"
@@ -88,7 +89,7 @@ function LoginFormInner() {
             htmlFor="login-pw"
             className="vt-mono-label mb-1.5 block text-vt-secondary"
           >
-            PASSWORD
+            {t.loginPasswordLabel}
           </label>
           <input
             id="login-pw"
@@ -96,7 +97,7 @@ function LoginFormInner() {
             required
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            placeholder="Enter your password"
+            placeholder="********"
             className="vt-input w-full"
           />
         </div>
@@ -106,14 +107,14 @@ function LoginFormInner() {
           disabled={loading}
           className="vt-btn-primary mt-2 w-full disabled:opacity-60"
         >
-          {loading ? "SIGNING IN..." : "SIGN IN TO VOTETRACE"}
+          {loading ? t.loginSubmittingBtn : t.loginSubmitBtn}
         </button>
       </form>
 
       <p className="mt-6 text-center font-sans text-xs text-vt-secondary">
-        Need a citizen reporter account?{" "}
+        {t.loginNoAccount}{" "}
         <Link href="/register" className="vt-link font-bold text-vt-green">
-          Create an account
+          {t.loginCreateLink}
         </Link>
       </p>
     </div>

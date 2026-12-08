@@ -14,6 +14,7 @@ import type {
 import { LogOut, MapPin, Settings, ShieldCheck } from "lucide-react";
 import { StatusPill } from "@/components/status-pill";
 import { ReportingLocationSwitcher } from "@/components/reporting-location-switcher";
+import { useLocale } from "@/lib/locale-context";
 
 interface ProfileClientProps {
   citizen: AuthenticatedCitizen;
@@ -34,6 +35,7 @@ export function ProfileClient({
   wards,
   pollingUnits,
 }: ProfileClientProps) {
+  const { t } = useLocale();
   const router = useRouter();
   const [displayName, setDisplayName] = useState(citizen.profile.displayName);
   const [language, setLanguage] = useState(citizen.profile.preferredLanguage);
@@ -132,7 +134,7 @@ export function ProfileClient({
               className="vt-btn-secondary gap-2 font-mono text-xs font-bold uppercase tracking-[1.4px]"
             >
               <LogOut className="h-4 w-4" />
-              <span>SIGN OUT</span>
+              <span>{t.profileSignOutBtn}</span>
             </button>
           </div>
         </div>
@@ -141,7 +143,7 @@ export function ProfileClient({
         <div className="rounded-feature bg-vt-flag p-5 text-white sm:p-6 lg:col-span-5 lg:p-8">
           <div className="flex items-center justify-between">
             <span className="font-mono text-[11px] font-bold uppercase tracking-[1.6px] text-emerald-100">
-              SAVED DEFAULT POLLING UNIT
+              {t.profileSavedPuLabel}
             </span>
             <ShieldCheck className="h-5 w-5 text-emerald-100" />
           </div>
@@ -168,23 +170,22 @@ export function ProfileClient({
                 href="/onboarding"
                 className="mt-6 inline-flex min-h-[44px] items-center justify-center rounded-feature bg-white px-5 py-2 font-mono text-xs font-bold uppercase tracking-[1.5px] text-[#111827] transition-colors hover:bg-emerald-50"
               >
-                CHANGE SAVED POLLING UNIT
+                {t.profileChangePuBtn}
               </Link>
             </div>
           ) : (
             <div className="mt-4">
               <p className="font-sans text-base font-medium text-white">
-                You have not selected a default polling unit yet.
+                {t.locOption1Empty}
               </p>
               <p className="mt-2 font-sans text-xs leading-relaxed text-white/90">
-                Save your polling unit once so election-day reporting opens
-                ready to submit in one tap.
+                {t.onboardingDesc}
               </p>
               <Link
                 href="/onboarding"
                 className="mt-5 inline-flex min-h-[44px] items-center justify-center rounded-feature bg-white px-5 py-2 font-mono text-xs font-bold uppercase tracking-[1.5px] text-[#111827] transition-colors hover:bg-emerald-50"
               >
-                SELECT DEFAULT POLLING UNIT
+                {t.profileSelectPuBtn}
               </Link>
             </div>
           )}

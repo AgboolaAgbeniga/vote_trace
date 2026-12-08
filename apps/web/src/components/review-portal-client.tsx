@@ -7,6 +7,7 @@ import type {
   VerificationDecision,
 } from "@votetrace/shared";
 import type { ReviewTaskDetail } from "@/lib/verification-repo";
+import { useLocale } from "@/lib/locale-context";
 import {
   AlertCircle,
   CheckCircle2,
@@ -28,6 +29,7 @@ export function ReviewPortalClient({
   canTranscribe,
   canAdjudicate,
 }: ReviewPortalClientProps) {
+  const { t } = useLocale();
   const [activeTab, setActiveTab] = useState<ReviewTaskType>(
     canTranscribe ? "TRANSCRIBE" : "ADJUDICATE"
   );
@@ -204,7 +206,7 @@ export function ReviewPortalClient({
               }`}
             >
               <Eye className="h-3.5 w-3.5" />
-              <span>BLIND TRANSCRIBE</span>
+              <span>{t.reviewTabTranscribe}</span>
             </button>
           )}
           {canAdjudicate && (
@@ -221,7 +223,7 @@ export function ReviewPortalClient({
               }`}
             >
               <Scale className="h-3.5 w-3.5" />
-              <span>ADJUDICATE CONFLICTS</span>
+              <span>{t.reviewTabAdjudicate}</span>
             </button>
           )}
         </div>
@@ -236,7 +238,7 @@ export function ReviewPortalClient({
             onClick={() => handleClaimNext(activeTab)}
             className="min-h-[44px] rounded-full bg-[#111827] px-5 py-2 font-mono text-xs font-bold uppercase tracking-[1.4px] text-white transition hover:bg-vt-green disabled:opacity-50"
           >
-            {loading ? "LOADING..." : `CLAIM NEXT ${activeTab}`}
+            {loading ? t.commonLoading : `${t.reviewClaimNextBtn} ${activeTab}`}
           </button>
         </div>
       </div>
@@ -261,7 +263,7 @@ export function ReviewPortalClient({
       {!task ? (
         <div className="rounded-feature border border-dashed border-vt-frame bg-vt-canvas p-10 text-center">
           <p className="font-mono text-xs uppercase tracking-[1.5px] text-vt-secondary">
-            NO ACTIVE TASK CLAIMED
+            {t.reviewNoTaskTitle}
           </p>
           <p className="mt-2 font-sans text-sm text-vt-muted">
             Click <strong>CLAIM NEXT {activeTab}</strong> above to lock the highest-priority

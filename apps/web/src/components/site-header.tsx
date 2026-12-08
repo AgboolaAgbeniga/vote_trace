@@ -18,12 +18,12 @@ const EXPLORE_CIVIC_ITEMS = [
   {
     href: "/assistant",
     key: "navAssistant" as const,
-    desc: "Grounded Q&A with database citations",
+    descKey: "navAssistantDesc" as const,
   },
   {
     href: "/integrity",
     key: "navIntegrity" as const,
-    desc: "Merkle checkpoints & offline bundle verifier",
+    descKey: "navIntegrityDesc" as const,
   },
 ];
 
@@ -31,17 +31,17 @@ const EXPLORE_REGISTER_ITEMS = [
   {
     href: "/polling-units",
     key: "navPollingUnits" as const,
-    desc: "176,846 INEC polling units & codes",
+    descKey: "navPollingUnitsDesc" as const,
   },
   {
     href: "/parties",
     key: "navParties" as const,
-    desc: "Registered Nigerian political parties",
+    descKey: "navPartiesDesc" as const,
   },
   {
     href: "/candidates",
     key: "navCandidates" as const,
-    desc: "Published 2027 candidate lists",
+    descKey: "navCandidatesDesc" as const,
   },
 ];
 
@@ -223,7 +223,7 @@ export function SiteHeader() {
                           {t[item.key]}
                         </span>
                         <span className="mt-0.5 block font-sans text-xs text-vt-secondary">
-                          {item.desc}
+                          {t[item.descKey]}
                         </span>
                       </Link>
                     ))}
@@ -249,7 +249,7 @@ export function SiteHeader() {
                           {t[item.key]}
                         </span>
                         <span className="mt-0.5 block font-sans text-xs text-vt-secondary">
-                          {item.desc}
+                          {t[item.descKey]}
                         </span>
                       </Link>
                     ))}
@@ -272,7 +272,7 @@ export function SiteHeader() {
                               {t.navReview}
                             </span>
                             <span className="mt-0.5 block font-sans text-xs text-vt-secondary">
-                              Blind transcription & adjudication queue
+                              {t.navReviewDesc}
                             </span>
                           </Link>
                         )}
@@ -287,7 +287,7 @@ export function SiteHeader() {
                               {t.navOps}
                             </span>
                             <span className="mt-0.5 block font-sans text-xs text-vt-secondary">
-                              Election-Day health & sweeper command
+                              {t.navOpsDesc}
                             </span>
                           </Link>
                         )}

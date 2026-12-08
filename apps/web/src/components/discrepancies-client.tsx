@@ -9,6 +9,7 @@ import {
   formatSignedDelta,
 } from "@votetrace/shared";
 import type { HydratedDiscrepancyItem } from "@/lib/reconciliation-repo";
+import { useLocale } from "@/lib/locale-context";
 import { AlertTriangle, ArrowUpRight, Filter, Scale } from "lucide-react";
 
 interface FilterOption {
@@ -33,6 +34,7 @@ export function DiscrepanciesClient({
   states: FilterOption[];
   elections: FilterOption[];
 }) {
+  const { t } = useLocale();
   const [items, setItems] = useState<HydratedDiscrepancyItem[]>(initialItems);
   const [electionId, setElectionId] = useState("");
   const [stateId, setStateId] = useState("");
@@ -92,7 +94,7 @@ export function DiscrepanciesClient({
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-tile border border-vt-frame bg-vt-canvas p-5">
           <span className="vt-mono-label text-vt-secondary">
-            TOTAL LOGGED RECORDS
+            {t.discTotalRecords}
           </span>
           <p className="mt-2 font-display text-4xl text-vt-white tabular-nums">
             {items.length}
@@ -100,21 +102,21 @@ export function DiscrepanciesClient({
         </div>
         <div className="rounded-tile border border-vt-frame bg-vt-canvas p-5">
           <span className="vt-mono-label text-vt-amber">
-            OPEN / IN REVIEW
+            {t.discOpenReview}
           </span>
           <p className="mt-2 font-display text-4xl text-vt-white tabular-nums">
             {openCount}
           </p>
         </div>
         <div className="rounded-tile border border-vt-frame bg-vt-canvas p-5">
-          <span className="vt-mono-label text-vt-orange">ESCALATED</span>
+          <span className="vt-mono-label text-vt-orange">{t.discEscalated}</span>
           <p className="mt-2 font-display text-4xl text-vt-white tabular-nums">
             {escalatedCount}
           </p>
         </div>
         <div className="rounded-tile border border-vt-frame bg-vt-canvas p-5">
           <span className="vt-mono-label text-vt-green">
-            EXPLAINED / CLOSED
+            {t.discExplainedClosed}
           </span>
           <p className="mt-2 font-display text-4xl text-vt-white tabular-nums">
             {explainedCount}
@@ -127,7 +129,7 @@ export function DiscrepanciesClient({
         <div className="mb-4 flex items-center gap-2">
           <Filter className="h-4 w-4 text-vt-green" />
           <span className="vt-mono-label text-vt-green">
-            FILTER DISCREPANCY LEDGER
+            {t.discFilterHeading}
           </span>
         </div>
 
@@ -141,7 +143,7 @@ export function DiscrepanciesClient({
             }}
             className="vt-select"
           >
-            <option value="">ALL ELECTIONS</option>
+            <option value="">{t.discAllElections}</option>
             {elections.map((el) => (
               <option key={el.id} value={el.id}>
                 {el.label}
@@ -158,7 +160,7 @@ export function DiscrepanciesClient({
             }}
             className="vt-select"
           >
-            <option value="">ALL 36 STATES + FCT</option>
+            <option value="">{t.discAllStates}</option>
             {states.map((st) => (
               <option key={st.id} value={st.id}>
                 {st.label}
@@ -175,7 +177,7 @@ export function DiscrepanciesClient({
             }}
             className="vt-select"
           >
-            <option value="">ALL TIERS</option>
+            <option value="">{t.discAllTiers}</option>
             {DB_COMPARISON_LEVELS.map((lv) => (
               <option key={lv} value={lv}>
                 {lv.replaceAll("_", " ")}
@@ -192,7 +194,7 @@ export function DiscrepanciesClient({
             }}
             className="vt-select"
           >
-            <option value="">ALL REVIEW STATUSES</option>
+            <option value="">{t.discAllStatuses}</option>
             {DB_DISCREPANCY_REVIEW_STATUSES.map((st) => (
               <option key={st} value={st}>
                 {st.replaceAll("_", " ")}
@@ -209,7 +211,7 @@ export function DiscrepanciesClient({
             }}
             className="vt-select"
           >
-            <option value="">ALL CATEGORIES</option>
+            <option value="">{t.discAllCategories}</option>
             {DB_DISCREPANCY_CATEGORIES.map((cat) => (
               <option key={cat} value={cat}>
                 {cat.replaceAll("_", " ")}
@@ -222,27 +224,23 @@ export function DiscrepanciesClient({
       {/* Results List */}
       {loading ? (
         <div className="rounded-feature border border-vt-frame bg-vt-canvas p-10 text-center font-mono text-xs uppercase tracking-[1.4px] text-vt-secondary">
-          QUERYING LIVE DISCREPANCY LEDGER...
+          {t.commonLoading}
         </div>
       ) : items.length === 0 ? (
-        <section className="rounded-feature border border-vt-white bg-vt-canvas p-8 text-center">
+        <section className="rounded-feature border border-vt-frame bg-vt-canvas p-8 text-center">
           <Scale className="mx-auto h-8 w-8 text-vt-green" />
           <h2 className="mt-4 font-display text-3xl uppercase text-vt-white">
-            NO DISCREPANCIES RECORDED YET
+            {t.discEmptyTitle}
           </h2>
           <p className="mx-auto mt-3 max-w-2xl font-sans text-sm leading-relaxed text-vt-muted">
-            VoteTrace Nigeria never seeds synthetic or placeholder discrepancy
-            records. Discrepancy entries appear automatically once official INEC
-            Form EC8A through EC8E publications are ingested and compared
-            deterministically against corroborated citizen evidence or lower-tier
-            official sheets.
+            {t.discrepanciesDesc}
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Link href="/dashboard" className="vt-btn-primary">
-              OPEN LIVE DASHBOARD
+              {t.navDashboard}
             </Link>
             <Link href="/submit" className="vt-btn-outline">
-              SUBMIT FORM EC8A EVIDENCE
+              {t.ctaSubmitResult}
             </Link>
           </div>
         </section>

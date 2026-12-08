@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useLocale } from "@/lib/locale-context";
 import {
   MAX_ASSISTANT_QUERY_LENGTH,
   type AssistantQueryResponse,
@@ -37,6 +38,7 @@ export function AssistantClient({
   states: ScopeOption[];
   elections: ScopeOption[];
 }) {
+  const { t } = useLocale();
   const [query, setQuery] = useState("");
   const [stateId, setStateId] = useState("");
   const [electionId, setElectionId] = useState("");
@@ -90,11 +92,11 @@ export function AssistantClient({
           <div className="flex items-center gap-2">
             <Database className="h-4 w-4 text-vt-green" />
             <span className="vt-mono-label text-vt-green">
-              DETERMINISTIC SQL-GROUNDED CIVIC QUERY CONSOLE
+              {t.assistantConsoleTitle}
             </span>
           </div>
           <span className="font-mono text-[11px] text-vt-secondary tabular-nums">
-            {query.length} / {MAX_ASSISTANT_QUERY_LENGTH} CHARS
+            {query.length} / {MAX_ASSISTANT_QUERY_LENGTH} {t.assistantCharsLabel}
           </span>
         </div>
 
@@ -106,7 +108,7 @@ export function AssistantClient({
               onChange={(e) => setStateId(e.target.value)}
               className="vt-select"
             >
-              <option value="">SCOPE: ALL 36 STATES + FCT</option>
+              <option value="">{t.assistantScopeAllStates}</option>
               {states.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.label}
@@ -120,7 +122,7 @@ export function AssistantClient({
               onChange={(e) => setElectionId(e.target.value)}
               className="vt-select"
             >
-              <option value="">SCOPE: ALL 2027 ELECTIONS</option>
+              <option value="">{t.assistantScopeAllElections}</option>
               {elections.map((el) => (
                 <option key={el.id} value={el.id}>
                   {el.label}
@@ -135,8 +137,8 @@ export function AssistantClient({
               maxLength={MAX_ASSISTANT_QUERY_LENGTH}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Ask about polling-unit coverage, 2027 candidates, conflicting PUs, or INEC discrepancies..."
-              className="flex-1 rounded-tile border border-vt-frame bg-vt-slate px-4 py-3 font-sans text-sm text-vt-white placeholder:text-vt-secondary focus:border-vt-green focus:outline-none"
+              placeholder={t.assistantInputPlaceholder}
+              className="vt-input flex-1"
             />
             <button
               type="submit"
@@ -144,7 +146,7 @@ export function AssistantClient({
               className="vt-btn-primary inline-flex items-center justify-center gap-2 disabled:opacity-50"
             >
               <Send className="h-4 w-4" />
-              <span>{loading ? "QUERYING..." : "RUN GROUNDED QUERY"}</span>
+              <span>{loading ? t.assistantRunningBtn : t.assistantRunBtn}</span>
             </button>
           </div>
         </form>
@@ -152,7 +154,7 @@ export function AssistantClient({
         {/* Starter Prompt Chips */}
         <div className="mt-5 border-t border-vt-frame pt-4">
           <span className="block font-mono text-[10px] font-bold uppercase tracking-[1.4px] text-vt-secondary">
-            SAMPLE CIVIC QUERIES & RULE 15 GUARDRAIL TEST
+            {t.assistantSamplesLabel}
           </span>
           <div className="mt-2.5 flex flex-wrap gap-2">
             {STARTER_PROMPTS.map((prompt) => {

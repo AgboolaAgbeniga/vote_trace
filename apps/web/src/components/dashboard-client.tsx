@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { Election } from "@votetrace/shared";
+import { tf } from "@votetrace/shared";
 import type {
   LgaBreakdownResult,
   NationalOverviewResult,
@@ -149,7 +150,7 @@ export function DashboardClient({
             {overview.totalPollingUnits.toLocaleString()}
           </p>
           <p className="mt-1 font-mono text-[11px] text-vt-muted">
-            36 STATES + FCT · 774 LGAS
+            {t.dashboardKpiPusSub}
           </p>
         </div>
         <div className="rounded-tile border border-vt-green bg-vt-canvas p-5">
@@ -158,34 +159,34 @@ export function DashboardClient({
             {overview.reportingPollingUnits.toLocaleString()}
           </p>
           <p className="mt-1 font-mono text-[11px] text-vt-muted tabular-nums">
-            {overview.coveragePct}% OF TOTAL PUS · {overview.totalSubmissions} REPORTS
+            {overview.coveragePct}% · {tf(t.dashboardKpiCoverageSub, { count: overview.reportingPollingUnits.toLocaleString() })}
           </p>
         </div>
         <div className="rounded-tile border border-vt-frame bg-vt-canvas p-5">
-          <p className="vt-mono-label text-vt-green">CORROBORATED PUS</p>
+          <p className="vt-mono-label text-vt-green">{t.dashboardKpiCorroborated}</p>
           <p className="mt-2 font-display text-4xl text-vt-white tabular-nums">
             {overview.corroboratedPollingUnits.toLocaleString()}
           </p>
           <p className="mt-1 font-mono text-[11px] text-vt-secondary">
-            2+ INDEPENDENT SOURCES
+            {t.dashboardKpiCorroboratedSub}
           </p>
         </div>
         <div className="rounded-tile border border-vt-frame bg-vt-canvas p-5">
-          <p className="vt-mono-label text-vt-amber">UNDER VERIFICATION</p>
+          <p className="vt-mono-label text-vt-amber">{t.dashboardKpiPending}</p>
           <p className="mt-2 font-display text-4xl text-vt-white tabular-nums">
             {overview.underVerificationPollingUnits.toLocaleString()}
           </p>
           <p className="mt-1 font-mono text-[11px] text-vt-secondary">
-            BLIND CHECK / IN REVIEW
+            {t.dashboardKpiPendingSub}
           </p>
         </div>
         <div className="rounded-tile border border-vt-frame bg-vt-canvas p-5">
-          <p className="vt-mono-label text-vt-orange">CONFLICTING PUS</p>
+          <p className="vt-mono-label text-vt-orange">{t.dashboardKpiConflict}</p>
           <p className="mt-2 font-display text-4xl text-vt-white tabular-nums">
             {overview.conflictingPollingUnits.toLocaleString()}
           </p>
           <p className="mt-1 font-mono text-[11px] text-vt-secondary">
-            ALL CLUSTERS PRESERVED
+            {t.dashboardKpiConflictSub}
           </p>
         </div>
       </div>
@@ -196,12 +197,12 @@ export function DashboardClient({
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-vt-frame pb-4">
             <div>
               <span className="vt-mono-label text-vt-green">
-                HIERARCHY DRILL-DOWN · NIGERIA /{" "}
-                {stateDetail?.state.name.toUpperCase() ?? "LOADING"}
+                {t.dashboardDrillHierarchy} · NIGERIA /{" "}
+                {stateDetail?.state.name.toUpperCase() ?? t.commonLoading}
                 {lgaDetail ? ` / ${lgaDetail.lga.name.toUpperCase()}` : ""}
               </span>
               <h2 className="mt-1 font-sans text-2xl font-bold text-vt-white">
-                {stateDetail?.state.name ?? "Loading state..."} State Coverage
+                {stateDetail?.state.name ?? t.commonLoading}
               </h2>
             </div>
             <button
@@ -209,7 +210,7 @@ export function DashboardClient({
               onClick={() => setSelectedStateId(null)}
               className="rounded-full border border-vt-frame px-4 py-1.5 font-mono text-xs uppercase text-vt-muted hover:border-vt-white hover:text-vt-white"
             >
-              CLOSE DRILL-DOWN
+              {t.dashboardDrillReset}
             </button>
           </div>
 
@@ -221,7 +222,7 @@ export function DashboardClient({
             <div className="mt-5 grid gap-6 lg:grid-cols-12">
               <div className="lg:col-span-7">
                 <p className="vt-mono-label mb-3 text-vt-secondary">
-                  LOCAL GOVERNMENTS ({stateDetail.lgas.length}) · CLICK AN LGA TO VIEW WARDS &amp; PUS
+                  {tf(t.dashboardDrillLgasTitle, { count: stateDetail.lgas.length })}
                 </p>
                 <div className="max-h-80 space-y-2 overflow-y-auto pr-1">
                   {stateDetail.lgas.map((l) => (
@@ -264,7 +265,7 @@ export function DashboardClient({
                   <div className="space-y-4">
                     <div>
                       <p className="vt-mono-label text-vt-green">
-                        {lgaDetail.lga.name} WARDS ({lgaDetail.wards.length})
+                        {lgaDetail.lga.name} · {tf(t.dashboardDrillWardsTitle, { count: lgaDetail.wards.length })}
                       </p>
                       <div className="mt-2 max-h-40 space-y-1.5 overflow-y-auto">
                         {lgaDetail.wards.map((w) => (
@@ -359,7 +360,7 @@ export function DashboardClient({
             </h2>
             {loadingOverview && (
               <span className="font-mono text-[11px] text-vt-amber">
-                UPDATING...
+                {t.commonUpdating}
               </span>
             )}
           </div>
@@ -367,10 +368,10 @@ export function DashboardClient({
             <table className="w-full min-w-[520px] text-left font-mono text-xs">
               <thead className="sticky top-0 bg-vt-canvas text-vt-secondary">
                 <tr className="border-b border-vt-frame">
-                  <th className="py-2 pr-2">STATE</th>
-                  <th className="py-2 pr-2 text-right">TOTAL PUS</th>
-                  <th className="py-2 pr-2 text-right">REPORTING</th>
-                  <th className="py-2 text-right">STATUS</th>
+                  <th className="py-2 pr-2">{t.dashboardColState}</th>
+                  <th className="py-2 pr-2 text-right">{t.dashboardColTotalPus}</th>
+                  <th className="py-2 pr-2 text-right">{t.dashboardColReporting}</th>
+                  <th className="py-2 text-right">{t.dashboardColStatus}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-vt-slate/60">
@@ -407,13 +408,13 @@ export function DashboardClient({
           {overview.recentEvidence.length === 0 ? (
             <div className="mt-4 rounded-tile border border-dashed border-vt-frame p-6 text-center">
               <p className="font-sans text-sm text-vt-muted">
-                No confirmed public citizen submissions recorded for this filter yet.
+                {t.dashboardNoEvidence}
               </p>
               <Link
                 href="/submit"
-                className="mt-4 inline-flex items-center gap-2 rounded-full bg-vt-green px-4 py-2 font-mono text-xs font-bold uppercase text-vt-black"
+                className="mt-4 inline-flex items-center gap-2 rounded-full bg-vt-green px-4 py-2 font-mono text-xs font-bold uppercase text-white"
               >
-                <span>SUBMIT FIRST REPORT</span>
+                <span>{t.dashboardSubmitFirst}</span>
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
@@ -450,7 +451,7 @@ export function DashboardClient({
                       href={`/results/polling-unit/${item.pollingUnitId}`}
                       className="text-vt-white underline hover:text-vt-green"
                     >
-                      PU DOSSIER
+                      {t.dashboardOpenDossier}
                     </Link>
                   </div>
                 </li>

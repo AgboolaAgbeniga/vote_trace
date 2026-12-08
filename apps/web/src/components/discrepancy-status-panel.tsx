@@ -7,6 +7,7 @@ import {
   type DiscrepancyReviewStatus,
 } from "@votetrace/shared";
 import { ShieldCheck } from "lucide-react";
+import { useLocale } from "@/lib/locale-context";
 
 export function DiscrepancyStatusPanel({
   discrepancyCode,
@@ -17,6 +18,7 @@ export function DiscrepancyStatusPanel({
   currentStatus: DiscrepancyReviewStatus;
   reviewerRole: string;
 }) {
+  const { t } = useLocale();
   const router = useRouter();
   const [status, setStatus] = useState<DiscrepancyReviewStatus>(currentStatus);
   const [note, setNote] = useState("");
@@ -69,19 +71,16 @@ export function DiscrepancyStatusPanel({
         <div className="flex items-center gap-2">
           <ShieldCheck className="h-4 w-4 text-vt-green" />
           <h2 className="vt-mono-label text-vt-green">
-            RBAC DISCREPANCY INVESTIGATION PANEL ({reviewerRole})
+            {t.discPanelTitle} ({reviewerRole})
           </h2>
         </div>
         <span className="font-mono text-[11px] uppercase text-vt-secondary">
-          APPEND-ONLY AUDIT TRAIL
+          {t.discPanelAppendOnly}
         </span>
       </div>
 
       <p className="mt-2 font-sans text-xs leading-relaxed text-vt-muted">
-        Numerical snapshots on this discrepancy report are permanently frozen at
-        the database level. Submitting this form appends a timestamped,
-        role-attributed entry to the public investigation history and logs a
-        hash-chained audit event.
+        {t.discPanelNote}
       </p>
 
       <form onSubmit={handleSubmit} className="mt-4 space-y-4">
@@ -90,7 +89,7 @@ export function DiscrepancyStatusPanel({
             htmlFor="disc-review-status"
             className="block font-mono text-[11px] font-bold uppercase tracking-[1.4px] text-vt-secondary"
           >
-            NEXT REVIEW STATUS
+            {t.discPanelStatusLabel}
           </label>
           <select
             id="disc-review-status"
@@ -111,14 +110,14 @@ export function DiscrepancyStatusPanel({
             htmlFor="disc-review-note"
             className="block font-mono text-[11px] font-bold uppercase tracking-[1.4px] text-vt-secondary"
           >
-            NEUTRAL FACTUAL RATIONALE (MIN 20 CHARACTERS)
+            {t.discPanelRationaleLabel}
           </label>
           <textarea
             id="disc-review-note"
             rows={3}
             value={note}
             onChange={(e) => setNote(e.target.value)}
-            placeholder="Cite document hashes, amended EC8A/EC8B version numbers, or verification findings objectively..."
+            placeholder={t.discPanelRationalePlaceholder}
             className="mt-1.5 w-full rounded-tile border border-vt-frame bg-vt-slate px-3 py-2.5 font-sans text-sm text-vt-white placeholder:text-vt-secondary"
           />
         </div>

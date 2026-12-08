@@ -5,6 +5,7 @@ import { submissionRepo } from "@/lib/submission-repo";
 import { verificationRepo } from "@/lib/verification-repo";
 import { StatusPill } from "@/components/status-pill";
 import { ReceiptCopyActions } from "@/components/receipt-copy-actions";
+import { TranslatedText } from "@/components/translated-label";
 import { AlertTriangle, FileCheck2, ShieldCheck } from "lucide-react";
 
 export async function generateMetadata({
@@ -79,7 +80,7 @@ export default async function SubmissionReceiptPage({
           <div className="flex flex-wrap items-center justify-between gap-3">
             <span className="inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-[1.6px] text-vt-green">
               <ShieldCheck className="h-4 w-4" />
-              <span>OFFICIAL SUBMISSION RECEIPT</span>
+              <TranslatedText k="recEyebrow" />
             </span>
             <StatusPill
               variant={
@@ -96,40 +97,52 @@ export default async function SubmissionReceiptPage({
           </h1>
 
           <p className="mt-2 font-mono text-xs uppercase tracking-[1.4px] text-vt-hover">
-            CITIZEN-REPORTED RECORD (DISTINCT FROM OFFICIAL INEC PUBLICATION)
+            <TranslatedText k="neutralityBanner" />
           </p>
 
           <dl className="mt-6 grid gap-4 border-y border-vt-frame py-5 font-mono text-xs uppercase tracking-[1.3px] sm:grid-cols-2">
             <div className="min-w-0">
-              <dt className="text-vt-secondary">SUBMISSION ID</dt>
+              <dt className="text-vt-secondary">
+                <TranslatedText k="recSubmissionId" />
+              </dt>
               <dd className="mt-1 break-all text-vt-white tabular-nums">
                 {receipt.id}
               </dd>
             </div>
             <div>
-              <dt className="text-vt-secondary">SERVER RECEIPT TIMESTAMP</dt>
+              <dt className="text-vt-secondary">
+                <TranslatedText k="recTimestamp" />
+              </dt>
               <dd className="mt-1 text-vt-white tabular-nums">
                 {new Date(receipt.serverReceivedAt).toISOString()}
               </dd>
             </div>
             <div>
-              <dt className="text-vt-secondary">ELECTION</dt>
+              <dt className="text-vt-secondary">
+                <TranslatedText k="recElection" />
+              </dt>
               <dd className="mt-1 text-vt-white">{receipt.electionTitle}</dd>
             </div>
             <div>
-              <dt className="text-vt-secondary">POLLING UNIT</dt>
+              <dt className="text-vt-secondary">
+                <TranslatedText k="recPollingUnit" />
+              </dt>
               <dd className="mt-1 text-vt-green">
                 PU {receipt.pollingUnitCode} · {receipt.pollingUnitName}
               </dd>
             </div>
             <div>
-              <dt className="text-vt-secondary">REPORTING WORKFLOW</dt>
+              <dt className="text-vt-secondary">
+                <TranslatedText k="recWorkflow" />
+              </dt>
               <dd className="mt-1 text-vt-white">
                 {receipt.method.replaceAll("_", " ")}
               </dd>
             </div>
             <div>
-              <dt className="text-vt-secondary">LOCATION STATUS</dt>
+              <dt className="text-vt-secondary">
+                <TranslatedText k="recLocationStatus" />
+              </dt>
               <dd className="mt-1 text-vt-white">
                 {receipt.locationStatus.replaceAll("_", " ")}
                 {receipt.distanceToPuMeters !== null
@@ -152,22 +165,22 @@ export default async function SubmissionReceiptPage({
         {receipt.manualTally && (
           <div className="rounded-feature border border-vt-frame bg-white p-5 shadow-sm sm:p-6 lg:p-8">
             <span className="vt-mono-label text-vt-green">
-              CITIZEN-ENTERED FIGURES (PRESERVED INDEPENDENTLY OF AI)
+              <TranslatedText k="recManualHeading" />
             </span>
 
             <div className="mt-4 grid gap-3 sm:grid-cols-4">
               {[
-                { k: "ACCREDITED VOTERS", v: receipt.manualTally.accreditedVoters },
-                { k: "TOTAL VALID VOTES", v: receipt.manualTally.totalValidVotes },
-                { k: "REJECTED BALLOTS", v: receipt.manualTally.rejectedVotes },
-                { k: "TOTAL VOTES CAST", v: receipt.manualTally.totalVotesCast },
+                { key: "recAccredited" as const, v: receipt.manualTally.accreditedVoters },
+                { key: "recValidVotes" as const, v: receipt.manualTally.totalValidVotes },
+                { key: "recRejected" as const, v: receipt.manualTally.rejectedVotes },
+                { key: "recTotalCast" as const, v: receipt.manualTally.totalVotesCast },
               ].map((m) => (
                 <div
-                  key={m.k}
+                  key={m.key}
                   className="rounded-tile border border-vt-frame bg-vt-slate/50 p-4 font-mono tabular-nums"
                 >
                   <span className="block text-[10px] uppercase tracking-[1.3px] text-vt-secondary">
-                    {m.k}
+                    <TranslatedText k={m.key} />
                   </span>
                   <span className="mt-1 block text-2xl font-bold text-vt-white">
                     {(m.v ?? 0).toLocaleString()}

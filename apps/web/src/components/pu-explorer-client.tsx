@@ -1,14 +1,16 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import type {
-  HydratedPollingUnit,
-  LocalGovernment,
-  NigerianState,
-  Ward,
+import {
+  tf,
+  type HydratedPollingUnit,
+  type LocalGovernment,
+  type NigerianState,
+  type Ward,
 } from "@votetrace/shared";
 import { MapPin, Search, ShieldCheck, X } from "lucide-react";
 import { useCascadingGeography } from "@/lib/use-cascading-geography";
+import { useLocale } from "@/lib/locale-context";
 
 interface PuExplorerClientProps {
   states: NigerianState[];
@@ -27,6 +29,7 @@ export function PuExplorerClient({
   initialQuery = "",
   initialStateId,
 }: PuExplorerClientProps) {
+  const { t } = useLocale();
   const [query, setQuery] = useState(initialQuery);
   const [selectedStateId, setSelectedStateId] = useState<number | "">(
     initialStateId ?? ""
@@ -75,10 +78,10 @@ export function PuExplorerClient({
         <div className="flex flex-col justify-between gap-4 border-b border-vt-frame pb-5 sm:flex-row sm:items-center">
           <div>
             <span className="vt-mono-label text-vt-green">
-              HIERARCHICAL GEOGRAPHY QUERY · NIGERIA → STATE → LGA → WARD → PU
+              {t.pollingUnitsEyebrow}
             </span>
             <h2 className="mt-1 font-sans text-2xl font-bold text-vt-white">
-              Search Polling Units & Delimitation Codes
+              {t.puSearchTitle}
             </h2>
           </div>
           {(query ||
@@ -92,7 +95,7 @@ export function PuExplorerClient({
               className="vt-btn-secondary gap-2 self-start"
             >
               <X className="h-4 w-4" />
-              CLEAR FILTERS
+              {t.commonClearFilters}
             </button>
           )}
         </div>
@@ -103,8 +106,7 @@ export function PuExplorerClient({
               htmlFor="pu-search-input"
               className="vt-mono-label mb-2 block text-vt-secondary"
             >
-              SEARCH BY OFFICIAL INEC CODE (E.G. 24-08-05-012 OR 24/08/05/001),
-              POLLING UNIT NAME, WARD, OR LGA
+              {t.puSearchLabel}
             </label>
             <div className="relative">
               <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-vt-secondary" />
@@ -113,7 +115,7 @@ export function PuExplorerClient({
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Type '24-08-05-012', 'Falomo', 'Wuse', 'Kano Municipal', 'Rumuokwuta'..."
+                placeholder={t.puSearchPlaceholder}
                 className="vt-input w-full pl-10 font-mono text-base sm:text-sm"
               />
             </div>
@@ -124,7 +126,7 @@ export function PuExplorerClient({
               htmlFor="zone-select"
               className="vt-mono-label mb-2 block text-vt-secondary"
             >
-              GEOPOLITICAL ZONE
+              {t.puZoneLabel}
             </label>
             <select
               id="zone-select"
@@ -137,7 +139,7 @@ export function PuExplorerClient({
               }}
               className="vt-input w-full"
             >
-              <option value="">All 6 Zones (National)</option>
+              <option value="">{t.puZoneAll}</option>
               <option value="North Central">North Central</option>
               <option value="North East">North East</option>
               <option value="North West">North West</option>
@@ -152,7 +154,7 @@ export function PuExplorerClient({
               htmlFor="state-select"
               className="vt-mono-label mb-2 block text-vt-secondary"
             >
-              STATE / FCT ({availableStates.length})
+              {t.puStateLabel} ({availableStates.length})
             </label>
             <select
               id="state-select"
@@ -166,7 +168,7 @@ export function PuExplorerClient({
               }}
               className="vt-input w-full"
             >
-              <option value="">All States + FCT</option>
+              <option value="">{t.puStateAll}</option>
               {availableStates.map((s) => (
                 <option key={s.id} value={s.id}>
                   [{s.inecCode}] {s.name} ({s.officialPuCount.toLocaleString()}{" "}
@@ -181,7 +183,7 @@ export function PuExplorerClient({
               htmlFor="lga-select"
               className="vt-mono-label mb-2 block text-vt-secondary"
             >
-              LOCAL GOVERNMENT AREA
+              {t.puLgaLabel}
             </label>
             <select
               id="lga-select"
@@ -192,7 +194,7 @@ export function PuExplorerClient({
               }}
               className="vt-input w-full"
             >
-              <option value="">All Indexed LGAs</option>
+              <option value="">{t.puLgaAll}</option>
               {availableLgas.map((l) => (
                 <option key={l.id} value={l.id}>
                   [{l.inecCode}] {l.name}
@@ -206,7 +208,7 @@ export function PuExplorerClient({
               htmlFor="ward-select"
               className="vt-mono-label mb-2 block text-vt-secondary"
             >
-              REGISTRATION AREA / WARD
+              {t.puWardLabel}
             </label>
             <select
               id="ward-select"
@@ -216,7 +218,7 @@ export function PuExplorerClient({
               }
               className="vt-input w-full"
             >
-              <option value="">All Indexed Wards</option>
+              <option value="">{t.puWardAll}</option>
               {availableWards.map((w) => (
                 <option key={w.id} value={w.id}>
                   [{w.inecCode}] {w.name}
@@ -263,10 +265,12 @@ export function PuExplorerClient({
 
       {/* Indexed Polling-Unit Records */}
       <div>
-        <div className="mb-4 flex items-center justify-between">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <p className="vt-mono-label text-vt-secondary">
-            SHOWING {filteredPollingUnits.length} INDEXED SAMPLE POLLING-UNIT
-            RECORDS (PHASE 1 SEED ADAPTER)
+            {tf(t.puCountBanner, {
+              showing: filteredPollingUnits.length,
+              total: availablePus.length.toLocaleString(),
+            })}
           </p>
           <a
             href={`/api/v1/polling-units/search?q=${encodeURIComponent(query)}`}
@@ -274,19 +278,14 @@ export function PuExplorerClient({
             rel="noreferrer"
             className="vt-link font-mono text-xs font-bold uppercase tracking-[1.4px] text-vt-green"
           >
-            VIEW RAW /API/V1 JSON →
+            {t.apiOpenJson} →
           </a>
         </div>
 
         {filteredPollingUnits.length === 0 ? (
           <div className="rounded-tile border border-vt-frame bg-vt-slate/50 p-8 text-center">
             <p className="font-sans text-lg font-bold text-vt-white">
-              No matching sample polling units in the local Phase 1 seed subset.
-            </p>
-            <p className="mt-2 font-sans text-sm text-vt-secondary">
-              All 37 State-level INEC totals (176,846 Polling Units) are loaded
-              below; full ward-by-ward bulk ingestion runs automatically once
-              Supabase PostgreSQL is connected.
+              {t.puEmptyTitle}
             </p>
           </div>
         ) : (

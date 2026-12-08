@@ -447,16 +447,15 @@ export function SubmitWizardClient({
             onSelectionChange={setLocationSelection}
           />
 
-          <div className="rounded-feature border border-vt-white bg-vt-canvas p-6 lg:p-7">
+          <div className="rounded-feature border border-vt-frame bg-white p-5 shadow-sm sm:p-6 lg:p-7">
             <span className="vt-mono-label text-vt-green">
-              STEP 1B · SELECT ELECTION CATEGORY (REQUIRED)
+              {t.submitStep1bEyebrow}
             </span>
             <h3 className="mt-1.5 font-sans text-2xl font-bold text-vt-white">
-              Which election result are you documenting?
+              {t.submitStep1bTitle}
             </h3>
             <p className="mt-1.5 font-sans text-sm text-vt-secondary">
-              VoteTrace loads strictly the political parties participating in
-              the selected election and its official Form EC8A template.
+              {t.submitStep1bDesc}
             </p>
 
             <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -503,7 +502,7 @@ export function SubmitWizardClient({
                 onClick={() => setStep(2)}
                 className="vt-btn-primary disabled:opacity-45"
               >
-                CONTINUE TO RESULT ENTRY →
+                {t.submitContinueBtn} →
               </button>
             </div>
           </div>
@@ -518,10 +517,10 @@ export function SubmitWizardClient({
           {/* 3-Method Switcher (Rules 1, 2, 3) */}
           <div className="rounded-feature border border-vt-white bg-vt-canvas p-6 lg:p-7">
             <span className="vt-mono-label text-vt-green">
-              STEP 2 · CHOOSE REPORTING WORKFLOW
+              {t.submitStep2Eyebrow}
             </span>
             <h3 className="mt-1.5 font-sans text-2xl font-bold text-vt-white">
-              {activeElection.title} · PU{" "}
+              {t.submitStep2Title} · {activeElection.title} · PU{" "}
               {locationSelection.pollingUnit.puCode}
             </h3>
 
@@ -529,21 +528,21 @@ export function SubmitWizardClient({
               {[
                 {
                   id: "COMBINED" as const,
-                  tag: "PREFERRED",
-                  title: "Manual + Photo",
-                  desc: "Enter announced votes and attach Form EC8A photo for faster independent blind verification (needs only 1 blind check instead of 2).",
+                  tag: t.submitModeCombinedTag,
+                  title: t.submitModeCombinedTitle,
+                  desc: t.submitModeCombinedDesc,
                 },
                 {
                   id: "MANUAL_ONLY" as const,
-                  tag: "LOW BANDWIDTH",
-                  title: "Manual Entry Only",
-                  desc: "Submit announced polling-unit figures without uploading an image.",
+                  tag: t.submitModeManualTag,
+                  title: t.submitModeManualTitle,
+                  desc: t.submitModeManualDesc,
                 },
                 {
                   id: "PHOTO_ONLY" as const,
-                  tag: "FAST CAPTURE",
-                  title: "Photograph Only",
-                  desc: "Upload official result sheet photo(s) for blind double-entry transcription by independent reviewers.",
+                  tag: t.submitModePhotoTag,
+                  title: t.submitModePhotoTitle,
+                  desc: t.submitModePhotoDesc,
                 },
               ].map((opt) => (
                 <button
@@ -579,12 +578,11 @@ export function SubmitWizardClient({
                     OFFICIAL FORM {activeElection.officialFormCode} LEDGER
                   </span>
                   <h4 className="mt-1 font-sans text-xl font-bold text-vt-white">
-                    Participating Political Parties (
-                    {participatingParties.length})
+                    {t.submitLedgerPartiesHeading} ({participatingParties.length})
                   </h4>
                 </div>
                 <span className="font-mono text-[11px] uppercase tracking-[1.4px] text-vt-secondary tabular-nums">
-                  SUM OF PARTY VOTES:{" "}
+                  {t.submitPartySumLabel}{" "}
                   <strong className="text-vt-green">
                     {(validation?.partyVotesSum ?? 0).toLocaleString()}
                   </strong>
@@ -661,25 +659,25 @@ export function SubmitWizardClient({
                   {[
                     {
                       id: "f-acc",
-                      label: "ACCREDITED VOTERS (BVAS)",
+                      label: t.submitAccreditedLabel,
                       value: accreditedStr,
                       setter: setAccreditedStr,
                     },
                     {
                       id: "f-valid",
-                      label: "TOTAL VALID VOTES",
+                      label: t.submitValidVotesLabel,
                       value: validStr,
                       setter: setValidStr,
                     },
                     {
                       id: "f-rej",
-                      label: "REJECTED BALLOTS",
+                      label: t.submitRejectedLabel,
                       value: rejectedStr,
                       setter: setRejectedStr,
                     },
                     {
                       id: "f-cast",
-                      label: "TOTAL VOTES CAST",
+                      label: t.submitTotalCastLabel,
                       value: totalCastStr,
                       setter: setTotalCastStr,
                     },
@@ -744,11 +742,10 @@ export function SubmitWizardClient({
           {method !== "MANUAL_ONLY" && (
             <div className="rounded-feature border border-vt-white bg-vt-canvas p-6 lg:p-7">
               <span className="vt-mono-label text-vt-green">
-                OFFICIAL RESULT SHEET EVIDENCE (JPEG, PNG, HEIC, PDF · UP TO 4
-                FILES)
+                {t.submitPhotoSectionHeading}
               </span>
               <h4 className="mt-1 font-sans text-xl font-bold text-vt-white">
-                Capture or Attach Form {activeElection.officialFormCode}
+                {t.submitPhotoUploadBtn} (Form {activeElection.officialFormCode})
               </h4>
               <p className="mt-1 font-sans text-xs text-vt-secondary">
                 Client computes a cryptographic SHA-256 hash before upload and
@@ -855,21 +852,21 @@ export function SubmitWizardClient({
             </div>
           )}
 
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <button
               type="button"
               onClick={() => setStep(1)}
-              className="vt-btn-secondary"
+              className="vt-btn-secondary w-full sm:w-auto"
             >
-              ← BACK TO LOCATION
+              ← {t.submitBackBtn}
             </button>
             <button
               type="button"
               disabled={!canProceedToStep3}
               onClick={() => setStep(3)}
-              className="vt-btn-primary disabled:opacity-45"
+              className="vt-btn-primary w-full disabled:opacity-45 sm:w-auto"
             >
-              REVIEW CONFIRMATION SUMMARY →
+              {t.submitContinueBtn} →
             </button>
           </div>
         </div>
@@ -879,13 +876,13 @@ export function SubmitWizardClient({
           STEP 3: CONFIRMATION SUMMARY & ATTESTATION (PHASE 3.6)
       ========================================================= */}
       {step === 3 && activeElection && locationSelection && (
-        <div className="rounded-feature border border-vt-green bg-vt-canvas p-6 lg:p-8">
+        <div className="rounded-feature border border-vt-green bg-white p-5 shadow-sm sm:p-6 lg:p-8">
           <div className="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-[1.6px] text-vt-green">
             <ShieldCheck className="h-4 w-4" />
-            <span>STEP 3 · PRE-SUBMISSION CONFIRMATION SUMMARY</span>
+            <span>{t.submitStep3Eyebrow}</span>
           </div>
           <h3 className="mt-2 font-sans text-2xl font-bold text-vt-white">
-            Verify Your Polling-Unit Record Before Sealing
+            {t.submitStep3Title}
           </h3>
 
           <dl className="mt-5 grid gap-4 border-y border-vt-frame py-5 font-mono text-xs uppercase tracking-[1.3px] sm:grid-cols-3">
@@ -1013,21 +1010,19 @@ export function SubmitWizardClient({
               type="button"
               disabled={submitting}
               onClick={() => setStep(2)}
-              className="vt-btn-secondary"
+              className="vt-btn-secondary w-full sm:w-auto"
             >
-              ← EDIT ENTRY
+              ← {t.submitBackBtn}
             </button>
             <button
               type="button"
               disabled={submitting}
               onClick={handleConfirmAndSubmit}
-              className="vt-btn-primary gap-2 disabled:opacity-60"
+              className="vt-btn-primary w-full gap-2 disabled:opacity-60 sm:w-auto"
             >
               <CheckCircle2 className="h-4 w-4" />
               <span>
-                {submitting
-                  ? "SEALING & ISSUING RECEIPT..."
-                  : "CONFIRM & SEAL EVIDENCE"}
+                {submitting ? t.submitSealingBtn : t.submitConfirmSealBtn}
               </span>
             </button>
           </div>

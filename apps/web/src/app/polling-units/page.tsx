@@ -2,6 +2,7 @@ import { electoralRepo } from "@/lib/electoral-repo";
 import { PuExplorerClient } from "@/components/pu-explorer-client";
 import { InecAttributionBanner } from "@/components/inec-attribution-banner";
 import { JsonLd } from "@/components/json-ld";
+import { TranslatedPageHeader } from "@/components/translated-page-header";
 import { buildDatasetJsonLd, buildPageMetadata } from "@/lib/seo";
 
 export const metadata = buildPageMetadata({
@@ -47,31 +48,16 @@ export default async function PollingUnitsPage({
           ],
         })}
       />
-      <div className="border-b border-vt-frame pb-8">
-        <span className="vt-mono-label text-vt-green">
-          MODULE A · ELECTORAL GEOGRAPHY HIERARCHY
-        </span>
-        <h1 className="mt-2 font-display text-[36px] uppercase leading-[0.94] tracking-[1px] text-vt-white sm:text-[54px] lg:text-[68px]">
-          NATIONAL POLLING-UNIT REGISTER
-        </h1>
-        <p className="mt-3 max-w-3xl font-sans text-base leading-relaxed text-vt-muted">
-          Navigate Nigeria&apos;s five-tier electoral structure across{" "}
-          <strong className="text-vt-white">36 States + FCT</strong>,{" "}
-          <strong className="text-vt-white">
-            {meta.nationalSummary.totalLocalGovernments} LGAs
-          </strong>
-          ,{" "}
-          <strong className="text-vt-white">
-            {meta.nationalSummary.totalWards.toLocaleString()} Wards
-          </strong>
-          , and{" "}
-          <strong className="text-vt-green">
-            {meta.nationalSummary.totalPollingUnits.toLocaleString()} Polling
-            Units
-          </strong>
-          .
-        </p>
-      </div>
+      <TranslatedPageHeader
+        eyebrowKey="pollingUnitsEyebrow"
+        titleKey="pollingUnitsTitle"
+        descriptionKey="pollingUnitsDescTemplate"
+        descriptionVars={{
+          lgas: meta.nationalSummary.totalLocalGovernments,
+          wards: meta.nationalSummary.totalWards.toLocaleString(),
+          pus: meta.nationalSummary.totalPollingUnits.toLocaleString(),
+        }}
+      />
 
       <div className="mt-6">
         <InecAttributionBanner

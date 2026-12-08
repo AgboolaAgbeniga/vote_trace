@@ -1,12 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import { useLocale } from "@/lib/locale-context";
 
 export function GoogleOAuthButton({
-  label = "CONTINUE WITH GOOGLE",
+  label,
 }: {
   label?: string;
 }) {
+  const { t } = useLocale();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -50,7 +52,7 @@ export function GoogleOAuthButton({
             d="M21.35 11.1H12v2.92h5.35c-.23 1.38-1.4 4.04-5.35 4.04-3.22 0-5.85-2.67-5.85-5.96s2.63-5.96 5.85-5.96c1.84 0 3.07.78 3.77 1.45l2.57-2.48C16.69 3.56 14.55 2.6 12 2.6 6.81 2.6 2.6 6.81 2.6 12s4.21 9.4 9.4 9.4c5.43 0 9.03-3.82 9.03-9.19 0-.62-.07-1.09-.18-1.56Z"
           />
         </svg>
-        <span>{loading ? "CONNECTING TO GOOGLE..." : label}</span>
+        <span>{loading ? t.oauthConnectingGoogle : (label ?? t.oauthContinueGoogle)}</span>
       </button>
       {error && (
         <p className="mt-2 font-sans text-xs text-vt-error" role="alert">

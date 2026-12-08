@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Check, Copy, Share2 } from "lucide-react";
+import { useLocale } from "@/lib/locale-context";
 
 export function ReceiptCopyActions({
   referenceNo,
@@ -12,6 +13,7 @@ export function ReceiptCopyActions({
   shareSlug: string;
   primaryHash: string | null;
 }) {
+  const { t } = useLocale();
   const [copied, setCopied] = useState<string | null>(null);
 
   function copyValue(key: string, value: string) {
@@ -36,7 +38,7 @@ export function ReceiptCopyActions({
           <Share2 className="h-4 w-4" />
         )}
         <span>
-          {copied === "link" ? "RECEIPT LINK COPIED" : "COPY SHAREABLE LINK"}
+          {copied === "link" ? t.copyShareLinkDone : t.copyShareLink}
         </span>
       </button>
 
@@ -50,7 +52,7 @@ export function ReceiptCopyActions({
         ) : (
           <Copy className="h-4 w-4" />
         )}
-        <span>{copied === "ref" ? "REF COPIED" : "COPY REFERENCE NO"}</span>
+        <span>{copied === "ref" ? t.copyRefNoDone : t.copyRefNo}</span>
       </button>
 
       {primaryHash && (
@@ -64,7 +66,7 @@ export function ReceiptCopyActions({
           ) : (
             <Copy className="h-4 w-4" />
           )}
-          <span>{copied === "hash" ? "SHA-256 COPIED" : "COPY SHA-256"}</span>
+          <span>{copied === "hash" ? t.copySha256Done : t.copySha256}</span>
         </button>
       )}
     </div>

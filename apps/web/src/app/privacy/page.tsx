@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { LegalSummaryBanner } from "@/components/legal-summary-banner";
 
 export const metadata: Metadata = {
   title: "Privacy Policy | VoteTrace Nigeria",
@@ -10,17 +11,7 @@ export const metadata: Metadata = {
 export default function PrivacyPolicyPage() {
   return (
     <div className="mx-auto max-w-[960px] px-4 py-10 sm:px-6 lg:px-12 lg:py-16">
-      <div className="border-b border-vt-frame pb-6">
-        <span className="vt-mono-label text-vt-green">
-          NDPA 2023 · PRIVACY &amp; DATA PROTECTION
-        </span>
-        <h1 className="mt-2 font-display text-[36px] uppercase leading-[0.94] tracking-[1px] text-vt-white sm:text-[52px] lg:text-[60px]">
-          PRIVACY POLICY
-        </h1>
-        <p className="mt-3 font-mono text-xs uppercase tracking-[1.4px] text-vt-secondary">
-          EFFECTIVE DATE: DECEMBER 6, 2026 | PLATFORM: VOTETRACE NIGERIA (HTTPS://VOTETRACE.NG)
-        </p>
-      </div>
+      <LegalSummaryBanner kind="privacy" />
 
       <div className="mt-8 space-y-8 font-sans text-base leading-relaxed text-vt-muted">
         <section className="rounded-tile border border-vt-frame bg-vt-canvas p-6">

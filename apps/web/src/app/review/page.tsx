@@ -4,6 +4,7 @@ import { ShieldAlert } from "lucide-react";
 import { authRepo } from "@/lib/auth-repo";
 import { canAdjudicateRole, canClaimTaskType } from "@/lib/verification-repo";
 import { ReviewPortalClient } from "@/components/review-portal-client";
+import { TranslatedPageHeader } from "@/components/translated-page-header";
 
 export const metadata = {
   title: "Independent Review Portal",
@@ -57,19 +58,11 @@ export default async function ReviewPortalPage() {
 
   return (
     <div className="mx-auto max-w-[1280px] px-4 sm:px-6 py-10 lg:px-12">
-      <div className="mb-8 border-b border-vt-slate pb-6">
-        <span className="vt-mono-label text-vt-green">
-          PHASE 4 · INDEPENDENT VERIFICATION &amp; DOUBLE-ENTRY REVIEW
-        </span>
-        <h1 className="mt-2 font-display text-[34px] uppercase leading-[0.94] tracking-[1px] text-vt-white sm:text-[50px] lg:text-[60px]">
-          INDEPENDENT REVIEW PORTAL
-        </h1>
-        <p className="mt-2 max-w-3xl font-sans text-sm leading-relaxed text-vt-muted">
-          Verify polling-unit result sheets through blind double-entry transcription
-          and neutral adjudication. Reviewers are automatically blocked from
-          transcribing or reviewing their own submissions.
-        </p>
-      </div>
+      <TranslatedPageHeader
+        eyebrowKey="reviewEyebrow"
+        titleKey="reviewTitle"
+        descriptionKey="reviewDesc"
+      />
 
       <ReviewPortalClient
         reviewerRole={citizen.user.role}

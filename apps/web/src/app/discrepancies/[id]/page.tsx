@@ -9,6 +9,7 @@ import {
 } from "@/lib/reconciliation-repo";
 import { DiscrepancyStatusPanel } from "@/components/discrepancy-status-panel";
 import { InecAttributionBanner } from "@/components/inec-attribution-banner";
+import { TranslatedText } from "@/components/translated-label";
 import {
   AlertTriangle,
   ArrowLeft,
@@ -102,7 +103,7 @@ export default async function DiscrepancyDetailPage({
           className="inline-flex min-h-[40px] items-center gap-2 font-mono text-xs uppercase tracking-[1.4px] text-vt-secondary hover:text-vt-white"
         >
           <ArrowLeft className="h-4 w-4" />
-          <span>BACK TO DISCREPANCY EXPLORER</span>
+          <TranslatedText k="discDossierBackBtn" />
         </Link>
 
         {/* Header */}
@@ -154,7 +155,7 @@ export default async function DiscrepancyDetailPage({
                 className="inline-flex items-center gap-2 rounded-full border border-vt-white px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-[1.4px] text-vt-white hover:border-vt-green hover:text-vt-green"
               >
                 <Download className="h-4 w-4" />
-                <span>DOWNLOAD EVIDENCE PACKAGE (SHA-256)</span>
+                <TranslatedText k="discDossierDownloadBtn" />
               </a>
             )}
           </div>

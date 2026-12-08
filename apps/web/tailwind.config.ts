@@ -35,19 +35,33 @@ const config: Config = {
       fontFamily: {
         display: [
           "var(--font-display)",
+          "var(--font-noto-sans)",
           "Impact",
           "Helvetica Neue",
           "sans-serif",
         ],
         sans: [
           "var(--font-sans)",
+          "var(--font-noto-sans)",
           "system-ui",
           "-apple-system",
           "Segoe UI",
           "sans-serif",
         ],
-        mono: ["var(--font-mono)", "Consolas", "Courier New", "monospace"],
-        serif: ["var(--font-serif)", "Georgia", "serif"],
+        mono: [
+          "var(--font-mono)",
+          "var(--font-noto-mono)",
+          "var(--font-noto-sans)",
+          "Consolas",
+          "Courier New",
+          "monospace",
+        ],
+        serif: [
+          "var(--font-serif)",
+          "var(--font-noto-sans)",
+          "Georgia",
+          "serif",
+        ],
       },
       borderRadius: {
         ledger: "2px",

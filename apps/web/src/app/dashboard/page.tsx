@@ -38,15 +38,11 @@ export default async function DashboardPage({
         eyebrowKey="dashboardEyebrow"
         titleKey="dashboardTitle"
         descriptionKey="dashboardDesc"
+        links={[
+          { href: "/assistant", labelKey: "dashboardBtnAssistant", variant: "outline" },
+          { href: "/discrepancies", labelKey: "dashboardBtnDiscrepancies", variant: "secondary" },
+        ]}
       >
-        <div className="mt-4 flex flex-wrap items-center gap-3">
-          <Link href="/assistant" className="vt-btn-outline">
-            OPEN GROUNDED ANALYTICS &amp; ASSISTANT
-          </Link>
-          <Link href="/discrepancies" className="vt-btn-secondary">
-            DISCREPANCY EXPLORER
-          </Link>
-        </div>
         <div className="mt-4">
           <InecAttributionBanner
             datasetLabel="electoral geography, party, and candidate reference data"

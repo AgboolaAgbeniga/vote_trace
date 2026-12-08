@@ -216,7 +216,7 @@ export function IntegrityClient({
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-tile border border-vt-frame bg-vt-canvas p-5">
           <span className="vt-mono-label text-vt-secondary">
-            AUDIT HASH CHAIN
+            {t.intKpiChain}
           </span>
           <p
             className={`mt-2 flex items-center gap-2 font-display text-3xl ${
@@ -244,7 +244,7 @@ export function IntegrityClient({
 
         <div className="rounded-tile border border-vt-frame bg-vt-canvas p-5">
           <span className="vt-mono-label text-vt-secondary">
-            VERIFIED AUDIT ROWS
+            {t.intKpiLatestRoot}
           </span>
           <p className="mt-2 font-display text-3xl text-vt-white tabular-nums">
             {chainHealth.verifiedRows.toLocaleString()}
@@ -253,7 +253,7 @@ export function IntegrityClient({
 
         <div className="rounded-tile border border-vt-frame bg-vt-canvas p-5">
           <span className="vt-mono-label text-vt-secondary">
-            MERKLE CHECKPOINTS
+            {t.intKpiRfc3161}
           </span>
           <p className="mt-2 font-display text-3xl text-vt-white tabular-nums">
             {initialCheckpoints.length}
@@ -262,7 +262,7 @@ export function IntegrityClient({
 
         <div className="rounded-tile border border-vt-frame bg-vt-canvas p-5">
           <span className="vt-mono-label text-vt-secondary">
-            NDPA / WORM POLICY
+            {t.intKpiHolds}
           </span>
           <p className="mt-2 font-mono text-xs text-vt-green">
             7Y WORM | 90D GPS PURGE | 30D DRAFTS
@@ -279,10 +279,7 @@ export function IntegrityClient({
           </h2>
         </div>
         <p className="mt-2 font-sans text-sm text-vt-muted">
-          Paste any downloaded Polling-Unit Evidence Bundle JSON below. Your
-          browser locally recomputes the FIPS 180-4 SHA-256 manifest digest and
-          checks every embedded RFC 6962 Merkle inclusion proof without making
-          any server call.
+          {t.intVerifierDropHint}
         </p>
 
         <textarea
@@ -358,7 +355,7 @@ export function IntegrityClient({
         <div className="flex items-center gap-2">
           <ShieldCheck className="h-4 w-4 text-vt-green" />
           <h2 className="vt-mono-label text-vt-green">
-            PUBLISHED RFC 6962 MERKLE &amp; RFC 3161 CHECKPOINTS
+            {t.intTableHeading}
           </h2>
         </div>
 

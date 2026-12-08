@@ -1,5 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Anton, Newsreader, Space_Grotesk, Space_Mono } from "next/font/google";
+import {
+  Anton,
+  Newsreader,
+  Noto_Sans,
+  Noto_Sans_Mono,
+  Space_Grotesk,
+  Space_Mono,
+} from "next/font/google";
 import "./globals.css";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
@@ -40,6 +47,20 @@ const newsreader = Newsreader({
   style: ["normal", "italic"],
   subsets: ["latin", "latin-ext"],
   variable: "--font-serif",
+  display: "swap",
+});
+
+const notoSans = Noto_Sans({
+  weight: ["400", "500", "600", "700", "800"],
+  subsets: ["latin", "latin-ext"],
+  variable: "--font-noto-sans",
+  display: "swap",
+});
+
+const notoSansMono = Noto_Sans_Mono({
+  weight: ["400", "700"],
+  subsets: ["latin", "latin-ext"],
+  variable: "--font-noto-mono",
   display: "swap",
 });
 
@@ -125,7 +146,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${anton.variable} ${spaceGrotesk.variable} ${spaceMono.variable} ${newsreader.variable}`}
+      className={`${anton.variable} ${spaceGrotesk.variable} ${spaceMono.variable} ${newsreader.variable} ${notoSans.variable} ${notoSansMono.variable}`}
     >
       <body className="min-h-screen bg-vt-canvas font-sans text-vt-white antialiased flex flex-col">
         <a

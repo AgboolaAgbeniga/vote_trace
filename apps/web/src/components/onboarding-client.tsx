@@ -10,6 +10,7 @@ import type {
 } from "@votetrace/shared";
 import { AlertCircle, CheckCircle2, MapPin, Search } from "lucide-react";
 import { useCascadingGeography } from "@/lib/use-cascading-geography";
+import { useLocale } from "@/lib/locale-context";
 
 interface OnboardingClientProps {
   displayName: string;
@@ -28,6 +29,7 @@ export function OnboardingClient({
   wards,
   pollingUnits,
 }: OnboardingClientProps) {
+  const { t } = useLocale();
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState("");
   const [stateId, setStateId] = useState<number | "">("");
@@ -93,16 +95,13 @@ export function OnboardingClient({
     <form onSubmit={handleSave} className="space-y-6">
       <div className="rounded-feature border border-vt-white bg-vt-canvas p-6 lg:p-8">
         <span className="vt-mono-label text-vt-green">
-          WELCOME, {displayName.toUpperCase()} · STEP 2 OF 2
+          {t.onboardingEyebrow} · {displayName.toUpperCase()}
         </span>
         <h2 className="mt-1.5 font-sans text-2xl font-bold text-vt-white">
-          Save Your Default Polling Unit
+          {t.onboardingTitle}
         </h2>
         <p className="mt-1.5 font-sans text-sm text-vt-secondary">
-          On election day, VoteTrace will pre-fill this polling unit
-          automatically so you do not have to navigate State, LGA, and Ward
-          menus under pressure. You can still report from another polling unit
-          anytime.
+          {t.onboardingDesc}
         </p>
 
         {error && (

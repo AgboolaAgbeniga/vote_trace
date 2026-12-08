@@ -12,90 +12,75 @@ import {
   Search,
   Shield,
 } from "lucide-react";
+import { tf, type CivicUiStrings } from "@votetrace/shared";
 import { StatusPill, type CivicStatusVariant } from "@/components/status-pill";
 import { useLocale } from "@/lib/locale-context";
 
-const EVIDENCE_STREAM_DEMO: Array<{
-  timestamp: string;
-  kicker: string;
-  headline: string;
-  deck: string;
-  hashSnippet: string;
+const EVIDENCE_STREAM_SPECS: Array<{
+  timeKey: keyof CivicUiStrings;
+  kickerKey: keyof CivicUiStrings;
+  headlineKey: keyof CivicUiStrings;
+  deckKey: keyof CivicUiStrings;
+  hashKey: keyof CivicUiStrings;
   status: CivicStatusVariant;
-  accentTile?: "flag" | "dark" | "slate";
+  accentTile: "flag" | "dark" | "slate";
 }> = [
   {
-    timestamp: "14:42 WAT · PU 24-08-05-012",
-    kicker: "STAGE 01 · CITIZEN CAPTURE & RECEIPT",
-    headline:
-      "Presiding Officer announces Form EC8A at St. Georges Primary School, Falomo II",
-    deck: "Authenticated citizen enters announced party scores and photographs the signed Form EC8A. Client computes WebCrypto SHA-256 before upload; server locks the original in AWS S3 Compliance storage and issues a verifiable receipt immediately.",
-    hashSnippet: "SHA-256: 9f84c2e1...d047b81a",
+    timeKey: "stream1Time",
+    kickerKey: "stream1Kicker",
+    headlineKey: "stream1Headline",
+    deckKey: "stream1Deck",
+    hashKey: "stream1Hash",
     status: "SUBMISSION_RECEIVED",
     accentTile: "dark",
   },
   {
-    timestamp: "14:43 WAT · INDEPENDENT VERIFICATION",
-    kicker: "STAGE 02 · BLIND DOUBLE-ENTRY + RULE CHECKS",
-    headline:
-      "Blind human transcription & Electoral Act arithmetic rules run without touching manual figures",
-    deck: "Independent reviewers transcribe the re-encoded result sheet without seeing the citizen's numbers, while deterministic rules check totals, over-voting, and perceptual image duplicates while preserving every record separately.",
-    hashSnippet: "METHOD: BLIND DOUBLE-ENTRY + DCT PHASH",
+    timeKey: "stream2Time",
+    kickerKey: "stream2Kicker",
+    headlineKey: "stream2Headline",
+    deckKey: "stream2Deck",
+    hashKey: "stream2Hash",
     status: "UNDER_VERIFICATION",
     accentTile: "slate",
   },
   {
-    timestamp: "15:19 WAT · 14 INDEPENDENT CAPTURES",
-    kicker: "STAGE 03 · INDEPENDENCE-AWARE CONSENSUS",
-    headline:
-      "14 distinct camera angles corroborate identical party tallies; 9 WhatsApp re-shares collapsed to 1 cluster",
-    deck: "Perceptual hashing (pHash) and camera-perspective homography prevent viral social-media re-uploads from masquerading as separate witnesses. Minority or dissenting reports remain permanently inspectable.",
-    hashSnippet: "CLUSTERS: 14 INDEPENDENT · AGREEMENT: 100%",
+    timeKey: "stream3Time",
+    kickerKey: "stream3Kicker",
+    headlineKey: "stream3Headline",
+    deckKey: "stream3Deck",
+    hashKey: "stream3Hash",
     status: "CORROBORATED_EVIDENCE",
     accentTile: "flag",
   },
   {
-    timestamp: "21:05 WAT · COLLATION RECONCILIATION",
-    kicker: "STAGE 04 · OFFICIAL INEC PUBLICATION DIFF",
-    headline:
-      "Automated comparison across Polling Unit, Ward (EC8B), LGA (EC8C), State & National tiers",
-    deck: "When official INEC records are published, VoteTrace compares party-by-party figures and document versions, generating factual discrepancy dossiers with Merkle + RFC 3161 proofs without ever declaring winners or alleging fraud.",
-    hashSnippet: "REF: DSC-2027-LA-000104 · AUDIT CHAIN LOCKED",
+    timeKey: "stream4Time",
+    kickerKey: "stream4Kicker",
+    headlineKey: "stream4Headline",
+    deckKey: "stream4Deck",
+    hashKey: "stream4Hash",
     status: "CONFLICTING_SUBMISSIONS",
     accentTile: "dark",
   },
 ];
 
-const API_V1_ENDPOINTS = [
-  {
-    method: "GET",
-    path: "/api/v1/states",
-    desc: "All 36 Nigerian States + FCT with INEC codes & official PU totals",
-  },
-  {
-    method: "GET",
-    path: "/api/v1/lgas?state_id=24",
-    desc: "Local Government Areas filtered by State ID",
-  },
-  {
-    method: "GET",
-    path: "/api/v1/wards?lga_id=2401",
-    desc: "Registration Areas / Wards mapped to Senatorial & Federal constituencies",
-  },
+const API_V1_ENDPOINTS: Array<{
+  method: string;
+  path: string;
+  descKey: keyof CivicUiStrings;
+}> = [
+  { method: "GET", path: "/api/v1/states", descKey: "apiEp1Desc" },
+  { method: "GET", path: "/api/v1/lgas?state_id=24", descKey: "apiEp2Desc" },
+  { method: "GET", path: "/api/v1/wards?lga_id=2401", descKey: "apiEp3Desc" },
   {
     method: "GET",
     path: "/api/v1/polling-units/search?q=24-08-05-012",
-    desc: "Instant Polling-Unit lookup by INEC code, legacy slash code, or name",
+    descKey: "apiEp4Desc",
   },
-  {
-    method: "GET",
-    path: "/api/v1/parties",
-    desc: "All officially registered INEC political parties",
-  },
+  { method: "GET", path: "/api/v1/parties", descKey: "apiEp5Desc" },
   {
     method: "GET",
     path: "/api/v1/elections/elec-2027-gov-la/candidates?include_history=true",
-    desc: "Versioned candidacies preserving substitutions & court orders",
+    descKey: "apiEp6Desc",
   },
 ];
 
@@ -168,7 +153,7 @@ export function LandingContent({
                     type="text"
                     name="q"
                     placeholder={t.heroSearchPlaceholder}
-                    aria-label="Search Nigerian Polling Units"
+                    aria-label={t.heroSearchPlaceholder}
                     className="vt-input w-full pl-10 font-mono text-base sm:text-xs"
                   />
                 </div>
@@ -241,7 +226,7 @@ export function LandingContent({
                 {totalWards.toLocaleString()}
               </p>
               <p className="mt-2 font-mono text-[11px] uppercase tracking-[1.3px] text-emerald-100">
-                ACROSS {totalLocalGovernments} LOCAL GOVERNMENTS
+                {tf(t.bentoWardsSub, { count: totalLocalGovernments })}
               </p>
             </div>
 
@@ -253,7 +238,7 @@ export function LandingContent({
                 36 + FCT
               </p>
               <p className="mt-2 font-mono text-[11px] uppercase tracking-[1.3px] text-vt-secondary">
-                109 SENATE · 360 REPS · 993 STATE CONST.
+                {t.bentoFederationSub}
               </p>
             </div>
 
@@ -288,7 +273,7 @@ export function LandingContent({
           </div>
 
           <ol className="mt-10 space-y-4">
-            {EVIDENCE_STREAM_DEMO.map((step) => {
+            {EVIDENCE_STREAM_SPECS.map((step) => {
               const cardSurface =
                 step.accentTile === "flag"
                   ? "bg-vt-flag text-white border border-vt-flag"
@@ -298,15 +283,15 @@ export function LandingContent({
 
               return (
                 <li
-                  key={step.kicker}
+                  key={step.kickerKey}
                   className="grid gap-3 md:grid-cols-12 md:gap-6"
                 >
                   <div className="flex items-center gap-3 md:col-span-3 md:flex-col md:items-start md:border-l md:border-dashed md:border-vt-rail md:pl-4 md:pt-5">
                     <span className="font-mono text-[11px] font-bold uppercase tracking-[1.4px] text-vt-green tabular-nums">
-                      {step.timestamp}
+                      {t[step.timeKey]}
                     </span>
                     <span className="hidden font-mono text-[10px] uppercase tracking-[1.2px] text-vt-secondary md:block">
-                      {step.hashSnippet}
+                      {t[step.hashKey]}
                     </span>
                   </div>
 
@@ -321,13 +306,13 @@ export function LandingContent({
                             : "text-vt-green"
                         }`}
                       >
-                        {step.kicker}
+                        {t[step.kickerKey]}
                       </span>
                       <StatusPill variant={step.status} />
                     </div>
 
                     <h3 className="mt-3 font-sans text-xl font-bold leading-snug sm:text-2xl">
-                      {step.headline}
+                      {t[step.headlineKey]}
                     </h3>
 
                     <p
@@ -337,7 +322,7 @@ export function LandingContent({
                           : "text-vt-muted"
                       }`}
                     >
-                      {step.deck}
+                      {t[step.deckKey]}
                     </p>
                   </div>
                 </li>
@@ -368,47 +353,39 @@ export function LandingContent({
             <div className="rounded-feature border border-vt-emerald bg-vt-canvas p-6 sm:p-7">
               <FileCheck2 className="h-6 w-6 text-vt-green" />
               <p className="mt-4 font-mono text-xs font-bold uppercase tracking-[1.8px] text-vt-green">
-                THREE REPORTING MODES
+                {t.cap1Kicker}
               </p>
               <h3 className="mt-2 font-sans text-2xl font-bold text-vt-white">
-                Manual, Photograph, or Combined Entry
+                {t.cap1Title}
               </h3>
               <p className="mt-3 font-sans text-[15px] leading-relaxed text-vt-muted">
-                Submit structured party tallies alone, upload JPEG/PNG/HEIC/PDF
-                result-sheet photographs alone, or combine both (preferred) for
-                faster blind double-entry verification with instant offline-ready
-                IndexedDB queuing.
+                {t.cap1Desc}
               </p>
             </div>
 
             <div className="rounded-feature bg-vt-flag p-6 sm:p-7 text-white">
               <Lock className="h-6 w-6 text-emerald-100" />
               <p className="mt-4 font-mono text-xs font-bold uppercase tracking-[1.8px] text-emerald-100">
-                EVIDENCE INTEGRITY & PRIVACY
+                {t.cap2Kicker}
               </p>
               <h3 className="mt-2 font-sans text-2xl font-bold text-white">
-                7-Year S3 Compliance Lock & NDPA Safety
+                {t.cap2Title}
               </h3>
               <p className="mt-3 font-sans text-[15px] leading-relaxed text-white/95">
-                Confirmed evidence is sealed in versioned AWS S3 Object Lock
-                Compliance mode with Merkle + RFC 3161 timestamps. Public copies
-                strip 100% of EXIF/device metadata, and encrypted GPS purges
-                after 90 days unless under legal hold.
+                {t.cap2Desc}
               </p>
             </div>
 
             <div className="rounded-feature border border-vt-frame bg-vt-slate p-6 sm:p-7">
               <GitCompareArrows className="h-6 w-6 text-vt-green" />
               <p className="mt-4 font-mono text-xs font-bold uppercase tracking-[1.8px] text-vt-green">
-                5 ELECTION CATEGORIES
+                {t.cap3Kicker}
               </p>
               <h3 className="mt-2 font-sans text-2xl font-bold text-vt-white">
-                Dynamic Ballot & Collation Templates
+                {t.cap3Title}
               </h3>
               <p className="mt-3 font-sans text-[15px] leading-relaxed text-vt-muted">
-                Supports {categoryLabels} using election-specific Form EC8A
-                templates that load strictly the parties contesting that
-                constituency.
+                {tf(t.cap3DescTemplate, { categories: categoryLabels })}
               </p>
             </div>
           </div>
@@ -444,14 +421,17 @@ export function LandingContent({
                     {z.zone}
                   </span>
                   <span className="font-mono text-[11px] uppercase tracking-[1.4px] text-vt-secondary tabular-nums">
-                    {z.states} STATES
+                    {tf(t.zoneStatesLabel, { count: z.states })}
                   </span>
                 </div>
                 <p className="mt-3 font-display text-[44px] sm:text-[48px] leading-[0.95] text-vt-white transition-colors duration-150 group-hover:text-vt-hover tabular-nums">
                   {z.pus.toLocaleString()}
                 </p>
                 <p className="mt-1 font-mono text-[11px] uppercase tracking-[1.4px] text-vt-secondary tabular-nums">
-                  POLLING UNITS · {z.lgas} LGAS · {z.wards.toLocaleString()} WARDS
+                  {tf(t.zoneSubStatsTemplate, {
+                    lgas: z.lgas,
+                    wards: z.wards.toLocaleString(),
+                  })}
                 </p>
               </Link>
             ))}
@@ -472,15 +452,13 @@ export function LandingContent({
                 {t.apiTitle}
               </h2>
               <p className="mt-3 font-sans text-sm leading-relaxed text-vt-secondary">
-                Journalists, civil society observers, and engineers can query
-                the structured electoral hierarchy, party register, and
-                versioned candidacy records directly via versioned{" "}
-                <code className="font-mono text-vt-green">/api/v1</code>{" "}
-                endpoints.
+                {t.apiDesc}
               </p>
               <div className="mt-6 flex items-center gap-2 font-mono text-[11px] uppercase tracking-[1.4px] text-vt-hover">
                 <Shield className="h-4 w-4 text-vt-green" />
-                <span>ACTIVE ADAPTER: {activeProvider}</span>
+                <span>
+                  {t.apiAdapterPrefix} {activeProvider}
+                </span>
               </div>
             </div>
 
@@ -503,11 +481,11 @@ export function LandingContent({
                       </code>
                     </div>
                     <p className="mt-1.5 font-sans text-xs text-vt-secondary">
-                      {ep.desc}
+                      {t[ep.descKey]}
                     </p>
                   </div>
                   <span className="shrink-0 font-mono text-[11px] font-bold uppercase tracking-[1.4px] text-vt-green">
-                    OPEN JSON ↗
+                    {t.apiOpenJson} ↗
                   </span>
                 </a>
               ))}

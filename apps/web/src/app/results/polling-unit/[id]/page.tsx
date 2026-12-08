@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { resultsRepo } from "@/lib/results-repo";
 import { StatusPill } from "@/components/status-pill";
 import { InecAttributionBanner } from "@/components/inec-attribution-banner";
+import { TranslatedText } from "@/components/translated-label";
 import { Download, FileCheck2, ShieldCheck } from "lucide-react";
 
 export async function generateMetadata({
@@ -91,19 +92,19 @@ export default async function PollingUnitDetailPage({
               className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-vt-green px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-[1.4px] text-white transition hover:bg-vt-rail"
             >
               <Download className="h-4 w-4 shrink-0" />
-              <span>DOWNLOAD EVIDENCE PACKAGE (JSON + SHA-256)</span>
+              <TranslatedText k="puDossierDownloadBtn" />
             </a>
             <Link
               href="/submit"
               className="inline-flex min-h-[44px] items-center rounded-full border-2 border-vt-white px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-[1.4px] text-vt-white hover:border-vt-green hover:text-vt-green"
             >
-              SUBMIT REPORT FOR THIS PU
+              <TranslatedText k="puDossierSubmitBtn" />
             </Link>
             <Link
               href="/dashboard"
               className="inline-flex min-h-[44px] items-center rounded-full border border-vt-frame px-5 py-2.5 font-mono text-xs uppercase tracking-[1.4px] text-vt-secondary hover:border-vt-white hover:text-vt-white"
             >
-              BACK TO DASHBOARD
+              <TranslatedText k="puDossierBackBtn" />
             </Link>
           </div>
         </div>
@@ -117,7 +118,7 @@ export default async function PollingUnitDetailPage({
         <div className="grid gap-6 lg:grid-cols-2">
           <section className="rounded-feature border border-vt-green/60 bg-vt-canvas p-6">
             <span className="vt-mono-label text-vt-green">
-              CITIZEN EVIDENCE CLUSTERS (ALL COMPETING RECORDS PRESERVED)
+              <TranslatedText k="puDossierConsensusHeading" />
             </span>
             {detail.consensus && detail.consensus.clusters.length > 0 ? (
               <div className="mt-4 space-y-3">

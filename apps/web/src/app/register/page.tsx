@@ -76,13 +76,13 @@ export default function RegisterPage() {
             FASTEST ONBOARDING
           </span>
           <div className="mt-3">
-            <GoogleOAuthButton label="SIGN UP WITH GOOGLE (1 TAP)" />
+            <GoogleOAuthButton />
           </div>
 
           <div className="my-6 flex items-center gap-3">
             <div className="h-px flex-1 bg-vt-frame" />
             <span className="font-mono text-[10px] uppercase tracking-[1.5px] text-vt-secondary">
-              OR REGISTER WITH EMAIL / PHONE
+              {t.registerDivider}
             </span>
             <div className="h-px flex-1 bg-vt-frame" />
           </div>
@@ -103,7 +103,7 @@ export default function RegisterPage() {
                 htmlFor="reg-name"
                 className="vt-mono-label mb-1.5 block text-vt-secondary"
               >
-                DISPLAY NAME (PRIVATE TO YOUR ACCOUNT)
+                {t.registerDisplayNameLabel}
               </label>
               <input
                 id="reg-name"
@@ -113,7 +113,7 @@ export default function RegisterPage() {
                 required
                 value={displayName}
                 onChange={(e) => setDisplayName(e.target.value)}
-                placeholder="e.g. Amina Bello"
+                placeholder="Amina Bello"
                 className="vt-input w-full"
               />
             </div>
@@ -124,7 +124,7 @@ export default function RegisterPage() {
                   htmlFor="reg-email"
                   className="vt-mono-label mb-1.5 block text-vt-secondary"
                 >
-                  EMAIL ADDRESS
+                  {t.registerEmailLabel}
                 </label>
                 <input
                   id="reg-email"
@@ -143,7 +143,7 @@ export default function RegisterPage() {
                   htmlFor="reg-phone"
                   className="vt-mono-label mb-1.5 block text-vt-secondary"
                 >
-                  PHONE NUMBER (+234...)
+                  {t.registerPhoneLabel}
                 </label>
                 <input
                   id="reg-phone"
@@ -153,7 +153,7 @@ export default function RegisterPage() {
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="+2348012345678"
-                  className="vt-input w-full font-mono text-sm"
+                  className="vt-input w-full font-mono text-base sm:text-sm"
                 />
               </div>
             </div>
@@ -163,7 +163,7 @@ export default function RegisterPage() {
                 htmlFor="reg-password"
                 className="vt-mono-label mb-1.5 block text-vt-secondary"
               >
-                PASSWORD (MINIMUM 8 CHARACTERS)
+                {t.registerPasswordLabel}
               </label>
               <input
                 id="reg-password"
@@ -174,7 +174,7 @@ export default function RegisterPage() {
                 minLength={8}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Create a strong password"
+                placeholder="********"
                 className="vt-input w-full"
               />
             </div>
@@ -184,14 +184,14 @@ export default function RegisterPage() {
               disabled={loading}
               className="vt-btn-primary mt-2 w-full disabled:opacity-60"
             >
-              {loading ? "CREATING ACCOUNT..." : "CREATE CITIZEN ACCOUNT"}
+              {loading ? t.commonLoading : t.registerSubmitBtn}
             </button>
           </form>
 
           <p className="mt-6 text-center font-sans text-xs text-vt-secondary">
-            Already registered?{" "}
+            {t.registerHaveAccount}{" "}
             <Link href="/login" className="vt-link font-bold text-vt-green">
-              Sign in here
+              {t.registerSignInLink}
             </Link>
           </p>
         </div>

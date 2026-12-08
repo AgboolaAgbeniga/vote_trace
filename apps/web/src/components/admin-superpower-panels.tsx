@@ -556,6 +556,7 @@ export function AdminInboxTab({
   tickets,
   emailLogs,
   brevoConfigured,
+  allowedSenders,
   onRefresh,
   onMessage,
   onError,
@@ -564,6 +565,7 @@ export function AdminInboxTab({
   tickets: SupportTicketRecord[];
   emailLogs: EmailDeliveryLogRecord[];
   brevoConfigured: boolean;
+  allowedSenders: string[];
   onRefresh: () => Promise<void>;
   onMessage: (msg: string) => void;
   onError: (msg: string) => void;
@@ -573,6 +575,9 @@ export function AdminInboxTab({
   );
   const [replies, setReplies] = useState<SupportReplyRecord[]>([]);
   const [replyBody, setReplyBody] = useState("");
+  const [fromEmail, setFromEmail] = useState(
+    allowedSenders[0] || "admin@votetrace.ng"
+  );
   const [isInternalNote, setIsInternalNote] = useState(false);
   const [sending, setSending] = useState(false);
 
@@ -595,7 +600,7 @@ export function AdminInboxTab({
     const res = await fetch(`/api/v1/admin/tickets/${selectedTicket.id}/reply`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ body: replyBody, isInternalNote }),
+      body: JSON.stringify({ body: replyBody, isInternalNote, fromEmail }),
     });
     const json = await res.json();
     setSending(false);
@@ -764,6 +769,28 @@ export function AdminInboxTab({
 
               {isAdmin && (
                 <form onSubmit={handleSendReply} className="space-y-3 border-t border-vt-frame pt-3">
+                  {!isInternalNote && (
+                    <div className="flex flex-wrap items-center gap-2">
+                      <label
+                        htmlFor="inbox-from-email"
+                        className="vt-mono-label text-vt-secondary"
+                      >
+                        Send From
+                      </label>
+                      <select
+                        id="inbox-from-email"
+                        value={fromEmail}
+                        onChange={(e) => setFromEmail(e.target.value)}
+                        className="vt-input vt-select text-xs"
+                      >
+                        {allowedSenders.map((addr) => (
+                          <option key={addr} value={addr}>
+                            {addr}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
                   <textarea
                     required
                     rows={3}

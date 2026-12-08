@@ -6,6 +6,8 @@ import {
 export interface SendEmailInput {
   toEmail: string;
   toName?: string | null;
+  fromEmail?: string | null;
+  replyToEmail?: string | null;
   subject: string;
   textContent: string;
   templateCategory: string;
@@ -20,8 +22,32 @@ export interface SendEmailResult {
   errorMessage: string | null;
 }
 
+const DEFAULT_ALLOWED_SENDERS = [
+  "admin@votetrace.ng",
+  "agboola@votetrace.ng",
+  "no-reply@votetrace.ng",
+];
+
 export function isBrevoApiConfigured(): boolean {
   return Boolean(process.env.BREVO_API_KEY?.trim());
+}
+
+export function getAllowedBrevoSenders(): string[] {
+  const defaultSender =
+    process.env.BREVO_SENDER_EMAIL?.trim().toLowerCase() || "admin@votetrace.ng";
+  const raw = process.env.BREVO_ALLOWED_SENDERS?.trim();
+  const parsed = raw
+    ? raw
+        .split(",")
+        .map((s) => s.trim().toLowerCase())
+        .filter((s) => s.includes("@"))
+    : [...DEFAULT_ALLOWED_SENDERS];
+
+  const out: string[] = [];
+  for (const addr of [defaultSender, ...parsed]) {
+    if (addr && !out.includes(addr)) out.push(addr);
+  }
+  return out;
 }
 
 /**
@@ -33,8 +59,12 @@ export async function sendTransactionalEmail(
   input: SendEmailInput
 ): Promise<SendEmailResult> {
   const apiKey = process.env.BREVO_API_KEY?.trim();
+  const allowedSenders = getAllowedBrevoSenders();
+  const requestedFrom = input.fromEmail?.trim().toLowerCase();
   const senderEmail =
-    process.env.BREVO_SENDER_EMAIL?.trim() || "admin@votetrace.ng";
+    requestedFrom && allowedSenders.includes(requestedFrom)
+      ? requestedFrom
+      : allowedSenders[0] || "admin@votetrace.ng";
   const senderName =
     process.env.BREVO_SENDER_NAME?.trim() || "VoteTrace Nigeria";
 
@@ -47,6 +77,21 @@ export async function sendTransactionalEmail(
       "BREVO_API_KEY is not configured in environment. Saved as LOGGED_ONLY for manual or retry dispatch.";
   } else {
     try {
+      const payload: Record<string, unknown> = {
+        sender: { name: senderName, email: senderEmail },
+        to: [
+          {
+            email: input.toEmail.trim(),
+            name: input.toName?.trim() || input.toEmail.trim(),
+          },
+        ],
+        subject: input.subject.trim().slice(0, 240),
+        textContent: input.textContent,
+      };
+      if (input.replyToEmail?.trim()) {
+        payload.replyTo = { name: senderName, email: input.replyToEmail.trim() };
+      }
+
       const res = await fetch("https://api.brevo.com/v3/smtp/email", {
         method: "POST",
         headers: {
@@ -54,17 +99,7 @@ export async function sendTransactionalEmail(
           "Content-Type": "application/json",
           Accept: "application/json",
         },
-        body: JSON.stringify({
-          sender: { name: senderName, email: senderEmail },
-          to: [
-            {
-              email: input.toEmail.trim(),
-              name: input.toName?.trim() || input.toEmail.trim(),
-            },
-          ],
-          subject: input.subject.trim().slice(0, 240),
-          textContent: input.textContent,
-        }),
+        body: JSON.stringify(payload),
         signal: AbortSignal.timeout(15_000),
       });
 

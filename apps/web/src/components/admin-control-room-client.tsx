@@ -994,6 +994,7 @@ export function AdminControlRoomClient({
           tickets={supportTickets}
           emailLogs={emailLogs}
           brevoConfigured={platformSettings.brevoApiConfigured}
+          allowedSenders={platformSettings.allowedSenders}
           onRefresh={refreshAll}
           onMessage={(m) => {
             setErrorMsg(null);

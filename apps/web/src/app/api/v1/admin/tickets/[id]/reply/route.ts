@@ -15,7 +15,7 @@ export async function POST(
     return NextResponse.json({ error: "Platform ADMIN role required." }, { status: 403 });
   }
   const { id } = await context.params;
-  let body: { body?: string; isInternalNote?: boolean };
+  let body: { body?: string; isInternalNote?: boolean; fromEmail?: string };
   try {
     body = await req.json();
   } catch {
@@ -29,6 +29,7 @@ export async function POST(
       actorRole: citizen.user.role,
       body: String(body.body ?? ""),
       isInternalNote: Boolean(body.isInternalNote),
+      fromEmail: body.fromEmail ? String(body.fromEmail) : null,
     });
     return NextResponse.json({ data: result }, { status: 201 });
   } catch (err) {

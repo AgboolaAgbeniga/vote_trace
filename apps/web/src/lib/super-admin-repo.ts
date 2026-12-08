@@ -15,6 +15,7 @@ import {
 } from "@votetrace/shared";
 import { electoralRepo } from "@/lib/electoral-repo";
 import {
+  getAllowedBrevoSenders,
   isBrevoApiConfigured,
   sendTransactionalEmail,
 } from "@/lib/email-service";
@@ -159,6 +160,7 @@ export interface PlatformSettingsRecord {
   requireDualAdminApproval: boolean;
   updatedAt: string | null;
   brevoApiConfigured: boolean;
+  allowedSenders: string[];
   migration0010Ready: boolean;
 }
 
@@ -199,6 +201,7 @@ export const superAdminRepo = {
       requireDualAdminApproval: false,
       updatedAt: null,
       brevoApiConfigured: isBrevoApiConfigured(),
+      allowedSenders: getAllowedBrevoSenders(),
       migration0010Ready: false,
     };
     if (!isSupabaseServiceRoleConfigured()) return fallback;
@@ -227,6 +230,7 @@ export const superAdminRepo = {
       requireDualAdminApproval: Boolean(data.require_dual_admin_approval),
       updatedAt: data.updated_at ? String(data.updated_at) : null,
       brevoApiConfigured: isBrevoApiConfigured(),
+      allowedSenders: getAllowedBrevoSenders(),
       migration0010Ready: true,
     };
   },
@@ -697,6 +701,8 @@ export const superAdminRepo = {
     if (originalEmail && !originalEmail.endsWith("@anonymized.votetrace.ng")) {
       await sendTransactionalEmail({
         toEmail: originalEmail,
+        fromEmail: "no-reply@votetrace.ng",
+        replyToEmail: "admin@votetrace.ng",
         subject: "VoteTrace Nigeria | NDPA 2023 Account Erasure Confirmed",
         textContent:
           "Your personal profile, email address, phone number, and saved polling-unit preferences have been erased from VoteTrace Nigeria in accordance with the Nigeria Data Protection Act (NDPA 2023). Any previously confirmed Form EC8A polling-unit records remain preserved in anonymized form without personal attribution.",
@@ -765,6 +771,8 @@ export const superAdminRepo = {
 
     const emailRes = await sendTransactionalEmail({
       toEmail: email,
+      fromEmail: "no-reply@votetrace.ng",
+      replyToEmail: "admin@votetrace.ng",
       subject: `VoteTrace Nigeria | Invitation to Join as ${params.targetRole}`,
       textContent: `You have been invited to join the VoteTrace Nigeria Governance Team with the ${params.targetRole} role.\n\nAccept your single-use invitation (expires in 48 hours):\n${inviteUrl}\n\nIf you did not expect this invitation, please ignore this email.`,
       templateCategory: "STAFF_INVITATION",
@@ -1143,6 +1151,7 @@ export const superAdminRepo = {
     actorRole: string;
     body: string;
     isInternalNote: boolean;
+    fromEmail?: string | null;
   }) {
     if (!canMutateGovernance(params.actorRole)) {
       throw new Error("Forbidden: ADMIN role required.");
@@ -1165,6 +1174,11 @@ export const superAdminRepo = {
       const emailRes = await sendTransactionalEmail({
         toEmail: String(ticket.sender_email),
         toName: String(ticket.sender_name),
+        fromEmail: params.fromEmail ?? null,
+        replyToEmail:
+          params.fromEmail === "no-reply@votetrace.ng"
+            ? "admin@votetrace.ng"
+            : params.fromEmail ?? null,
         subject: `Re: [${ticket.ticket_code}] ${ticket.subject}`,
         textContent: `${cleanBody}\n\n---\nVoteTrace Nigeria Support (${ticket.ticket_code})\nhttps://votetrace.ng`,
         templateCategory: "SUPPORT_TICKET_REPLY",

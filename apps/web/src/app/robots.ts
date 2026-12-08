@@ -9,8 +9,10 @@ export default function robots(): MetadataRoute.Robots {
         allow: "/",
         disallow: [
           "/api/",
+          "/admin",
           "/ops",
           "/review",
+          "/partners/invite",
           "/profile",
           "/onboarding",
           "/verify",

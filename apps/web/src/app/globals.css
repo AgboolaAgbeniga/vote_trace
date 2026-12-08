@@ -172,3 +172,16 @@
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
+
+
+@media print {
+  header,
+  footer,
+  nav {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #111827 !important;
+  }
+}

@@ -70,6 +70,11 @@ export function SiteFooter() {
                   {t.navIntegrity}
                 </Link>
               </li>
+              <li>
+                <Link href="/partners" className="vt-link">
+                  {t.navPartners}
+                </Link>
+              </li>
             </ul>
           </div>
 

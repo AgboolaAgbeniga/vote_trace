@@ -12,6 +12,7 @@ import type {
   Ward,
 } from "@votetrace/shared";
 import { LogOut, MapPin, Settings, ShieldCheck } from "lucide-react";
+import { NON_PARTISAN_ATTESTATION_TEXT } from "@votetrace/shared";
 import { StatusPill } from "@/components/status-pill";
 import { ReportingLocationSwitcher } from "@/components/reporting-location-switcher";
 import { useLocale } from "@/lib/locale-context";
@@ -42,6 +43,40 @@ export function ProfileClient({
   const [phone, setPhone] = useState(citizen.user.phone ?? "");
   const [savingProfile, setSavingProfile] = useState(false);
   const [profileSavedMsg, setProfileSavedMsg] = useState<string | null>(null);
+  const [revOrg, setRevOrg] = useState("");
+  const [revMotivation, setRevMotivation] = useState("");
+  const [revAttested, setRevAttested] = useState(false);
+  const [revSubmitting, setRevSubmitting] = useState(false);
+  const [revMsg, setRevMsg] = useState<string | null>(null);
+  const [revErr, setRevErr] = useState<string | null>(null);
+
+  async function handleSubmitReviewerApp(e: React.FormEvent) {
+    e.preventDefault();
+    setRevSubmitting(true);
+    setRevMsg(null);
+    setRevErr(null);
+    const res = await fetch("/api/v1/reviewer-applications", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        organizationName: revOrg || null,
+        languages: [language],
+        motivation: revMotivation,
+        nonPartisanAttestation: revAttested,
+      }),
+    });
+    const json = await res.json();
+    setRevSubmitting(false);
+    if (!res.ok) {
+      setRevErr(json.error ?? "Failed submitting reviewer application.");
+      return;
+    }
+    setRevMsg(
+      "Application submitted to the Super-Admin Reviewer Queue. You will receive INDEPENDENT_REVIEWER access upon approval."
+    );
+    setRevMotivation("");
+    setRevAttested(false);
+  }
 
   async function handleUpdateProfile(e: React.FormEvent) {
     e.preventDefault();
@@ -333,6 +368,88 @@ export function ProfileClient({
           )}
         </div>
       </div>
+
+      {/* Independent Reviewer Accreditation Card (for non-staff citizens) */}
+      {!["INDEPENDENT_REVIEWER", "AUDITOR", "ADMIN"].includes(citizen.user.role) && (
+        <section className="rounded-feature border border-vt-frame bg-white p-6 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span className="vt-mono-label text-vt-green">
+                CIVIC VERIFICATION ACCREDITATION
+              </span>
+              <h3 className="mt-1 font-sans text-xl font-bold text-vt-white">
+                Apply to Become an Independent Form EC8A Reviewer
+              </h3>
+            </div>
+            <Link href="/partners" className="vt-btn-outline text-xs">
+              OBSERVERS &amp; PARTNERS PORTAL
+            </Link>
+          </div>
+          <p className="text-sm text-vt-muted">
+            Accredited Independent Reviewers perform blind double-entry
+            transcription and adjudicate polling-unit conflicts. Active Political
+            Party delegates are automatically excluded to preserve neutrality.
+          </p>
+
+          {revMsg && (
+            <div className="rounded-ledger border border-vt-green bg-emerald-50 p-3 text-sm text-emerald-950">
+              {revMsg}
+            </div>
+          )}
+          {revErr && (
+            <div className="rounded-ledger border border-red-400 bg-red-50 p-3 text-sm text-red-900">
+              {revErr}
+            </div>
+          )}
+
+          <form onSubmit={handleSubmitReviewerApp} className="space-y-3">
+            <div>
+              <label className="vt-mono-label text-vt-secondary">
+                Civic / Observer Affiliation (Optional)
+              </label>
+              <input
+                value={revOrg}
+                onChange={(e) => setRevOrg(e.target.value)}
+                placeholder="e.g. Independent Civic Observer or CSO name"
+                className="vt-input mt-1 w-full"
+              />
+            </div>
+            <div>
+              <label className="vt-mono-label text-vt-secondary">
+                Verification Experience &amp; Languages
+              </label>
+              <textarea
+                required
+                minLength={20}
+                rows={3}
+                value={revMotivation}
+                onChange={(e) => setRevMotivation(e.target.value)}
+                placeholder="Briefly describe your election observation or civic data verification experience (min 20 characters)..."
+                className="vt-input mt-1 w-full"
+              />
+            </div>
+            <label className="flex items-start gap-2.5 text-xs text-vt-white">
+              <input
+                type="checkbox"
+                required
+                checked={revAttested}
+                onChange={(e) => setRevAttested(e.target.checked)}
+                className="mt-0.5"
+              />
+              <span>{NON_PARTISAN_ATTESTATION_TEXT}</span>
+            </label>
+            <button
+              type="submit"
+              disabled={revSubmitting}
+              className="vt-btn-primary text-xs"
+            >
+              {revSubmitting
+                ? "SUBMITTING APPLICATION..."
+                : "SUBMIT REVIEWER APPLICATION"}
+            </button>
+          </form>
+        </section>
+      )}
     </div>
   );
 }

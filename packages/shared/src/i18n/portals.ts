@@ -13,6 +13,12 @@ export interface PortalStrings {
   opsDesc: string;
   opsRunSweeperBtn: string;
   opsAlertsHeading: string;
+  adminEyebrow: string;
+  adminTitle: string;
+  adminDesc: string;
+  partnersEyebrow: string;
+  partnersTitle: string;
+  partnersDesc: string;
   privacyEyebrow: string;
   privacyTitle: string;
   privacySummaryTitle: string;
@@ -40,6 +46,14 @@ export const PORTAL_STRINGS: Record<SupportedLocale, PortalStrings> = {
       "Monitor system uptime, upload queues, image derivative health, legal holds, and hourly Merkle checkpoint anchoring.",
     opsRunSweeperBtn: "RUN RECOVERY SWEEPER NOW",
     opsAlertsHeading: "ACTIVE OPERATIONAL ALERTS",
+    adminEyebrow: "SUPER-ADMIN GOVERNANCE",
+    adminTitle: "GOVERNANCE CONTROL ROOM",
+    adminDesc:
+      "Monitor live Election-Day submissions, accredit independent reviewers with non-partisan conflict guards, onboard observer missions and political parties, and audit scoped read-only API keys.",
+    partnersEyebrow: "INSTITUTIONAL EQUAL-ACCESS PORTAL",
+    partnersTitle: "OBSERVERS, CSO & PARTY SITUATION ROOM",
+    partnersDesc:
+      "Equal-access zero-PII election data feeds, team delegation workspaces, and SHA-256 cryptographically verifiable briefings for international observer missions, domestic CSOs, media, and political parties.",
     privacyEyebrow: "NDPA 2023 · PRIVACY & DATA PROTECTION",
     privacyTitle: "PRIVACY POLICY",
     privacySummaryTitle: "PLAIN-LANGUAGE CITIZEN PRIVACY SUMMARY",
@@ -68,6 +82,14 @@ export const PORTAL_STRINGS: Record<SupportedLocale, PortalStrings> = {
       "Kula da lafiyar tsarin, layin tura bayanai, sarrafa hotuna, riƙon shari'a, da alamomin Merkle na kowace sa'a.",
     opsRunSweeperBtn: "GUDANAR DA TACEWAR GYARA",
     opsAlertsHeading: "SANARWAR KULAWA MASU AIKI",
+    adminEyebrow: "GUDANARWAR BABBAN ADMIN",
+    adminTitle: "ƊAKIN GUDANARWA DA SAHIHANCI",
+    adminDesc:
+      "Kula da rahotannin ranar zaɓe kai-tsaye, amince da masu tantancewa masu zaman kansu, tare da kula da ƙungiyoyin sa ido da maɓallan API.",
+    partnersEyebrow: "SHAFIN ƘUNGIYOYIN SA IDO DA JAM'IYYU",
+    partnersTitle: "ƊAKIN BAYANAN MASU SA IDO DA JAM'IYYU",
+    partnersDesc:
+      "Daidaitaccen damar samun bayanan zaɓe marasa sirrin mutum, daftarin rahoto mai hatimin SHA-256, da maɓallan API ga ƙungiyoyin duniya, CSOs, da jam'iyyun siyasa.",
     privacyEyebrow: "DOKAR NDPA 2023 · KARE SIRRI",
     privacyTitle: "TSARIN KARE SIRRI",
     privacySummaryTitle: "TAƘAITACCEN BAYANIN KARE SIRRIN ƊAN ƘASA",
@@ -96,6 +118,14 @@ export const PORTAL_STRINGS: Record<SupportedLocale, PortalStrings> = {
       "Ṣọ́ ìlera ètò, ìtòlẹ́sẹẹsẹ ìfìránṣẹ́, àwòrán, ìdádúró òfin, àti àmì Merkle wákàtí-wákàtí.",
     opsRunSweeperBtn: "ṢE ÌMÚPADÀBỌ̀SÍPÒ BÁYÌÍ",
     opsAlertsHeading: "ÀWỌN ÌKÌLỌ̀ ÌṢÀKÓSO",
+    adminEyebrow: "ÌṢÀKÓSO ÀGBÀ",
+    adminTitle: "YÀRÁ ÌṢÀKÓSO ÀTI ÌFỌWỌ́SÍ",
+    adminDesc:
+      "Ṣọ́ àwọn ìròyìn ọjọ́ ìdìbò lọ́wọ́lọ́wọ́, fọwọ́ sí àwọn olùyẹ̀wò òmìnira láìsí àṣìṣe ẹgbẹ́ òṣèlú, kí o sì ṣàkóso àwọn àjọ olùṣọ́ àti bọ́tìnì API.",
+    partnersEyebrow: "OJÚ-ÌWÉ ÀWỌN OLÙṢỌ́ ÀTI ẸGBẸ́ ÒṢÈLÚ",
+    partnersTitle: "YÀRÁ ÌRÒYÌN OLÙṢỌ́ ÀTI ẸGBẸ́ ÒṢÈLÚ",
+    partnersDesc:
+      "Ìwọlé dọ́gba sí dátà ìdìbò láìsí àṣírí aráàlú, àwọn ìròyìn SHA-256 tí a lè fìdí múlẹ̀, àti bọ́tìnì API fún àwọn olùṣọ́ àgbáyé, CSOs, àti ẹgbẹ́ òṣèlú.",
     privacyEyebrow: "ÒFIN NDPA 2023 · ÀÀBÒ ÀṢÍRÍ",
     privacyTitle: "ÒFIN ÀṢÍRÍ",
     privacySummaryTitle: "ÀKÓPỌ̀ ÀÀBÒ ÀṢÍRÍ FÚN ARÁÀLÚ",
@@ -124,6 +154,14 @@ export const PORTAL_STRINGS: Record<SupportedLocale, PortalStrings> = {
       "Nyochaa ahụike usoro, ahịrị nnyefe, foto, njide iwu, na akara Merkle nke elekere ọ bụla.",
     opsRunSweeperBtn: "GBAỌSỌ NGWA NCHEKWA UGBU A",
     opsAlertsHeading: "ỌKWA NCHỊKỌTA DỊ NDỤ",
+    adminEyebrow: "NCHỊKWA ADMIN UKWU",
+    adminTitle: "ỌGBO NCHỊKWA NA NKWADO",
+    adminDesc:
+      "Nyochaa nsonaazụ ụbọchị ntụli aka ozugbo, kwado ndị nnyocha nke onwe, hazie òtù ndị nlekọta na igodo API n'usoro doro anya.",
+    partnersEyebrow: "ỌGBO NDỊ NLEKỌTA NA ÒTÙ NDỌRỌ NDỌRỌ ỌCHỊCHỊ",
+    partnersTitle: "ỤLỌ AKỤKỌ NDỊ NLEKỌTA NA ÒTÙ",
+    partnersDesc:
+      "Ohere nhata maka data ntụli aka na-enweghị nzuzo onye ọ bụla, akụkọ SHA-256 a pụrụ ịnwale, na igodo API maka ndị nlekọta mba ụwa, CSOs, na òtù ndọrọ ndọrọ ọchịchị.",
     privacyEyebrow: "IWU NDPA 2023 · NCHEBE NZUZO",
     privacyTitle: "IWU NZUZO",
     privacySummaryTitle: "NCHỊKỌTA NCHEBE NZUZO ONYE OBODO",
@@ -152,6 +190,14 @@ export const PORTAL_STRINGS: Record<SupportedLocale, PortalStrings> = {
       "Monitor uptime, upload queues, image health, legal holds, and hourly Merkle checkpoint anchoring.",
     opsRunSweeperBtn: "RUN RECOVERY SWEEPER NOW",
     opsAlertsHeading: "ACTIVE OPERATIONAL ALERTS",
+    adminEyebrow: "SUPER-ADMIN GOVERNANCE",
+    adminTitle: "GOVERNANCE CONTROL ROOM",
+    adminDesc:
+      "Watch live Election-Day reports, approve non-partisan independent reviewers, accredit observer groups and political parties, and manage read-only API keys.",
+    partnersEyebrow: "EQUAL-ACCESS OBSERVER & PARTY PORTAL",
+    partnersTitle: "OBSERVERS, CSO & PARTY SITUATION ROOM",
+    partnersDesc:
+      "Equal zero-PII election data feeds, team spaces, and SHA-256 verifiable briefings for international observers, domestic CSOs, media, and political parties.",
     privacyEyebrow: "NDPA 2023 · PRIVACY PROTECTION",
     privacyTitle: "PRIVACY POLICY",
     privacySummaryTitle: "SIMPLE CITIZEN PRIVACY SUMMARY",

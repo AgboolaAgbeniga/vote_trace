@@ -25,6 +25,11 @@ const EXPLORE_CIVIC_ITEMS = [
     key: "navIntegrity" as const,
     descKey: "navIntegrityDesc" as const,
   },
+  {
+    href: "/partners",
+    key: "navPartners" as const,
+    descKey: "navPartnersDesc" as const,
+  },
 ];
 
 const EXPLORE_REGISTER_ITEMS = [
@@ -72,7 +77,8 @@ export function SiteHeader() {
       pathname.startsWith(item.href)
     ) ||
     pathname.startsWith("/review") ||
-    pathname.startsWith("/ops");
+    pathname.startsWith("/ops") ||
+    pathname.startsWith("/admin");
 
   useEffect(() => {
     setMobileOpen(false);
@@ -277,19 +283,34 @@ export function SiteHeader() {
                           </Link>
                         )}
                         {canOps && (
-                          <Link
-                            href="/ops"
-                            role="menuitem"
-                            onClick={() => setExploreOpen(false)}
-                            className="block rounded-ledger px-2.5 py-2 text-vt-amber transition-colors hover:bg-[#FEF3C7]/60"
-                          >
-                            <span className="block font-mono text-xs font-bold uppercase tracking-[1.3px]">
-                              {t.navOps}
-                            </span>
-                            <span className="mt-0.5 block font-sans text-xs text-vt-secondary">
-                              {t.navOpsDesc}
-                            </span>
-                          </Link>
+                          <>
+                            <Link
+                              href="/ops"
+                              role="menuitem"
+                              onClick={() => setExploreOpen(false)}
+                              className="block rounded-ledger px-2.5 py-2 text-vt-amber transition-colors hover:bg-[#FEF3C7]/60"
+                            >
+                              <span className="block font-mono text-xs font-bold uppercase tracking-[1.3px]">
+                                {t.navOps}
+                              </span>
+                              <span className="mt-0.5 block font-sans text-xs text-vt-secondary">
+                                {t.navOpsDesc}
+                              </span>
+                            </Link>
+                            <Link
+                              href="/admin"
+                              role="menuitem"
+                              onClick={() => setExploreOpen(false)}
+                              className="block rounded-ledger px-2.5 py-2 text-vt-green transition-colors hover:bg-vt-mint-tint"
+                            >
+                              <span className="block font-mono text-xs font-bold uppercase tracking-[1.3px]">
+                                {t.navAdmin}
+                              </span>
+                              <span className="mt-0.5 block font-sans text-xs text-vt-secondary">
+                                {t.navAdminDesc}
+                              </span>
+                            </Link>
+                          </>
                         )}
                       </div>
                     </>
@@ -481,13 +502,22 @@ export function SiteHeader() {
                     </Link>
                   )}
                   {canOps && (
-                    <Link
-                      href="/ops"
-                      onClick={() => setMobileOpen(false)}
-                      className="flex min-h-[44px] items-center rounded-ledger px-3 font-mono text-xs font-bold uppercase tracking-[1.5px] text-vt-amber hover:bg-[#FEF3C7]/60"
-                    >
-                      {t.navOps}
-                    </Link>
+                    <>
+                      <Link
+                        href="/ops"
+                        onClick={() => setMobileOpen(false)}
+                        className="flex min-h-[44px] items-center rounded-ledger px-3 font-mono text-xs font-bold uppercase tracking-[1.5px] text-vt-amber hover:bg-[#FEF3C7]/60"
+                      >
+                        {t.navOps}
+                      </Link>
+                      <Link
+                        href="/admin"
+                        onClick={() => setMobileOpen(false)}
+                        className="flex min-h-[44px] items-center rounded-ledger px-3 font-mono text-xs font-bold uppercase tracking-[1.5px] text-vt-green hover:bg-vt-mint-tint"
+                      >
+                        {t.navAdmin}
+                      </Link>
+                    </>
                   )}
                 </div>
               </div>

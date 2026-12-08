@@ -20,6 +20,10 @@ export interface CommonStrings {
   navCandidatesDesc: string;
   navReviewDesc: string;
   navOpsDesc: string;
+  navPartners: string;
+  navPartnersDesc: string;
+  navAdmin: string;
+  navAdminDesc: string;
   ctaSubmitResult: string;
   ctaSignIn: string;
   ctaSignUp: string;
@@ -84,6 +88,10 @@ export const COMMON_STRINGS: Record<SupportedLocale, CommonStrings> = {
     navCandidatesDesc: "Published 2027 candidate lists",
     navReviewDesc: "Blind transcription & adjudication queue",
     navOpsDesc: "Election-Day health & sweeper command",
+    navPartners: "OBSERVERS & PARTNERS",
+    navPartnersDesc: "International missions, CSOs & party situation rooms",
+    navAdmin: "ADMIN CONTROL ROOM",
+    navAdminDesc: "Governance, reviewer queue & partner accreditation",
     ctaSubmitResult: "SUBMIT RESULT",
     ctaSignIn: "SIGN IN",
     ctaSignUp: "CITIZEN SIGN UP",
@@ -152,6 +160,10 @@ export const COMMON_STRINGS: Record<SupportedLocale, CommonStrings> = {
     navCandidatesDesc: "Jerin 'yan takarar zaɓen 2027 da aka buga",
     navReviewDesc: "Tantance takardu ba tare da sanin alkaluma ba",
     navOpsDesc: "Lafiyar tsarin ranar zaɓe da sa ido",
+    navPartners: "MASU SA IDO DA ABOKAN AIKI",
+    navPartnersDesc: "Ƙungiyoyin sa ido na duniya, CSOs da jam'iyyu",
+    navAdmin: "ƊAKIN GUDANARWAR ADMIN",
+    navAdminDesc: "Sahihanci, masu tantancewa da maɓallan API",
     ctaSubmitResult: "AIKA SAKAMAKO",
     ctaSignIn: "SHIGA",
     ctaSignUp: "YI RAJISTA",
@@ -220,6 +232,10 @@ export const COMMON_STRINGS: Record<SupportedLocale, CommonStrings> = {
     navCandidatesDesc: "Àkójọ àwọn olùdíje ọdún 2027",
     navReviewDesc: "Àyẹ̀wò ìwé èsì láìrí nọ́ńbà tẹ́lẹ̀",
     navOpsDesc: "Ìṣàkóso ìlera ètò ní ọjọ́ ìdìbò",
+    navPartners: "ÀWỌN OLÙṢỌ́ ÀTI ALÁBÀÁṢIṢẸ́",
+    navPartnersDesc: "Àwọn olùṣọ́ àgbáyé, CSOs àti àwọn ẹgbẹ́ òṣèlú",
+    navAdmin: "YÀRÁ ÌṢÀKÓSO ÀGBÀ",
+    navAdminDesc: "Ìṣàkóso olùyẹ̀wò, ìfọwọ́sí àti bọ́tìnì API",
     ctaSubmitResult: "FI ÈSÌ RÁNṢẸ́",
     ctaSignIn: "WỌLÉ",
     ctaSignUp: "FORÚKỌSÍLẸ̀",
@@ -288,6 +304,10 @@ export const COMMON_STRINGS: Record<SupportedLocale, CommonStrings> = {
     navCandidatesDesc: "Ndepụta ndị na-azọ ọkwa 2027 e bipụtara",
     navReviewDesc: "Nnyocha akwụkwọ nsonaazụ n'amaghị ọnụ ọgụgụ",
     navOpsDesc: "Nlekọta usoro ụbọchị ntụli aka",
+    navPartners: "NDỊ NLEKỌTA NA NDỊ MMẸKỌ",
+    navPartnersDesc: "Ndị nlekọta mba ụwa, CSOs na òtù ndọrọ ndọrọ ọchịchị",
+    navAdmin: "ỌGBO NCHỊKWA ADMIN",
+    navAdminDesc: "Nchịkwa ndị nnyocha, nkwado òtù na igodo API",
     ctaSubmitResult: "ZIGA NSONAAZỤ",
     ctaSignIn: "BANYE",
     ctaSignUp: "DEBANYE AHA",
@@ -356,6 +376,10 @@ export const COMMON_STRINGS: Record<SupportedLocale, CommonStrings> = {
     navCandidatesDesc: "Published 2027 candidate lists",
     navReviewDesc: "Independent blind verification queue",
     navOpsDesc: "Election-Day system health & command center",
+    navPartners: "OBSERVERS & PARTNERS",
+    navPartnersDesc: "International observers, CSOs & political party rooms",
+    navAdmin: "ADMIN CONTROL ROOM",
+    navAdminDesc: "Reviewer approval, partner access & API keys",
     ctaSubmitResult: "SEND RESULT",
     ctaSignIn: "SIGN IN",
     ctaSignUp: "JOIN NOW",

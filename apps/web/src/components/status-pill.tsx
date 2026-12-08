@@ -24,32 +24,32 @@ const STATUS_CONFIG: Record<
 > = {
   NO_SUBMISSIONS: {
     label: "NO SUBMISSIONS",
-    classes: "bg-vt-slate text-vt-muted border border-vt-secondary",
+    classes: "bg-vt-slate text-vt-secondary border border-vt-frame",
     Icon: Circle,
   },
   SUBMISSION_RECEIVED: {
     label: "SUBMISSION RECEIVED",
-    classes: "bg-vt-white text-vt-black",
+    classes: "bg-[#111827] text-white border border-[#111827]",
     Icon: Circle,
   },
   UNDER_VERIFICATION: {
     label: "UNDER VERIFICATION",
-    classes: "bg-vt-amber text-vt-black",
+    classes: "bg-[#FEF3C7] text-[#92400E] border border-[#F59E0B]",
     Icon: Clock,
   },
   CORROBORATED_EVIDENCE: {
     label: "CORROBORATED EVIDENCE",
-    classes: "bg-vt-green text-vt-black",
+    classes: "bg-[#008751] text-white border border-[#008751]",
     Icon: CheckSquare,
   },
   CONFLICTING_SUBMISSIONS: {
     label: "CONFLICTING / IN REVIEW",
-    classes: "bg-vt-orange text-vt-black",
+    classes: "bg-[#FFEDD5] text-[#9A3412] border border-[#EA580C]",
     Icon: GitFork,
   },
   FLAG_GREEN: {
     label: "OFFICIAL REGISTER",
-    classes: "bg-vt-flag text-vt-white",
+    classes: "bg-vt-flag text-white border border-vt-flag",
     Icon: AlertTriangle,
   },
 };

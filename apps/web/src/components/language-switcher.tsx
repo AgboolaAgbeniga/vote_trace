@@ -22,10 +22,12 @@ export function LanguageSwitcher({ compact = false }: { compact?: boolean }) {
         aria-label="Select interface language"
         value={locale}
         onChange={(e) => setLocale(e.target.value as SupportedLocale)}
-        className="rounded-full border border-vt-slate bg-vt-canvas px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-[1.2px] text-vt-white hover:border-vt-green focus:border-vt-green focus:outline-none"
+        className={`rounded-full border border-vt-frame bg-white font-mono text-xs font-bold uppercase tracking-[1.2px] text-vt-white hover:border-vt-green focus:border-vt-green focus:outline-none ${
+          compact ? "min-h-[40px] px-2.5 py-1.5" : "min-h-[44px] w-full px-3.5 py-2"
+        }`}
       >
         {SUPPORTED_LOCALES.map((code) => (
-          <option key={code} value={code} className="bg-vt-canvas text-vt-white">
+          <option key={code} value={code} className="bg-white text-vt-white">
             {compact ? code.toUpperCase() : `${code.toUpperCase()} - ${LOCALE_DISPLAY_NAMES[code]}`}
           </option>
         ))}

@@ -45,9 +45,9 @@ export function VoteTraceMark({
           y2="52"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0%" stopColor="#9CF5C8" />
-          <stop offset="45%" stopColor="#2ED47A" />
-          <stop offset="100%" stopColor="#008751" />
+          <stop offset="0%" stopColor="#059669" />
+          <stop offset="50%" stopColor="#008751" />
+          <stop offset="100%" stopColor="#064E3B" />
         </linearGradient>
       </defs>
 
@@ -55,13 +55,13 @@ export function VoteTraceMark({
       <path
         d="M16 33C16 21.5 23.2 13 32 13C40.8 13 48 21.5 48 33C48 40.5 46.5 46.2 44.2 50"
         stroke={`url(#vt-fp-grad-${gradId})`}
-        strokeWidth="2.8"
+        strokeWidth="3"
         strokeLinecap="round"
       />
       <path
         d="M17.2 42.5C16.4 39.6 16 36.4 16 33"
-        stroke="#2ED47A"
-        strokeWidth="2.8"
+        stroke="#008751"
+        strokeWidth="3"
         strokeLinecap="round"
       />
 
@@ -69,28 +69,28 @@ export function VoteTraceMark({
       <path
         d="M21.5 48.5C20.2 44.2 20.5 38.4 20.8 33C21.2 24.4 25.8 18.5 32 18.5C38.2 18.5 42.8 24.4 42.8 33C42.8 39.2 41.2 44.8 38.4 49.5"
         stroke={`url(#vt-fp-grad-${gradId})`}
-        strokeWidth="2.8"
+        strokeWidth="3"
         strokeLinecap="round"
       />
 
       {/* Third Concentric Ridge */}
       <path
         d="M26.8 50.5C25.6 46 25.5 39.6 25.8 33.4C26.1 27.6 28.6 24 32 24C35.4 24 37.8 27.6 37.8 33.4C37.8 37.5 37 41.5 35.2 45.2"
-        stroke="#9CF5C8"
-        strokeWidth="2.8"
+        stroke="#065F46"
+        strokeWidth="3"
         strokeLinecap="round"
       />
 
       {/* Core Index Whorl + Cryptographic Trace Stem */}
       <path
         d="M32 29.5C30.4 29.5 30 31.2 30 33.8C30 39.2 30.6 44.8 32.5 50.8"
-        stroke="#FFFFFF"
-        strokeWidth="2.8"
+        stroke="#111827"
+        strokeWidth="3"
         strokeLinecap="round"
       />
 
       {/* Verification Node Dot */}
-      <circle cx="44" cy="48.5" r="3" fill="#2ED47A" />
+      <circle cx="44" cy="48.5" r="3.2" fill="#008751" />
     </svg>
   );
 }
@@ -115,7 +115,7 @@ export function VoteTraceLogo({
           VOTETRACE
         </span>
         {showBadge && (
-          <span className="rounded-ledger border border-vt-flag bg-vt-flag px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[1.5px] text-vt-white">
+          <span className="rounded-ledger border border-vt-flag bg-vt-flag px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[1.5px] text-white">
             NG · 2027
           </span>
         )}
@@ -131,7 +131,7 @@ export function VoteTraceLogo({
           VOTETRACE
         </span>
         {showBadge && (
-          <span className="rounded-ledger border border-vt-flag bg-vt-flag px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[1.5px] text-vt-white">
+          <span className="rounded-ledger border border-vt-flag bg-vt-flag px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[1.5px] text-white">
             NG · 2027
           </span>
         )}

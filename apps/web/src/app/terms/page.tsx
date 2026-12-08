@@ -9,12 +9,12 @@ export const metadata: Metadata = {
 
 export default function TermsOfServicePage() {
   return (
-    <div className="mx-auto max-w-[960px] px-6 py-12 lg:px-12 lg:py-16">
+    <div className="mx-auto max-w-[960px] px-4 py-10 sm:px-6 lg:px-12 lg:py-16">
       <div className="border-b border-vt-frame pb-6">
         <span className="vt-mono-label text-vt-green">
           CIVIC GOVERNANCE · TERMS OF USE
         </span>
-        <h1 className="mt-2 font-display text-[48px] uppercase leading-[0.94] tracking-[1px] text-vt-white sm:text-[60px]">
+        <h1 className="mt-2 font-display text-[36px] uppercase leading-[0.94] tracking-[1px] text-vt-white sm:text-[52px] lg:text-[60px]">
           TERMS OF SERVICE
         </h1>
         <p className="mt-3 font-mono text-xs uppercase tracking-[1.4px] text-vt-secondary">
@@ -22,7 +22,7 @@ export default function TermsOfServicePage() {
         </p>
       </div>
 
-      <div className="mt-8 space-y-8 font-sans text-sm leading-relaxed text-vt-muted">
+      <div className="mt-8 space-y-8 font-sans text-base leading-relaxed text-vt-muted">
         <section className="rounded-tile border border-vt-frame bg-vt-canvas p-6">
           <h2 className="font-mono text-xs font-bold uppercase tracking-[1.5px] text-vt-green">
             1. INDEPENDENT CIVIC MANDATE &amp; NO WINNER DECLARATIONS

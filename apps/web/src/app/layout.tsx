@@ -44,8 +44,11 @@ const newsreader = Newsreader({
 });
 
 export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
   themeColor: "#008751",
-  colorScheme: "dark",
+  colorScheme: "light",
 };
 
 export const metadata: Metadata = {
@@ -125,10 +128,18 @@ export default function RootLayout({
       className={`${anton.variable} ${spaceGrotesk.variable} ${spaceMono.variable} ${newsreader.variable}`}
     >
       <body className="min-h-screen bg-vt-canvas font-sans text-vt-white antialiased flex flex-col">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-feature focus:bg-vt-flag focus:px-4 focus:py-2.5 focus:font-mono focus:text-xs focus:font-bold focus:uppercase focus:text-white focus:shadow-lg"
+        >
+          Skip to main content
+        </a>
         <JsonLd data={[buildOrganizationJsonLd(), buildWebsiteJsonLd()]} />
         <LocaleProvider>
           <SiteHeader />
-          <main className="flex-1">{children}</main>
+          <main id="main-content" className="flex-1">
+            {children}
+          </main>
           <SiteFooter />
         </LocaleProvider>
       </body>

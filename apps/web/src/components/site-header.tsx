@@ -2,20 +2,47 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, Search, UserCheck, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { ChevronDown, Menu, UserCheck, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { useLocale } from "@/lib/locale-context";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { VoteTraceLogo } from "@/components/votetrace-logo";
 
-const NAV_ITEMS = [
+const PRIMARY_NAV_ITEMS = [
   { href: "/dashboard", key: "navDashboard" as const },
-  { href: "/discrepancies", key: "navDiscrepancies" as const },
-  { href: "/assistant", key: "navAssistant" as const },
   { href: "/map", key: "navMap" as const },
-  { href: "/polling-units", key: "navPollingUnits" as const },
-  { href: "/parties", key: "navParties" as const },
-  { href: "/candidates", key: "navCandidates" as const },
+  { href: "/discrepancies", key: "navDiscrepancies" as const },
+];
+
+const EXPLORE_CIVIC_ITEMS = [
+  {
+    href: "/assistant",
+    key: "navAssistant" as const,
+    desc: "Grounded Q&A with database citations",
+  },
+  {
+    href: "/integrity",
+    key: "navIntegrity" as const,
+    desc: "Merkle checkpoints & offline bundle verifier",
+  },
+];
+
+const EXPLORE_REGISTER_ITEMS = [
+  {
+    href: "/polling-units",
+    key: "navPollingUnits" as const,
+    desc: "176,846 INEC polling units & codes",
+  },
+  {
+    href: "/parties",
+    key: "navParties" as const,
+    desc: "Registered Nigerian political parties",
+  },
+  {
+    href: "/candidates",
+    key: "navCandidates" as const,
+    desc: "Published 2027 candidate lists",
+  },
 ];
 
 interface HeaderUserSummary {
@@ -28,9 +55,29 @@ export function SiteHeader() {
   const pathname = usePathname();
   const { t } = useLocale();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [exploreOpen, setExploreOpen] = useState(false);
   const [userSummary, setUserSummary] = useState<HeaderUserSummary | null>(
     null
   );
+  const exploreRef = useRef<HTMLDivElement | null>(null);
+
+  const canReview =
+    userSummary !== null &&
+    ["INDEPENDENT_REVIEWER", "AUDITOR", "ADMIN"].includes(userSummary.role);
+  const canOps =
+    userSummary !== null && ["AUDITOR", "ADMIN"].includes(userSummary.role);
+
+  const exploreChildActive =
+    [...EXPLORE_CIVIC_ITEMS, ...EXPLORE_REGISTER_ITEMS].some((item) =>
+      pathname.startsWith(item.href)
+    ) ||
+    pathname.startsWith("/review") ||
+    pathname.startsWith("/ops");
+
+  useEffect(() => {
+    setMobileOpen(false);
+    setExploreOpen(false);
+  }, [pathname]);
 
   useEffect(() => {
     let cancelled = false;
@@ -57,40 +104,69 @@ export function SiteHeader() {
     };
   }, [pathname]);
 
+  useEffect(() => {
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        setExploreOpen(false);
+        setMobileOpen(false);
+      }
+    }
+    function handleClickOutside(e: MouseEvent) {
+      if (
+        exploreRef.current &&
+        !exploreRef.current.contains(e.target as Node)
+      ) {
+        setExploreOpen(false);
+      }
+    }
+    document.addEventListener("keydown", handleKeyDown);
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [mobileOpen]);
+
   return (
-    <header className="sticky top-0 z-50 border-b border-vt-slate bg-vt-canvas">
+    <header className="sticky top-0 z-50 border-b border-vt-frame bg-white/95 backdrop-blur-sm">
       <div className="grid h-[3px] w-full grid-cols-3" aria-hidden="true">
         <div className="bg-vt-flag" />
-        <div className="bg-vt-white" />
+        <div className="bg-white" />
         <div className="bg-vt-flag" />
       </div>
 
-      <div className="mx-auto flex max-w-[1280px] items-center justify-between px-6 py-3.5 lg:px-12">
-        <div className="flex items-center gap-6">
+      <div className="mx-auto flex max-w-[1280px] items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-12">
+        <div className="flex items-center gap-6 xl:gap-8">
           <Link
             href="/"
-            className="vt-link flex items-center group"
+            className="vt-link flex shrink-0 items-center group"
             aria-label="VoteTrace Nigeria Home"
           >
-            <VoteTraceLogo variant="horizontal" size="sm" />
+            <VoteTraceLogo variant="horizontal" size="sm" showBadge={false} />
           </Link>
 
           <nav
             aria-label="Primary Navigation"
-            className="hidden items-center gap-3.5 xl:gap-5 lg:flex"
+            className="hidden items-center gap-5 xl:gap-7 lg:flex"
           >
-            {NAV_ITEMS.map((item) => {
-              const active =
-                item.href !== "/" &&
-                !item.href.startsWith("/#") &&
-                pathname.startsWith(item.href);
+            {PRIMARY_NAV_ITEMS.map((item) => {
+              const active = pathname.startsWith(item.href);
               return (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`whitespace-nowrap py-2 font-mono text-[11px] xl:text-xs font-bold uppercase tracking-[1.3px] xl:tracking-[1.5px] transition-colors duration-150 hover:text-vt-hover ${
+                  className={`whitespace-nowrap py-2 font-mono text-xs font-bold uppercase tracking-[1.4px] transition-colors duration-150 hover:text-vt-hover ${
                     active
-                      ? "text-vt-green shadow-[inset_0_-1px_0_0_#2ED47A]"
+                      ? "text-vt-green shadow-[inset_0_-2px_0_0_#008751]"
                       : "text-vt-white"
                   }`}
                 >
@@ -98,46 +174,135 @@ export function SiteHeader() {
                 </Link>
               );
             })}
-            {userSummary &&
-              ["INDEPENDENT_REVIEWER", "AUDITOR", "ADMIN"].includes(
-                userSummary.role
-              ) && (
-                <Link
-                  href="/review"
-                  className={`whitespace-nowrap py-2 font-mono text-xs font-bold uppercase tracking-[1.5px] transition-colors duration-150 hover:text-vt-hover ${
-                    pathname.startsWith("/review")
-                      ? "text-vt-green shadow-[inset_0_-1px_0_0_#2ED47A]"
-                      : "text-vt-green"
+
+            {/* Accessible Explore Dropdown */}
+            <div ref={exploreRef} className="relative">
+              <button
+                type="button"
+                onClick={() => setExploreOpen((prev) => !prev)}
+                aria-expanded={exploreOpen}
+                aria-haspopup="menu"
+                className={`inline-flex items-center gap-1 whitespace-nowrap py-2 font-mono text-xs font-bold uppercase tracking-[1.4px] transition-colors duration-150 hover:text-vt-hover ${
+                  exploreChildActive || exploreOpen
+                    ? "text-vt-green shadow-[inset_0_-2px_0_0_#008751]"
+                    : "text-vt-white"
+                }`}
+              >
+                <span>{t.navExplore}</span>
+                <ChevronDown
+                  className={`h-3.5 w-3.5 transition-transform duration-150 ${
+                    exploreOpen ? "rotate-180" : ""
                   }`}
+                  aria-hidden="true"
+                />
+              </button>
+
+              {exploreOpen && (
+                <div
+                  role="menu"
+                  aria-label="Explore VoteTrace Registers and Tools"
+                  className="absolute left-0 top-full mt-2 w-[340px] rounded-tile border border-vt-frame bg-white p-3 shadow-xl"
                 >
-                  {t.navReview}
-                </Link>
+                  <div className="px-2.5 pb-1.5 pt-1 font-mono text-[10px] font-bold uppercase tracking-[1.5px] text-vt-secondary">
+                    CIVIC TOOLS & VERIFICATION
+                  </div>
+                  <div className="space-y-1">
+                    {EXPLORE_CIVIC_ITEMS.map((item) => (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        role="menuitem"
+                        onClick={() => setExploreOpen(false)}
+                        className={`block rounded-ledger px-2.5 py-2 transition-colors hover:bg-vt-slate ${
+                          pathname.startsWith(item.href)
+                            ? "bg-vt-mint-tint text-vt-green"
+                            : "text-vt-white"
+                        }`}
+                      >
+                        <span className="block font-mono text-xs font-bold uppercase tracking-[1.3px]">
+                          {t[item.key]}
+                        </span>
+                        <span className="mt-0.5 block font-sans text-xs text-vt-secondary">
+                          {item.desc}
+                        </span>
+                      </Link>
+                    ))}
+                  </div>
+
+                  <div className="mt-2.5 border-t border-vt-frame px-2.5 pb-1.5 pt-2.5 font-mono text-[10px] font-bold uppercase tracking-[1.5px] text-vt-secondary">
+                    OFFICIAL INEC REGISTERS
+                  </div>
+                  <div className="space-y-1">
+                    {EXPLORE_REGISTER_ITEMS.map((item) => (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        role="menuitem"
+                        onClick={() => setExploreOpen(false)}
+                        className={`block rounded-ledger px-2.5 py-2 transition-colors hover:bg-vt-slate ${
+                          pathname.startsWith(item.href)
+                            ? "bg-vt-mint-tint text-vt-green"
+                            : "text-vt-white"
+                        }`}
+                      >
+                        <span className="block font-mono text-xs font-bold uppercase tracking-[1.3px]">
+                          {t[item.key]}
+                        </span>
+                        <span className="mt-0.5 block font-sans text-xs text-vt-secondary">
+                          {item.desc}
+                        </span>
+                      </Link>
+                    ))}
+                  </div>
+
+                  {(canReview || canOps) && (
+                    <>
+                      <div className="mt-2.5 border-t border-vt-frame px-2.5 pb-1.5 pt-2.5 font-mono text-[10px] font-bold uppercase tracking-[1.5px] text-vt-secondary">
+                        STAFF PORTALS
+                      </div>
+                      <div className="space-y-1">
+                        {canReview && (
+                          <Link
+                            href="/review"
+                            role="menuitem"
+                            onClick={() => setExploreOpen(false)}
+                            className="block rounded-ledger px-2.5 py-2 text-vt-green transition-colors hover:bg-vt-mint-tint"
+                          >
+                            <span className="block font-mono text-xs font-bold uppercase tracking-[1.3px]">
+                              {t.navReview}
+                            </span>
+                            <span className="mt-0.5 block font-sans text-xs text-vt-secondary">
+                              Blind transcription & adjudication queue
+                            </span>
+                          </Link>
+                        )}
+                        {canOps && (
+                          <Link
+                            href="/ops"
+                            role="menuitem"
+                            onClick={() => setExploreOpen(false)}
+                            className="block rounded-ledger px-2.5 py-2 text-vt-amber transition-colors hover:bg-[#FEF3C7]/60"
+                          >
+                            <span className="block font-mono text-xs font-bold uppercase tracking-[1.3px]">
+                              {t.navOps}
+                            </span>
+                            <span className="mt-0.5 block font-sans text-xs text-vt-secondary">
+                              Election-Day health & sweeper command
+                            </span>
+                          </Link>
+                        )}
+                      </div>
+                    </>
+                  )}
+                </div>
               )}
-            {userSummary &&
-              ["AUDITOR", "ADMIN"].includes(userSummary.role) && (
-                <Link
-                  href="/ops"
-                  className={`whitespace-nowrap py-2 font-mono text-[11px] xl:text-xs font-bold uppercase tracking-[1.3px] xl:tracking-[1.5px] transition-colors duration-150 hover:text-vt-hover ${
-                    pathname.startsWith("/ops")
-                      ? "text-vt-amber shadow-[inset_0_-1px_0_0_#F2B705]"
-                      : "text-vt-amber"
-                  }`}
-                >
-                  OPS
-                </Link>
-              )}
+            </div>
           </nav>
         </div>
 
+        {/* Desktop Action Cluster */}
         <div className="hidden items-center gap-2.5 lg:flex">
           <LanguageSwitcher compact />
-          <Link
-            href="/polling-units"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-vt-slate text-vt-white transition-colors duration-150 hover:border-vt-green hover:text-vt-hover"
-            aria-label="Search Polling Units"
-          >
-            <Search className="h-4 w-4" />
-          </Link>
 
           {userSummary ? (
             <>
@@ -146,10 +311,15 @@ export function SiteHeader() {
               </Link>
               <Link
                 href="/profile"
-                className="vt-btn-outline gap-2"
+                className="vt-btn-outline max-w-[160px] gap-1.5 px-3.5"
+                title={
+                  userSummary.savedPuCode
+                    ? `PU ${userSummary.savedPuCode}`
+                    : userSummary.displayName
+                }
               >
-                <UserCheck className="h-4 w-4" />
-                <span>
+                <UserCheck className="h-4 w-4 shrink-0" />
+                <span className="truncate">
                   {userSummary.savedPuCode
                     ? `PU ${userSummary.savedPuCode}`
                     : userSummary.displayName}
@@ -160,7 +330,7 @@ export function SiteHeader() {
             <>
               <Link
                 href="/login"
-                className="vt-btn-secondary whitespace-nowrap font-mono text-xs font-bold uppercase tracking-[1.4px]"
+                className="inline-flex min-h-[44px] items-center justify-center whitespace-nowrap rounded-feature px-3.5 py-2 font-mono text-xs font-bold uppercase tracking-[1.4px] text-vt-white transition-colors hover:bg-vt-slate hover:text-vt-green"
               >
                 {t.ctaSignIn}
               </Link>
@@ -171,59 +341,165 @@ export function SiteHeader() {
           )}
         </div>
 
-        <button
-          type="button"
-          onClick={() => setMobileOpen((prev) => !prev)}
-          className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-vt-slate text-vt-white lg:hidden"
-          aria-expanded={mobileOpen}
-          aria-label="Toggle navigation menu"
-        >
-          {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-        </button>
+        {/* Mobile / Tablet Quick Action + Menu Toggle */}
+        <div className="flex items-center gap-2 lg:hidden">
+          {userSummary ? (
+            <Link
+              href="/submit"
+              className="hidden min-h-[40px] items-center justify-center rounded-feature bg-vt-green px-3.5 py-2 font-mono text-[11px] font-bold uppercase tracking-[1.3px] text-white sm:inline-flex"
+            >
+              {t.ctaSubmitResult}
+            </Link>
+          ) : (
+            <Link
+              href="/login"
+              className="hidden min-h-[40px] items-center justify-center rounded-feature border border-vt-frame bg-vt-slate px-3.5 py-2 font-mono text-[11px] font-bold uppercase tracking-[1.3px] text-vt-white sm:inline-flex"
+            >
+              {t.ctaSignIn}
+            </Link>
+          )}
+          <button
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-vt-frame bg-vt-slate text-vt-white transition-colors hover:border-vt-green hover:text-vt-green"
+            aria-expanded={mobileOpen}
+            aria-label="Toggle navigation menu"
+          >
+            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </div>
       </div>
 
+      {/* Scrollable Mobile / Tablet Drawer */}
       {mobileOpen && (
-        <div className="border-t border-vt-slate bg-vt-canvas px-6 py-5 lg:hidden">
-          <nav className="flex flex-col gap-4" aria-label="Mobile Navigation">
-            {NAV_ITEMS.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setMobileOpen(false)}
-                className="py-2 font-mono text-xs font-bold uppercase tracking-[1.6px] text-vt-white hover:text-vt-hover"
-              >
-                {t[item.key]}
-              </Link>
-            ))}
-            <div className="pt-1">
-              <LanguageSwitcher />
-            </div>
+        <div className="max-h-[calc(100dvh-4.25rem)] overflow-y-auto overscroll-contain border-t border-vt-frame bg-white px-4 py-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-lg sm:px-6 lg:hidden">
+          <nav className="mx-auto flex max-w-xl flex-col gap-5" aria-label="Mobile Navigation">
+            {/* Primary Actions */}
             {userSummary ? (
-              <Link
-                href="/profile"
-                onClick={() => setMobileOpen(false)}
-                className="vt-btn-primary mt-2 w-full"
-              >
-                MY PROFILE ({userSummary.displayName})
-              </Link>
+              <div className="grid gap-2.5 sm:grid-cols-2">
+                <Link
+                  href="/submit"
+                  onClick={() => setMobileOpen(false)}
+                  className="vt-btn-primary w-full"
+                >
+                  {t.ctaSubmitResult}
+                </Link>
+                <Link
+                  href="/profile"
+                  onClick={() => setMobileOpen(false)}
+                  className="vt-btn-outline w-full gap-2"
+                >
+                  <UserCheck className="h-4 w-4 shrink-0" />
+                  <span className="truncate">{userSummary.displayName}</span>
+                </Link>
+              </div>
             ) : (
-              <div className="mt-2 grid gap-2 sm:grid-cols-2">
+              <div className="grid gap-2.5 sm:grid-cols-2">
                 <Link
                   href="/login"
                   onClick={() => setMobileOpen(false)}
                   className="vt-btn-secondary w-full font-mono text-xs font-bold uppercase tracking-[1.4px]"
                 >
-                  SIGN IN
+                  {t.ctaSignIn}
                 </Link>
                 <Link
                   href="/register"
                   onClick={() => setMobileOpen(false)}
                   className="vt-btn-primary w-full"
                 >
-                  CITIZEN SIGN UP
+                  {t.ctaSignUp}
                 </Link>
               </div>
             )}
+
+            {/* Live Election Tools */}
+            <div>
+              <p className="mb-2 font-mono text-[11px] font-bold uppercase tracking-[1.5px] text-vt-secondary">
+                LIVE ELECTION TOOLS
+              </p>
+              <div className="grid gap-1">
+                {[...PRIMARY_NAV_ITEMS, ...EXPLORE_CIVIC_ITEMS].map((item) => {
+                  const active = pathname.startsWith(item.href);
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={() => setMobileOpen(false)}
+                      className={`flex min-h-[44px] items-center rounded-ledger px-3 font-mono text-xs font-bold uppercase tracking-[1.5px] transition-colors ${
+                        active
+                          ? "bg-vt-mint-tint text-vt-green"
+                          : "text-vt-white hover:bg-vt-slate"
+                      }`}
+                    >
+                      {t[item.key]}
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Official INEC Reference Registers */}
+            <div className="border-t border-vt-frame pt-4">
+              <p className="mb-2 font-mono text-[11px] font-bold uppercase tracking-[1.5px] text-vt-secondary">
+                OFFICIAL INEC REGISTERS
+              </p>
+              <div className="grid gap-1">
+                {EXPLORE_REGISTER_ITEMS.map((item) => {
+                  const active = pathname.startsWith(item.href);
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={() => setMobileOpen(false)}
+                      className={`flex min-h-[44px] items-center rounded-ledger px-3 font-mono text-xs font-bold uppercase tracking-[1.5px] transition-colors ${
+                        active
+                          ? "bg-vt-mint-tint text-vt-green"
+                          : "text-vt-white hover:bg-vt-slate"
+                      }`}
+                    >
+                      {t[item.key]}
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Staff Portals (Role-Gated) */}
+            {(canReview || canOps) && (
+              <div className="border-t border-vt-frame pt-4">
+                <p className="mb-2 font-mono text-[11px] font-bold uppercase tracking-[1.5px] text-vt-secondary">
+                  STAFF PORTALS
+                </p>
+                <div className="grid gap-1">
+                  {canReview && (
+                    <Link
+                      href="/review"
+                      onClick={() => setMobileOpen(false)}
+                      className="flex min-h-[44px] items-center rounded-ledger px-3 font-mono text-xs font-bold uppercase tracking-[1.5px] text-vt-green hover:bg-vt-mint-tint"
+                    >
+                      {t.navReview}
+                    </Link>
+                  )}
+                  {canOps && (
+                    <Link
+                      href="/ops"
+                      onClick={() => setMobileOpen(false)}
+                      className="flex min-h-[44px] items-center rounded-ledger px-3 font-mono text-xs font-bold uppercase tracking-[1.5px] text-vt-amber hover:bg-[#FEF3C7]/60"
+                    >
+                      {t.navOps}
+                    </Link>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* Language Selector */}
+            <div className="border-t border-vt-frame pt-4">
+              <p className="mb-2 font-mono text-[11px] font-bold uppercase tracking-[1.5px] text-vt-secondary">
+                LANGUAGE
+              </p>
+              <LanguageSwitcher />
+            </div>
           </nav>
         </div>
       )}

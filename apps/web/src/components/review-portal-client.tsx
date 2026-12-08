@@ -197,10 +197,10 @@ export function ReviewPortalClient({
                 setActiveTab("TRANSCRIBE");
                 setTask(null);
               }}
-              className={`inline-flex items-center gap-2 rounded-full px-4 py-2 font-mono text-xs font-bold uppercase tracking-[1.4px] transition ${
+              className={`inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 py-2 font-mono text-xs font-bold uppercase tracking-[1.4px] transition ${
                 activeTab === "TRANSCRIBE"
-                  ? "bg-vt-green text-vt-black"
-                  : "border border-vt-frame text-vt-white hover:border-vt-green"
+                  ? "bg-vt-green text-white"
+                  : "border border-vt-frame bg-white text-vt-white hover:border-vt-green"
               }`}
             >
               <Eye className="h-3.5 w-3.5" />
@@ -214,10 +214,10 @@ export function ReviewPortalClient({
                 setActiveTab("ADJUDICATE");
                 setTask(null);
               }}
-              className={`inline-flex items-center gap-2 rounded-full px-4 py-2 font-mono text-xs font-bold uppercase tracking-[1.4px] transition ${
+              className={`inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 py-2 font-mono text-xs font-bold uppercase tracking-[1.4px] transition ${
                 activeTab === "ADJUDICATE"
-                  ? "bg-vt-green text-vt-black"
-                  : "border border-vt-frame text-vt-white hover:border-vt-green"
+                  ? "bg-vt-green text-white"
+                  : "border border-vt-frame bg-white text-vt-white hover:border-vt-green"
               }`}
             >
               <Scale className="h-3.5 w-3.5" />
@@ -234,7 +234,7 @@ export function ReviewPortalClient({
             type="button"
             disabled={loading}
             onClick={() => handleClaimNext(activeTab)}
-            className="rounded-full bg-vt-white px-5 py-2 font-mono text-xs font-bold uppercase tracking-[1.4px] text-vt-black transition hover:bg-vt-green disabled:opacity-50"
+            className="min-h-[44px] rounded-full bg-[#111827] px-5 py-2 font-mono text-xs font-bold uppercase tracking-[1.4px] text-white transition hover:bg-vt-green disabled:opacity-50"
           >
             {loading ? "LOADING..." : `CLAIM NEXT ${activeTab}`}
           </button>
@@ -309,7 +309,7 @@ export function ReviewPortalClient({
               </div>
             </div>
 
-            <div className="mt-4 max-h-[640px] overflow-auto rounded-ledger border border-vt-frame bg-black/60 p-3">
+            <div className="mt-4 max-h-[340px] overflow-auto rounded-ledger border border-vt-frame bg-vt-slate p-3 sm:max-h-[480px] lg:max-h-[640px]">
               {task.documentSignedUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img

@@ -128,8 +128,8 @@ export default async function LandingPage() {
       {/* =========================================================
           1. MONUMENTAL EDITORIAL HERO (DESIGN.md Section 3 & 5)
       ========================================================= */}
-      <section className="border-b border-vt-slate">
-        <div className="mx-auto max-w-[1280px] px-6 py-12 lg:px-12 lg:py-20">
+      <section className="border-b border-vt-frame">
+        <div className="mx-auto max-w-[1280px] px-4 py-10 sm:px-6 lg:px-12 lg:py-20">
           <div className="flex flex-wrap items-center gap-3">
             <StatusPill
               variant="CORROBORATED_EVIDENCE"
@@ -144,7 +144,7 @@ export default async function LandingPage() {
             Independent Polling-Unit Documentation & Official Collation Audit
           </p>
 
-          <h1 className="mt-3 font-display text-[52px] uppercase leading-[0.94] tracking-[1.07px] text-vt-white sm:text-[76px] lg:text-[104px]">
+          <h1 className="mt-3 font-display text-[42px] uppercase leading-[0.95] tracking-[1px] text-vt-white sm:text-[68px] lg:text-[96px] xl:text-[104px]">
             EVERY POLLING UNIT.{" "}
             <span className="text-vt-green">EVERY RESULT.</span> EVERY RECORD.
           </h1>
@@ -172,7 +172,7 @@ export default async function LandingPage() {
                     name="q"
                     placeholder="Lookup Polling Unit code (e.g. 24-08-05-012) or location (Falomo, Wuse, Jakara)..."
                     aria-label="Search Nigerian Polling Units"
-                    className="vt-input w-full pl-10 font-mono text-xs"
+                    className="vt-input w-full pl-10 font-mono text-base sm:text-xs"
                   />
                 </div>
                 <button type="submit" className="vt-btn-primary gap-2 shrink-0">
@@ -194,18 +194,18 @@ export default async function LandingPage() {
               </div>
             </div>
 
-            {/* Spotlight Flag White Neutrality Charter Card */}
-            <div className="rounded-feature bg-vt-white p-6 text-vt-black lg:col-span-5 lg:p-7">
+            {/* Spotlight Neutrality Charter Card */}
+            <div className="rounded-feature border-2 border-vt-flag bg-vt-slate p-5 text-vt-white sm:p-6 lg:col-span-5 lg:p-7">
               <div className="flex items-center justify-between">
                 <span className="font-mono text-[11px] font-bold uppercase tracking-[1.8px] text-vt-flag">
                   NON-PARTISAN CHARTER
                 </span>
                 <Scale className="h-5 w-5 text-vt-flag" />
               </div>
-              <h2 className="mt-2 font-sans text-2xl font-bold leading-tight text-vt-black">
+              <h2 className="mt-2 font-sans text-2xl font-bold leading-tight text-vt-white">
                 Built to preserve primary evidence, never to call elections.
               </h2>
-              <ul className="mt-4 space-y-2 font-sans text-sm font-medium leading-snug text-[#131313]">
+              <ul className="mt-4 space-y-2.5 font-sans text-[15px] font-medium leading-snug text-vt-muted">
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-vt-flag" />
                   <span>
@@ -230,36 +230,36 @@ export default async function LandingPage() {
 
           {/* National Electoral Scale Bento Strip */}
           <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-tile bg-vt-green p-6 text-vt-black">
-              <span className="font-mono text-[11px] font-bold uppercase tracking-[1.6px]">
+            <div className="rounded-tile bg-vt-green p-6 text-white">
+              <span className="font-mono text-[11px] font-bold uppercase tracking-[1.6px] text-emerald-100">
                 POLLING UNITS NATIONWIDE
               </span>
-              <p className="mt-2 font-display text-[60px] leading-[0.92] tabular-nums">
+              <p className="mt-2 font-display text-[46px] leading-[0.92] tabular-nums sm:text-[54px] lg:text-[60px]">
                 {meta.nationalSummary.totalPollingUnits.toLocaleString()}
               </p>
-              <p className="mt-2 font-mono text-[11px] font-bold uppercase tracking-[1.3px]">
+              <p className="mt-2 font-mono text-[11px] font-bold uppercase tracking-[1.3px] text-emerald-100">
                 OFFICIAL INEC DELIMITATION REGISTER
               </p>
             </div>
 
-            <div className="rounded-tile bg-vt-flag p-6 text-vt-white">
-              <span className="font-mono text-[11px] font-bold uppercase tracking-[1.6px] text-vt-hover">
+            <div className="rounded-tile bg-vt-rail p-6 text-white">
+              <span className="font-mono text-[11px] font-bold uppercase tracking-[1.6px] text-emerald-100">
                 REGISTRATION AREAS / WARDS
               </span>
-              <p className="mt-2 font-display text-[60px] leading-[0.92] tabular-nums">
+              <p className="mt-2 font-display text-[46px] leading-[0.92] tabular-nums sm:text-[54px] lg:text-[60px]">
                 {meta.nationalSummary.totalWards.toLocaleString()}
               </p>
-              <p className="mt-2 font-mono text-[11px] uppercase tracking-[1.3px] text-vt-hover">
+              <p className="mt-2 font-mono text-[11px] uppercase tracking-[1.3px] text-emerald-100">
                 ACROSS {meta.nationalSummary.totalLocalGovernments} LOCAL
                 GOVERNMENTS
               </p>
             </div>
 
-            <div className="rounded-tile border border-vt-white bg-vt-canvas p-6 text-vt-white">
+            <div className="rounded-tile border border-vt-frame bg-white p-6 text-vt-white shadow-sm">
               <span className="font-mono text-[11px] font-bold uppercase tracking-[1.6px] text-vt-green">
                 FEDERATION COVERAGE
               </span>
-              <p className="mt-2 font-display text-[60px] leading-[0.92] tabular-nums">
+              <p className="mt-2 font-display text-[46px] leading-[0.92] tabular-nums sm:text-[54px] lg:text-[60px]">
                 36 + FCT
               </p>
               <p className="mt-2 font-mono text-[11px] uppercase tracking-[1.3px] text-vt-secondary">
@@ -267,11 +267,11 @@ export default async function LandingPage() {
               </p>
             </div>
 
-            <div className="rounded-tile bg-vt-slate p-6 text-vt-white">
+            <div className="rounded-tile border border-vt-frame bg-vt-slate p-6 text-vt-white">
               <span className="font-mono text-[11px] font-bold uppercase tracking-[1.6px] text-vt-green">
                 BALLOT DIRECTORY
               </span>
-              <p className="mt-2 font-display text-[60px] leading-[0.92] tabular-nums">
+              <p className="mt-2 font-display text-[46px] leading-[0.92] tabular-nums sm:text-[54px] lg:text-[60px]">
                 {meta.nationalSummary.registeredPoliticalParties}
               </p>
               <p className="mt-2 font-mono text-[11px] uppercase tracking-[1.3px] text-vt-muted">
@@ -285,8 +285,8 @@ export default async function LandingPage() {
       {/* =========================================================
           2. EVIDENCESTREAM (STORYSTREAM) TIMELINE (DESIGN.md Sec 4.2)
       ========================================================= */}
-      <section id="evidence-stream" className="border-b border-vt-slate">
-        <div className="mx-auto max-w-[1280px] px-6 py-14 lg:px-12 lg:py-20">
+      <section id="evidence-stream" className="border-b border-vt-frame">
+        <div className="mx-auto max-w-[1280px] px-4 py-12 sm:px-6 lg:px-12 lg:py-20">
           <div className="max-w-3xl">
             <span className="vt-mono-label text-vt-green">
               EVIDENCESTREAM LEDGER · HOW VOTETRACE VERIFIES EVERY SHEET
@@ -307,10 +307,10 @@ export default async function LandingPage() {
             {EVIDENCE_STREAM_DEMO.map((step) => {
               const cardSurface =
                 step.accentTile === "flag"
-                  ? "bg-vt-flag text-vt-white border border-vt-flag"
+                  ? "bg-vt-flag text-white border border-vt-flag"
                   : step.accentTile === "slate"
                   ? "bg-vt-slate text-vt-white border border-vt-frame"
-                  : "bg-vt-canvas text-vt-white border border-vt-white";
+                  : "bg-white text-vt-white border border-vt-frame shadow-sm";
 
               return (
                 <li
@@ -329,13 +329,13 @@ export default async function LandingPage() {
 
                   {/* Pill-Cornered Timeline Tile */}
                   <div
-                    className={`rounded-tile p-6 md:col-span-9 lg:p-7 ${cardSurface}`}
+                    className={`rounded-tile p-5 sm:p-6 md:col-span-9 lg:p-7 ${cardSurface}`}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span
                         className={`font-mono text-xs font-bold uppercase tracking-[1.8px] ${
                           step.accentTile === "flag"
-                            ? "text-vt-hover"
+                            ? "text-emerald-100"
                             : "text-vt-green"
                         }`}
                       >
@@ -351,7 +351,7 @@ export default async function LandingPage() {
                     <p
                       className={`mt-2.5 font-sans text-[15px] leading-relaxed ${
                         step.accentTile === "flag"
-                          ? "text-vt-white/90"
+                          ? "text-white/95"
                           : "text-vt-muted"
                       }`}
                     >
@@ -368,8 +368,8 @@ export default async function LandingPage() {
       {/* =========================================================
           3. THREE REPORTING WORKFLOWS & ARCHITECTURAL GUARANTEES
       ========================================================= */}
-      <section className="border-b border-vt-slate">
-        <div className="mx-auto max-w-[1280px] px-6 py-14 lg:px-12 lg:py-20">
+      <section className="border-b border-vt-frame">
+        <div className="mx-auto max-w-[1280px] px-4 py-12 sm:px-6 lg:px-12 lg:py-20">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
               <span className="vt-mono-label text-vt-green">
@@ -401,15 +401,15 @@ export default async function LandingPage() {
               </p>
             </div>
 
-            <div className="rounded-feature bg-vt-flag p-7 text-vt-white">
-              <Lock className="h-6 w-6 text-vt-hover" />
-              <p className="mt-4 font-mono text-xs font-bold uppercase tracking-[1.8px] text-vt-hover">
+            <div className="rounded-feature bg-vt-flag p-6 sm:p-7 text-white">
+              <Lock className="h-6 w-6 text-emerald-100" />
+              <p className="mt-4 font-mono text-xs font-bold uppercase tracking-[1.8px] text-emerald-100">
                 EVIDENCE INTEGRITY & PRIVACY
               </p>
-              <h3 className="mt-2 font-sans text-2xl font-bold text-vt-white">
+              <h3 className="mt-2 font-sans text-2xl font-bold text-white">
                 7-Year S3 Compliance Lock & NDPA Safety
               </h3>
-              <p className="mt-3 font-sans text-sm leading-relaxed text-vt-white/90">
+              <p className="mt-3 font-sans text-[15px] leading-relaxed text-white/95">
                 Confirmed evidence is sealed in versioned AWS S3 Object Lock
                 Compliance mode with Merkle + RFC 3161 timestamps. Public copies
                 strip 100% of EXIF/device metadata, and encrypted GPS purges
@@ -417,7 +417,7 @@ export default async function LandingPage() {
               </p>
             </div>
 
-            <div className="rounded-feature border border-vt-white bg-vt-slate p-7">
+            <div className="rounded-feature border border-vt-frame bg-vt-slate p-6 sm:p-7">
               <GitCompareArrows className="h-6 w-6 text-vt-green" />
               <p className="mt-4 font-mono text-xs font-bold uppercase tracking-[1.8px] text-vt-green">
                 5 ELECTION CATEGORIES
@@ -457,8 +457,8 @@ export default async function LandingPage() {
       {/* =========================================================
           4. PHASE 1 NATIONAL ELECTORAL REGISTER BY GEOPOLITICAL ZONE
       ========================================================= */}
-      <section id="phase-roadmap" className="border-b border-vt-slate">
-        <div className="mx-auto max-w-[1280px] px-6 py-14 lg:px-12 lg:py-20">
+      <section id="phase-roadmap" className="border-b border-vt-frame">
+        <div className="mx-auto max-w-[1280px] px-4 py-12 sm:px-6 lg:px-12 lg:py-20">
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div>
               <span className="vt-mono-label text-vt-green">
@@ -505,7 +505,7 @@ export default async function LandingPage() {
           5. LIVE /API/V1 CIVIC DEVELOPER & CSO ENDPOINTS
       ========================================================= */}
       <section id="api-explorer">
-        <div className="mx-auto max-w-[1280px] px-6 py-14 lg:px-12 lg:py-20">
+        <div className="mx-auto max-w-[1280px] px-4 py-12 sm:px-6 lg:px-12 lg:py-20">
           <div className="grid gap-8 lg:grid-cols-12">
             <div className="lg:col-span-5">
               <div className="inline-flex items-center gap-2 rounded-tile bg-vt-slate px-3 py-1 font-mono text-[11px] font-bold uppercase tracking-[1.6px] text-vt-green">
@@ -538,12 +538,12 @@ export default async function LandingPage() {
                   rel="noreferrer"
                   className="group flex flex-col justify-between gap-2 rounded-tile border border-vt-frame bg-vt-slate/60 p-4 transition-colors duration-150 hover:border-vt-green sm:flex-row sm:items-center"
                 >
-                  <div>
-                    <div className="flex items-center gap-2.5">
-                      <span className="rounded-ledger bg-vt-green px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[1.5px] text-vt-black">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <span className="rounded-ledger bg-vt-green px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[1.5px] text-white">
                         {ep.method}
                       </span>
-                      <code className="font-mono text-xs font-bold text-vt-white transition-colors duration-150 group-hover:text-vt-hover">
+                      <code className="break-all font-mono text-xs font-bold text-vt-white transition-colors duration-150 group-hover:text-vt-hover">
                         {ep.path}
                       </code>
                     </div>
@@ -551,7 +551,7 @@ export default async function LandingPage() {
                       {ep.desc}
                     </p>
                   </div>
-                  <span className="font-mono text-[11px] font-bold uppercase tracking-[1.4px] text-vt-green">
+                  <span className="shrink-0 font-mono text-[11px] font-bold uppercase tracking-[1.4px] text-vt-green">
                     OPEN JSON ↗
                   </span>
                 </a>

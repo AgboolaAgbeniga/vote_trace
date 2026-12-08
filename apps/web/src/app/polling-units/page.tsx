@@ -32,7 +32,7 @@ export default async function PollingUnitsPage({
       : await electoralRepo.getPollingUnitsLive({ limit: 40 });
 
   return (
-    <div className="mx-auto max-w-[1280px] px-6 py-12 lg:px-12">
+    <div className="mx-auto max-w-[1280px] px-4 py-10 sm:px-6 lg:px-12 lg:py-12">
       <JsonLd
         data={buildDatasetJsonLd({
           name: "Nigeria 2027 INEC Polling Unit Register (176,846 Units)",
@@ -47,11 +47,11 @@ export default async function PollingUnitsPage({
           ],
         })}
       />
-      <div className="border-b border-vt-slate pb-8">
+      <div className="border-b border-vt-frame pb-8">
         <span className="vt-mono-label text-vt-green">
           MODULE A · ELECTORAL GEOGRAPHY HIERARCHY
         </span>
-        <h1 className="mt-2 font-display text-[48px] uppercase leading-[0.94] tracking-[1px] text-vt-white sm:text-[68px]">
+        <h1 className="mt-2 font-display text-[36px] uppercase leading-[0.94] tracking-[1px] text-vt-white sm:text-[54px] lg:text-[68px]">
           NATIONAL POLLING-UNIT REGISTER
         </h1>
         <p className="mt-3 max-w-3xl font-sans text-base leading-relaxed text-vt-muted">

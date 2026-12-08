@@ -19,7 +19,7 @@ export default async function OpsCommandPage() {
 
   if (!canAccessCommandCentreRole(citizen.user.role)) {
     return (
-      <div className="mx-auto max-w-[960px] px-6 py-16">
+      <div className="mx-auto max-w-[960px] px-4 sm:px-6 py-16">
         <section className="rounded-feature border border-vt-orange bg-vt-canvas p-8 text-center">
           <span className="vt-mono-label text-vt-orange">
             RESTRICTED OPERATIONS (403)
@@ -48,13 +48,13 @@ export default async function OpsCommandPage() {
   const telemetry = await opsRepo.getCommandCentreTelemetry(citizen.user.role);
 
   return (
-    <div className="mx-auto max-w-[1280px] px-6 py-10 lg:px-12">
+    <div className="mx-auto max-w-[1280px] px-4 sm:px-6 py-10 lg:px-12">
       <div className="space-y-6">
         <header className="rounded-feature border border-vt-white bg-vt-canvas p-6 lg:p-8">
           <span className="vt-mono-label text-vt-green">
             PHASE 9 | ELECTION-DAY OPERATIONAL COMMAND CENTRE
           </span>
-          <h1 className="mt-3 font-display text-[40px] uppercase leading-[0.95] tracking-[1px] text-vt-white sm:text-[58px]">
+          <h1 className="mt-3 font-display text-[32px] uppercase leading-[0.95] tracking-[1px] text-vt-white sm:text-[48px] lg:text-[58px]">
             LIVE OPERATIONS TELEMETRY
           </h1>
           <p className="mt-3 max-w-3xl font-sans text-sm leading-relaxed text-vt-muted">

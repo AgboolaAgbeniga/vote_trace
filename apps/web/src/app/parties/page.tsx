@@ -19,12 +19,12 @@ export default async function PartiesPage() {
   const parties = await electoralRepo.getPoliticalPartiesLive();
 
   return (
-    <div className="mx-auto max-w-[1280px] px-6 py-12 lg:px-12">
-      <div className="border-b border-vt-slate pb-8">
+    <div className="mx-auto max-w-[1280px] px-4 py-10 sm:px-6 lg:px-12 lg:py-12">
+      <div className="border-b border-vt-frame pb-8">
         <span className="vt-mono-label text-vt-green">
           MODULE A.1 · NON-PARTISAN PARTY REGISTER
         </span>
-        <h1 className="mt-2 font-display text-[48px] uppercase leading-[0.94] tracking-[1px] text-vt-white sm:text-[68px]">
+        <h1 className="mt-2 font-display text-[36px] uppercase leading-[0.94] tracking-[1px] text-vt-white sm:text-[54px] lg:text-[68px]">
           REGISTERED POLITICAL PARTIES ({parties.length})
         </h1>
         <p className="mt-3 max-w-3xl font-sans text-base leading-relaxed text-vt-muted">
@@ -46,7 +46,7 @@ export default async function PartiesPage() {
         {parties.map((party) => (
           <article
             key={party.id}
-            className="flex flex-col justify-between rounded-tile border border-vt-white bg-vt-canvas p-6 transition-colors duration-150 hover:border-vt-green"
+            className="flex flex-col justify-between rounded-tile border border-vt-frame bg-white p-5 sm:p-6 shadow-sm transition-colors duration-150 hover:border-vt-green"
           >
             <div>
               <div className="flex items-center justify-between gap-3">

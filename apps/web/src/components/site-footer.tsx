@@ -4,12 +4,12 @@ import { VoteTraceLogo } from "@/components/votetrace-logo";
 
 export function SiteFooter() {
   return (
-    <footer className="mt-20 border-t border-vt-slate bg-vt-canvas">
-      <div className="mx-auto max-w-[1280px] px-6 py-12 lg:px-12">
+    <footer className="mt-20 border-t border-vt-frame bg-vt-slate/60">
+      <div className="mx-auto max-w-[1280px] px-4 py-12 pb-[max(3rem,env(safe-area-inset-bottom))] sm:px-6 lg:px-12">
         <div className="grid gap-10 md:grid-cols-12">
           <div className="md:col-span-6">
             <Link href="/" className="inline-flex items-center group">
-              <VoteTraceLogo variant="horizontal" size="sm" />
+              <VoteTraceLogo variant="horizontal" size="sm" showBadge={false} />
             </Link>
             <p className="mt-3 max-w-xl font-sans text-sm leading-relaxed text-vt-secondary">
               Independent, non-partisan citizen election result documentation,
@@ -17,7 +17,7 @@ export function SiteFooter() {
               reconciliation infrastructure for the 2027 Nigerian General
               Elections.
             </p>
-            <p className="mt-4 rounded-ledger border border-vt-frame bg-vt-slate/40 px-3 py-2 font-mono text-[11px] uppercase tracking-[1.3px] text-vt-muted">
+            <p className="mt-4 rounded-ledger border border-vt-frame bg-white px-3.5 py-2.5 font-mono text-[11px] uppercase tracking-[1.3px] text-vt-muted">
               NEUTRALITY MANDATE: VOTETRACE NEVER PROJECTS OR DECLARES ELECTION
               WINNERS. EVERY RECORD IS PRESERVED FOR PUBLIC SCRUTINY.
             </p>

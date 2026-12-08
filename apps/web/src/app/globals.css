@@ -3,75 +3,91 @@
 @tailwind utilities;
 
 :root {
-  /* Core Surfaces */
-  --vt-canvas: #131313;
-  --vt-surface-slate: #2d2d2d;
-  --vt-image-frame: #313131;
+  /* Core Surfaces (High-Readability White Paper Ledger for Older Citizens & Daylight) */
+  --vt-canvas: #ffffff;
+  --vt-surface-slate: #f3f6f4;
+  --vt-surface-panel: #f8faf9;
+  --vt-image-frame: #d1dbd5;
 
-  /* Nigerian Emerald & White Brand Ramp (147deg - 156deg smooth flow) */
-  --vt-forest-rail: #0B6E45;
+  /* Official Nigerian Emerald & Ink Brand Ramp (WCAG AA/AAA on #FFFFFF) */
+  --vt-forest-rail: #065f46;
   --vt-flag-green: #008751;
-  --vt-emerald-border: #19B368;
-  --vt-naija-green: #2ED47A;
-  --vt-hover-green: #9CF5C8;
-  --vt-flag-white: #ffffff;
-  --vt-black: #000000;
+  --vt-emerald-border: #059669;
+  --vt-naija-green: #008751;
+  --vt-hover-green: #065f46;
+  --vt-flag-white: #111827;
+  --vt-black: #ffffff;
 
   /* Typography Neutrals */
-  --vt-text-primary: #ffffff;
-  --vt-text-muted: #e9e9e9;
-  --vt-text-secondary: #949494;
-  --vt-text-inverted: #131313;
+  --vt-text-primary: #111827;
+  --vt-text-muted: #374151;
+  --vt-text-secondary: #4b5563;
+  --vt-text-inverted: #ffffff;
 
   /* Semantic Civic & Accessibility Tokens */
-  --vt-focus-cyan: #1eaedb;
-  --vt-status-empty: #2d2d2d;
-  --vt-status-received: #ffffff;
-  --vt-status-pending: #FFB020;
-  --vt-status-corroborated: #2ED47A;
-  --vt-status-conflict: #FF7A1A;
-  --vt-status-error: #FF6B5E;
+  --vt-focus-cyan: #008751;
+  --vt-status-empty: #e5e7eb;
+  --vt-status-received: #111827;
+  --vt-status-pending: #b45309;
+  --vt-status-corroborated: #008751;
+  --vt-status-conflict: #c2410c;
+  --vt-status-error: #b91c1c;
 
   /* shadcn/ui Bridge */
   --background: var(--vt-canvas);
   --foreground: var(--vt-text-primary);
   --card: var(--vt-canvas);
   --card-foreground: var(--vt-text-primary);
-  --popover: var(--vt-surface-slate);
+  --popover: var(--vt-canvas);
   --popover-foreground: var(--vt-text-primary);
   --primary: var(--vt-naija-green);
-  --primary-foreground: var(--vt-black);
-  --secondary: var(--vt-flag-green);
-  --secondary-foreground: var(--vt-flag-white);
+  --primary-foreground: #ffffff;
+  --secondary: var(--vt-surface-slate);
+  --secondary-foreground: var(--vt-text-primary);
   --muted: var(--vt-surface-slate);
   --muted-foreground: var(--vt-text-secondary);
-  --accent: var(--vt-hover-green);
-  --accent-foreground: var(--vt-black);
+  --accent: #ecfdf5;
+  --accent-foreground: var(--vt-forest-rail);
   --destructive: var(--vt-status-error);
-  --destructive-foreground: var(--vt-black);
-  --border: #ffffff;
-  --input: #949494;
-  --ring: var(--vt-focus-cyan);
+  --destructive-foreground: #ffffff;
+  --border: #d1dbd5;
+  --input: #6b7280;
+  --ring: var(--vt-flag-green);
 }
 
 @layer base {
   html {
-    background-color: #131313;
-    color: #ffffff;
-    color-scheme: dark;
+    background-color: #ffffff;
+    color: #111827;
+    color-scheme: light;
     scroll-behavior: smooth;
+    overflow-x: clip;
   }
 
   body {
-    background-color: #131313;
-    color: #ffffff;
+    background-color: #ffffff;
+    color: #111827;
     font-feature-settings: "kern" 1, "liga" 1;
     -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
   }
 
   *:focus-visible {
-    outline: 2px solid #1eaedb;
+    outline: 2px solid #008751;
     outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
 
@@ -81,31 +97,35 @@
   }
 
   .vt-btn-primary {
-    @apply inline-flex min-h-[44px] items-center justify-center rounded-feature bg-vt-green px-6 py-2.5 font-mono text-xs font-bold uppercase tracking-[1.5px] text-vt-black transition-all duration-150 ease-out hover:bg-white/20 hover:text-vt-white hover:ring-1 hover:ring-vt-hover active:bg-[#8c8c8c]/85;
+    @apply inline-flex min-h-[44px] items-center justify-center rounded-feature bg-vt-green px-4 sm:px-6 py-2.5 text-center font-mono text-xs font-bold uppercase tracking-[1.4px] text-white shadow-sm transition-all duration-150 ease-out hover:bg-vt-rail hover:text-white active:bg-[#054d39];
   }
 
   .vt-btn-secondary {
-    @apply inline-flex min-h-[44px] items-center justify-center rounded-feature bg-vt-slate px-6 py-2.5 font-sans text-sm font-normal text-vt-muted transition-all duration-150 ease-out hover:bg-white/20 hover:text-vt-white hover:ring-1 hover:ring-[#c2c2c2];
+    @apply inline-flex min-h-[44px] items-center justify-center rounded-feature border border-vt-frame bg-vt-slate px-4 sm:px-6 py-2.5 text-center font-sans text-sm font-medium text-vt-white transition-all duration-150 ease-out hover:border-vt-green hover:bg-vt-mint-tint hover:text-vt-rail;
   }
 
   .vt-btn-outline {
-    @apply inline-flex min-h-[44px] items-center justify-center rounded-pill border border-vt-green bg-transparent px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-[1.5px] text-vt-green transition-colors duration-150 ease-out hover:bg-vt-green hover:text-vt-black;
+    @apply inline-flex min-h-[44px] items-center justify-center rounded-pill border-2 border-vt-green bg-white px-4 sm:px-5 py-2.5 text-center font-mono text-xs font-bold uppercase tracking-[1.4px] text-vt-green transition-colors duration-150 ease-out hover:bg-vt-green hover:text-white;
   }
 
   .vt-btn-flag-outline {
-    @apply inline-flex min-h-[44px] items-center justify-center rounded-promo border border-vt-flag bg-transparent px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-[1.5px] text-vt-white transition-colors duration-150 ease-out hover:bg-vt-flag hover:text-vt-white;
+    @apply inline-flex min-h-[44px] items-center justify-center rounded-promo border-2 border-vt-flag bg-white px-4 sm:px-5 py-2.5 text-center font-mono text-xs font-bold uppercase tracking-[1.4px] text-vt-flag transition-colors duration-150 ease-out hover:bg-vt-flag hover:text-white;
   }
 
   .vt-input {
-    @apply min-h-[44px] rounded-ledger border border-vt-secondary bg-vt-canvas px-3.5 py-2 font-sans text-[15px] text-vt-white placeholder:text-vt-secondary transition-colors duration-150 focus:border-vt-green focus:outline-none;
+    @apply min-h-[44px] rounded-ledger border border-[#6B7280] bg-white px-3.5 py-2 font-sans text-base sm:text-[15px] text-vt-white placeholder:text-[#6B7280] transition-colors duration-150 focus:border-vt-green focus:ring-1 focus:ring-vt-green focus:outline-none;
+  }
+
+  .vt-table-scroll {
+    @apply w-full overflow-x-auto;
   }
 
   .vt-mono-label {
-    @apply font-mono text-[11px] font-bold uppercase tracking-[1.5px];
+    @apply font-mono text-[11px] sm:text-xs font-bold uppercase tracking-[1.4px];
   }
 
   .vt-whisper-eyebrow {
-    @apply font-sans text-[18px] md:text-[19px] font-light tracking-[1.9px] text-vt-muted;
+    @apply font-sans text-base sm:text-[18px] md:text-[19px] font-normal tracking-[1.2px] text-vt-muted;
   }
 }
 

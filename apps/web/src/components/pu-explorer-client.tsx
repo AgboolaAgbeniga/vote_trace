@@ -114,7 +114,7 @@ export function PuExplorerClient({
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Type '24-08-05-012', 'Falomo', 'Wuse', 'Kano Municipal', 'Rumuokwuta'..."
-                className="vt-input w-full pl-10 font-mono text-sm"
+                className="vt-input w-full pl-10 font-mono text-base sm:text-sm"
               />
             </div>
           </div>
@@ -227,7 +227,7 @@ export function PuExplorerClient({
         </div>
 
         {activeState && (
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-tile bg-vt-flag px-5 py-4 text-vt-white">
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-tile bg-vt-flag px-5 py-4 text-white">
             <div>
               <p className="font-mono text-[11px] font-bold uppercase tracking-[1.6px] text-vt-hover">
                 STATE ELECTORAL SUMMARY · INEC CODE {activeState.inecCode}

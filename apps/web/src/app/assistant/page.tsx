@@ -27,13 +27,13 @@ export default async function AssistantPage() {
   ]);
 
   return (
-    <div className="mx-auto max-w-[1280px] px-6 py-10 lg:px-12">
+    <div className="mx-auto max-w-[1280px] px-4 sm:px-6 py-10 lg:px-12">
       <div className="space-y-8">
         <header className="rounded-feature border border-vt-white bg-vt-canvas p-6 lg:p-8">
           <span className="vt-mono-label text-vt-green">
             PHASE 7 | GROUNDED CIVIC ANALYTICS & CITATION-LOCKED QUERY ENGINE
           </span>
-          <h1 className="mt-3 font-display text-[40px] uppercase leading-[0.95] tracking-[1px] text-vt-white sm:text-[58px]">
+          <h1 className="mt-3 font-display text-[32px] uppercase leading-[0.95] tracking-[1px] text-vt-white sm:text-[48px] lg:text-[58px]">
             GROUNDED ELECTION ASSISTANT
           </h1>
           <p className="mt-3 max-w-3xl font-sans text-sm leading-relaxed text-vt-muted">

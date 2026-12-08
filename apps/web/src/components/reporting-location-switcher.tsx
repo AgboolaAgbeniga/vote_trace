@@ -206,8 +206,8 @@ export function ReportingLocationSwitcher({
           }}
           className={`rounded-tile border p-4 text-left transition-colors duration-150 ${
             mode === "SAVED" && primarySavedPu
-              ? "border-vt-green bg-vt-flag/30 text-vt-white"
-              : "border-vt-frame bg-vt-slate/50 text-vt-muted disabled:opacity-45"
+              ? "border-vt-green bg-vt-mint-tint text-vt-white"
+              : "border-vt-frame bg-vt-slate/60 text-vt-muted disabled:opacity-45"
           }`}
         >
           <span className="font-mono text-[11px] font-bold uppercase tracking-[1.5px] text-vt-green">
@@ -232,8 +232,8 @@ export function ReportingLocationSwitcher({
           }}
           className={`rounded-tile border p-4 text-left transition-colors duration-150 ${
             mode === "ALTERNATE"
-              ? "border-vt-green bg-vt-flag/30 text-vt-white"
-              : "border-vt-frame bg-vt-slate/50 text-vt-muted"
+              ? "border-vt-green bg-vt-mint-tint text-vt-white"
+              : "border-vt-frame bg-vt-slate/60 text-vt-muted"
           }`}
         >
           <span className="font-mono text-[11px] font-bold uppercase tracking-[1.5px] text-vt-hover">

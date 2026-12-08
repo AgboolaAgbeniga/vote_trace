@@ -19,8 +19,8 @@ interface FilterOption {
 const STATUS_BADGE_CLASSES: Record<string, string> = {
   OPEN_FOR_REVIEW: "bg-vt-amber text-vt-black",
   UNDER_INVESTIGATION: "bg-vt-orange text-vt-black",
-  EXPLAINED: "bg-vt-green text-vt-black",
-  ESCALATED: "bg-vt-white text-vt-black",
+  EXPLAINED: "bg-vt-green text-white",
+  ESCALATED: "bg-[#111827] text-white",
   CLOSED: "bg-vt-slate text-vt-white border border-vt-frame",
 };
 

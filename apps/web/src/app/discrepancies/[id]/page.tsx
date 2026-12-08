@@ -95,29 +95,29 @@ export default async function DiscrepancyDetailPage({
     : null;
 
   return (
-    <div className="mx-auto max-w-[1280px] px-6 py-10 lg:px-12">
+    <div className="mx-auto max-w-[1280px] px-4 py-8 sm:px-6 lg:px-12 lg:py-10">
       <div className="mx-auto max-w-5xl space-y-6">
         <Link
           href="/discrepancies"
-          className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[1.4px] text-vt-secondary hover:text-vt-white"
+          className="inline-flex min-h-[40px] items-center gap-2 font-mono text-xs uppercase tracking-[1.4px] text-vt-secondary hover:text-vt-white"
         >
           <ArrowLeft className="h-4 w-4" />
           <span>BACK TO DISCREPANCY EXPLORER</span>
         </Link>
 
         {/* Header */}
-        <header className="rounded-feature border border-vt-white bg-vt-canvas p-6 lg:p-8">
+        <header className="rounded-feature border border-vt-frame bg-white p-5 shadow-sm sm:p-6 lg:p-8">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <span className="font-mono text-xs uppercase tracking-[1.4px] text-vt-secondary">
+            <span className="break-words font-mono text-xs uppercase tracking-[1.4px] text-vt-secondary">
               {locationParts.join(" / ")}
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-tile bg-vt-amber px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-[1.5px] text-vt-black">
+            <span className="inline-flex items-center gap-1.5 rounded-tile border border-[#F59E0B] bg-[#FEF3C7] px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-[1.5px] text-[#92400E]">
               <AlertTriangle className="h-3.5 w-3.5" />
               <span>{item.humanReviewStatus.replaceAll("_", " ")}</span>
             </span>
           </div>
 
-          <h1 className="mt-3 font-display text-[38px] uppercase leading-[0.95] tracking-[1px] text-vt-white sm:text-[54px]">
+          <h1 className="mt-3 break-words font-display text-[32px] uppercase leading-[0.95] tracking-[1px] text-vt-white sm:text-[48px] lg:text-[54px]">
             {item.discrepancyCode}
           </h1>
           <p className="mt-2 font-sans text-base font-bold text-vt-white">

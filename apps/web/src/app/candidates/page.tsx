@@ -49,12 +49,12 @@ export default async function CandidatesPage({
     );
 
   return (
-    <div className="mx-auto max-w-[1280px] px-6 py-12 lg:px-12">
-      <div className="border-b border-vt-slate pb-8">
+    <div className="mx-auto max-w-[1280px] px-4 py-10 sm:px-6 lg:px-12 lg:py-12">
+      <div className="border-b border-vt-frame pb-8">
         <span className="vt-mono-label text-vt-green">
           MODULE A.2 · VERSIONED CANDIDACIES & ELECTION TEMPLATES
         </span>
-        <h1 className="mt-2 font-display text-[48px] uppercase leading-[0.94] tracking-[1px] text-vt-white sm:text-[68px]">
+        <h1 className="mt-2 font-display text-[36px] uppercase leading-[0.94] tracking-[1px] text-vt-white sm:text-[54px] lg:text-[68px]">
           2027 ELECTIONS & CANDIDATES
         </h1>
         <p className="mt-3 max-w-3xl font-sans text-base leading-relaxed text-vt-muted">
@@ -126,7 +126,7 @@ export default async function CandidatesPage({
                 className="rounded-tile border border-vt-frame bg-vt-slate p-5"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="rounded-ledger bg-vt-flag px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[1.5px] text-vt-white">
+                  <span className="rounded-ledger bg-vt-flag px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[1.5px] text-white">
                     FORM {elec.officialFormCode}
                   </span>
                   <span className="font-mono text-[11px] uppercase tracking-[1.3px] text-vt-secondary tabular-nums">
@@ -170,7 +170,7 @@ export default async function CandidatesPage({
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <span className="rounded-ledger bg-vt-white px-2.5 py-0.5 font-mono text-xs font-bold uppercase tracking-[1.5px] text-vt-black">
+                  <span className="rounded-ledger bg-vt-white px-2.5 py-0.5 font-mono text-xs font-bold uppercase tracking-[1.5px] text-white">
                     {cy.party.acronym}
                   </span>
                   <span className="font-mono text-[11px] uppercase tracking-[1.4px] text-vt-secondary">
@@ -209,7 +209,7 @@ export default async function CandidatesPage({
               )}
 
               {cy.changeReason && (
-                <p className="mt-3 rounded-ledger border border-vt-emerald bg-vt-flag/20 px-3 py-2 font-sans text-xs text-vt-hover">
+                <p className="mt-3 rounded-ledger border border-vt-emerald bg-vt-mint-tint px-3 py-2 font-sans text-xs text-vt-rail">
                   Audit Note: {cy.changeReason}
                 </p>
               )}

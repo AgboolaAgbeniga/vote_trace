@@ -57,9 +57,9 @@ function VerifyOtpInner() {
   }
 
   return (
-    <div className="rounded-feature border border-vt-white bg-vt-canvas p-6 lg:p-8">
+    <div className="rounded-feature border border-vt-frame bg-white p-5 shadow-sm sm:p-6 lg:p-8">
       {devOtp && (
-        <div className="mb-5 flex items-start gap-2 rounded-ledger border border-vt-emerald bg-vt-flag/25 p-3 font-mono text-xs uppercase tracking-[1.3px] text-vt-hover">
+        <div className="mb-5 flex items-start gap-2 rounded-ledger border border-vt-emerald bg-vt-mint-tint p-3 font-mono text-xs uppercase tracking-[1.3px] text-vt-rail">
           <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-vt-green" />
           <span>
             LOCAL DEV ADAPTER ACTIVE: TEST VERIFICATION CODE PRE-FILLED ({devOtp}
@@ -71,7 +71,7 @@ function VerifyOtpInner() {
       {successMsg && (
         <div
           role="status"
-          className="mb-5 flex items-start gap-2 rounded-ledger border border-vt-green bg-vt-flag/30 p-3 font-mono text-xs uppercase tracking-[1.3px] text-vt-hover"
+          className="mb-5 flex items-start gap-2 rounded-ledger border border-vt-green bg-vt-mint-tint p-3 font-mono text-xs uppercase tracking-[1.3px] text-vt-rail"
         >
           <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-vt-green" />
           <span>{successMsg}</span>
@@ -156,13 +156,13 @@ function VerifyOtpInner() {
 
 export default function VerifyPage() {
   return (
-    <div className="mx-auto max-w-[1280px] px-6 py-12 lg:px-12 lg:py-16">
+    <div className="mx-auto max-w-[1280px] px-4 sm:px-6 py-12 lg:px-12 lg:py-16">
       <div className="mx-auto max-w-xl">
         <div className="mb-6 text-center">
           <span className="vt-mono-label text-vt-green">
             CONTACT VERIFICATION
           </span>
-          <h1 className="mt-2 font-display text-[48px] uppercase leading-[0.94] tracking-[1px] text-vt-white sm:text-[60px]">
+          <h1 className="mt-2 font-display text-[36px] uppercase leading-[0.94] tracking-[1px] text-vt-white sm:text-[52px] lg:text-[60px]">
             CONFIRM YOUR ACCOUNT
           </h1>
           <p className="mt-2 font-sans text-sm text-vt-muted">

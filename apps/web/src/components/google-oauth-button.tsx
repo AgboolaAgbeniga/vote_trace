@@ -38,7 +38,7 @@ export function GoogleOAuthButton({
         type="button"
         onClick={handleGoogleClick}
         disabled={loading}
-        className="inline-flex min-h-[46px] w-full items-center justify-center gap-3 rounded-feature bg-vt-white px-6 py-2.5 font-mono text-xs font-bold uppercase tracking-[1.5px] text-vt-black transition-colors duration-150 hover:bg-vt-hover disabled:opacity-60"
+        className="inline-flex min-h-[46px] w-full items-center justify-center gap-3 rounded-feature border border-[#CBD5E1] bg-white px-6 py-2.5 font-mono text-xs font-bold uppercase tracking-[1.5px] text-[#111827] shadow-sm transition-colors duration-150 hover:border-vt-green hover:bg-vt-slate disabled:opacity-60"
       >
         <svg
           className="h-4 w-4 shrink-0"

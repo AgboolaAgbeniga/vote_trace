@@ -64,18 +64,18 @@ export default async function PollingUnitDetailPage({
   }`;
 
   return (
-    <div className="mx-auto max-w-[1280px] px-6 py-10 lg:px-12">
+    <div className="mx-auto max-w-[1280px] px-4 py-8 sm:px-6 lg:px-12 lg:py-10">
       <div className="mx-auto max-w-5xl space-y-6">
         {/* Breadcrumb + Header */}
-        <div className="rounded-feature border border-vt-white bg-vt-canvas p-6 lg:p-8">
+        <div className="rounded-feature border border-vt-frame bg-white p-5 shadow-sm sm:p-6 lg:p-8">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <span className="font-mono text-xs uppercase tracking-[1.4px] text-vt-secondary">
+            <span className="break-words font-mono text-xs uppercase tracking-[1.4px] text-vt-secondary">
               NIGERIA / {pu.stateName} / {pu.lgaName} / {pu.wardName}
             </span>
             <StatusPill variant={detail.verificationState} />
           </div>
 
-          <h1 className="mt-3 font-display text-[40px] uppercase leading-[0.95] tracking-[1px] text-vt-white sm:text-[56px]">
+          <h1 className="mt-3 break-words font-display text-[34px] uppercase leading-[0.95] tracking-[1px] text-vt-white sm:text-[48px] lg:text-[56px]">
             PU {pu.puCode}
           </h1>
           <p className="mt-2 font-sans text-lg font-bold text-vt-white">
@@ -88,20 +88,20 @@ export default async function PollingUnitDetailPage({
           <div className="mt-6 flex flex-wrap gap-3 border-t border-vt-frame pt-5">
             <a
               href={bundleHref}
-              className="inline-flex items-center gap-2 rounded-full bg-vt-green px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-[1.4px] text-vt-black transition hover:bg-vt-hover"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-vt-green px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-[1.4px] text-white transition hover:bg-vt-rail"
             >
-              <Download className="h-4 w-4" />
+              <Download className="h-4 w-4 shrink-0" />
               <span>DOWNLOAD EVIDENCE PACKAGE (JSON + SHA-256)</span>
             </a>
             <Link
               href="/submit"
-              className="inline-flex items-center rounded-full border border-vt-white px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-[1.4px] text-vt-white hover:border-vt-green hover:text-vt-green"
+              className="inline-flex min-h-[44px] items-center rounded-full border-2 border-vt-white px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-[1.4px] text-vt-white hover:border-vt-green hover:text-vt-green"
             >
               SUBMIT REPORT FOR THIS PU
             </Link>
             <Link
               href="/dashboard"
-              className="inline-flex items-center rounded-full border border-vt-frame px-5 py-2.5 font-mono text-xs uppercase tracking-[1.4px] text-vt-secondary hover:border-vt-white hover:text-vt-white"
+              className="inline-flex min-h-[44px] items-center rounded-full border border-vt-frame px-5 py-2.5 font-mono text-xs uppercase tracking-[1.4px] text-vt-secondary hover:border-vt-white hover:text-vt-white"
             >
               BACK TO DASHBOARD
             </Link>

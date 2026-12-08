@@ -391,11 +391,11 @@ export function SubmitWizardClient({
       )}
 
       {/* Progress Stepper */}
-      <ol className="grid gap-3 sm:grid-cols-3">
+      <ol className="grid grid-cols-3 gap-2 sm:gap-3">
         {[
-          { num: 1 as const, label: "1. LOCATION & ELECTION" },
-          { num: 2 as const, label: "2. ENTER FIGURES & PHOTO" },
-          { num: 3 as const, label: "3. CONFIRM & SEAL" },
+          { num: 1 as const, label: "1. LOCATION & ELECTION", short: "1. LOCATION" },
+          { num: 2 as const, label: "2. ENTER FIGURES & PHOTO", short: "2. FIGURES" },
+          { num: 3 as const, label: "3. CONFIRM & SEAL", short: "3. CONFIRM" },
         ].map((s) => (
           <li key={s.num}>
             <button
@@ -406,15 +406,16 @@ export function SubmitWizardClient({
                 if (s.num === 3 && canProceedToStep2 && canProceedToStep3)
                   setStep(3);
               }}
-              className={`w-full rounded-tile border px-4 py-3 text-left font-mono text-xs font-bold uppercase tracking-[1.5px] transition-colors ${
+              className={`min-h-[44px] w-full rounded-tile border px-2.5 py-2.5 text-center font-mono text-[10px] font-bold uppercase tracking-[1px] transition-colors sm:px-4 sm:py-3 sm:text-left sm:text-xs sm:tracking-[1.5px] ${
                 step === s.num
-                  ? "border-vt-green bg-vt-green text-vt-black"
+                  ? "border-vt-green bg-vt-green text-white"
                   : step > s.num
-                  ? "border-vt-flag bg-vt-flag text-vt-white"
-                  : "border-vt-frame bg-vt-slate/50 text-vt-secondary"
+                  ? "border-vt-rail bg-vt-rail text-white"
+                  : "border-vt-frame bg-vt-slate text-vt-secondary"
               }`}
             >
-              {s.label}
+              <span className="sm:hidden">{s.short}</span>
+              <span className="hidden sm:inline">{s.label}</span>
             </button>
           </li>
         ))}
@@ -470,12 +471,12 @@ export function SubmitWizardClient({
                     }}
                     className={`rounded-tile border p-4 text-left transition-colors ${
                       selected
-                        ? "border-vt-green bg-vt-flag/30"
-                        : "border-vt-frame bg-vt-slate/40 hover:border-vt-white"
+                        ? "border-vt-green bg-vt-mint-tint"
+                        : "border-vt-frame bg-vt-slate/60 hover:border-vt-green"
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="rounded-ledger bg-vt-flag px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[1.4px] text-vt-white">
+                      <span className="rounded-ledger bg-vt-flag px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[1.4px] text-white">
                         FORM {elec.officialFormCode}
                       </span>
                       <span className="font-mono text-[10px] uppercase tracking-[1.2px] text-vt-hover">
@@ -549,8 +550,8 @@ export function SubmitWizardClient({
                   onClick={() => setMethod(opt.id)}
                   className={`rounded-tile border p-4 text-left transition-colors ${
                     method === opt.id
-                      ? "border-vt-green bg-vt-flag/30"
-                      : "border-vt-frame bg-vt-slate/40 hover:border-vt-white"
+                      ? "border-vt-green bg-vt-mint-tint"
+                      : "border-vt-frame bg-vt-slate/60 hover:border-vt-green"
                   }`}
                 >
                   <span className="font-mono text-[10px] font-bold uppercase tracking-[1.5px] text-vt-green">
@@ -595,7 +596,7 @@ export function SubmitWizardClient({
                     className="flex items-center justify-between gap-3 rounded-tile border border-vt-frame bg-vt-slate/40 p-3.5"
                   >
                     <div className="min-w-0">
-                      <span className="inline-block rounded-ledger bg-vt-white px-2 py-0.5 font-mono text-xs font-bold uppercase tracking-[1.4px] text-vt-black">
+                      <span className="inline-block rounded-ledger bg-[#111827] px-2 py-0.5 font-mono text-xs font-bold uppercase tracking-[1.4px] text-white">
                         {party.acronym}
                       </span>
                       <p className="mt-1 truncate font-sans text-xs text-vt-secondary">

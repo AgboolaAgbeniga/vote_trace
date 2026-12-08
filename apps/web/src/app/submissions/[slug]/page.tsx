@@ -72,7 +72,7 @@ export default async function SubmissionReceiptPage({
   const primaryHash = receipt.documents[0]?.sha256Hash ?? null;
 
   return (
-    <div className="mx-auto max-w-[1280px] px-6 py-12 lg:px-12">
+    <div className="mx-auto max-w-[1280px] px-4 py-10 sm:px-6 lg:px-12 lg:py-12">
       <div className="mx-auto max-w-4xl space-y-6">
         {/* Receipt Masthead */}
         <div className="rounded-feature border border-vt-green bg-vt-canvas p-6 lg:p-8">
@@ -100,9 +100,9 @@ export default async function SubmissionReceiptPage({
           </p>
 
           <dl className="mt-6 grid gap-4 border-y border-vt-frame py-5 font-mono text-xs uppercase tracking-[1.3px] sm:grid-cols-2">
-            <div>
+            <div className="min-w-0">
               <dt className="text-vt-secondary">SUBMISSION ID</dt>
-              <dd className="mt-1 truncate text-vt-white tabular-nums">
+              <dd className="mt-1 break-all text-vt-white tabular-nums">
                 {receipt.id}
               </dd>
             </div>
@@ -150,7 +150,7 @@ export default async function SubmissionReceiptPage({
 
         {/* Manual Party Votes & Totals */}
         {receipt.manualTally && (
-          <div className="rounded-feature border border-vt-white bg-vt-canvas p-6 lg:p-8">
+          <div className="rounded-feature border border-vt-frame bg-white p-5 shadow-sm sm:p-6 lg:p-8">
             <span className="vt-mono-label text-vt-green">
               CITIZEN-ENTERED FIGURES (PRESERVED INDEPENDENTLY OF AI)
             </span>

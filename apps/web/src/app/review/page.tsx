@@ -21,7 +21,7 @@ export default async function ReviewPortalPage() {
 
   if (!canTranscribe && !canAdjudicate) {
     return (
-      <div className="mx-auto max-w-[1280px] px-6 py-16 lg:px-12">
+      <div className="mx-auto max-w-[1280px] px-4 sm:px-6 py-16 lg:px-12">
         <div className="mx-auto max-w-2xl rounded-feature border border-vt-white bg-vt-canvas p-8">
           <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-[1.5px] text-vt-amber">
             <ShieldAlert className="h-4 w-4" />
@@ -56,12 +56,12 @@ export default async function ReviewPortalPage() {
   }
 
   return (
-    <div className="mx-auto max-w-[1280px] px-6 py-10 lg:px-12">
+    <div className="mx-auto max-w-[1280px] px-4 sm:px-6 py-10 lg:px-12">
       <div className="mb-8 border-b border-vt-slate pb-6">
         <span className="vt-mono-label text-vt-green">
           PHASE 4 · INDEPENDENT VERIFICATION &amp; DOUBLE-ENTRY REVIEW
         </span>
-        <h1 className="mt-2 font-display text-[44px] uppercase leading-[0.94] tracking-[1px] text-vt-white sm:text-[60px]">
+        <h1 className="mt-2 font-display text-[34px] uppercase leading-[0.94] tracking-[1px] text-vt-white sm:text-[50px] lg:text-[60px]">
           INDEPENDENT REVIEW PORTAL
         </h1>
         <p className="mt-2 max-w-3xl font-sans text-sm leading-relaxed text-vt-muted">

@@ -27,6 +27,8 @@ export interface CivicUiStrings {
   navCandidates: string;
   navIntegrity: string;
   navReview: string;
+  navExplore: string;
+  navOps: string;
   ctaSubmitResult: string;
   ctaSignIn: string;
   ctaSignUp: string;
@@ -48,6 +50,8 @@ export const UI_TRANSLATIONS: Record<SupportedLocale, CivicUiStrings> = {
     navCandidates: "2027 CANDIDATES",
     navIntegrity: "INTEGRITY",
     navReview: "REVIEW",
+    navExplore: "EXPLORE",
+    navOps: "OPS",
     ctaSubmitResult: "SUBMIT RESULT",
     ctaSignIn: "SIGN IN",
     ctaSignUp: "CITIZEN SIGN UP",
@@ -70,6 +74,8 @@ export const UI_TRANSLATIONS: Record<SupportedLocale, CivicUiStrings> = {
     navCandidates: "'YAN TAKARA 2027",
     navIntegrity: "INGANCI",
     navReview: "BINCIKE",
+    navExplore: "KARA GANI",
+    navOps: "OPS",
     ctaSubmitResult: "AIKA SAKAMAKO",
     ctaSignIn: "SHIGA",
     ctaSignUp: "YI RAJISTA",
@@ -92,6 +98,8 @@ export const UI_TRANSLATIONS: Record<SupportedLocale, CivicUiStrings> = {
     navCandidates: "AWON OLUDIDE 2027",
     navIntegrity: "ODODO ERI",
     navReview: "AYEWO",
+    navExplore: "WAWADI",
+    navOps: "OPS",
     ctaSubmitResult: "FI ESO RANSE",
     ctaSignIn: "WOLE",
     ctaSignUp: "FORUKOSILE",
@@ -114,6 +122,8 @@ export const UI_TRANSLATIONS: Record<SupportedLocale, CivicUiStrings> = {
     navCandidates: "NDI AZO 2027",
     navIntegrity: "EZIOKWU AKA",
     navReview: "NLEBA ANYA",
+    navExplore: "CHOPUTA",
+    navOps: "OPS",
     ctaSubmitResult: "ZIGA NSOMPUTA",
     ctaSignIn: "BANYE",
     ctaSignUp: "DEBANYE AHA",
@@ -136,6 +146,8 @@ export const UI_TRANSLATIONS: Record<SupportedLocale, CivicUiStrings> = {
     navCandidates: "2027 CANDIDATES",
     navIntegrity: "INTEGRITY",
     navReview: "REVIEW",
+    navExplore: "MORE",
+    navOps: "OPS",
     ctaSubmitResult: "SEND RESULT",
     ctaSignIn: "SIGN IN",
     ctaSignUp: "JOIN NOW",

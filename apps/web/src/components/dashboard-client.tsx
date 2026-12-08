@@ -107,8 +107,8 @@ export function DashboardClient({
   return (
     <div className="space-y-8">
       {/* Filter Bar + Map Link */}
-      <div className="flex flex-wrap items-end justify-between gap-4 rounded-feature border border-vt-slate bg-vt-panel p-5">
-        <div className="min-w-[260px] flex-1">
+      <div className="flex flex-wrap items-end justify-between gap-4 rounded-feature border border-vt-frame bg-vt-panel p-4 sm:p-5">
+        <div className="min-w-0 w-full sm:min-w-[240px] sm:flex-1">
           <label
             htmlFor="dash-election"
             className="vt-mono-label mb-1.5 block text-vt-secondary"
@@ -132,7 +132,7 @@ export function DashboardClient({
 
         <Link
           href="/map"
-          className="inline-flex items-center gap-2 rounded-full bg-vt-green px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-[1.4px] text-vt-black transition hover:bg-vt-hover"
+          className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-vt-green px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-[1.4px] text-white transition hover:bg-vt-rail sm:w-auto"
         >
           <MapIcon className="h-4 w-4" />
           <span>OPEN INTERACTIVE MAP</span>
@@ -140,8 +140,8 @@ export function DashboardClient({
       </div>
 
       {/* National KPIs */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-        <div className="rounded-tile border border-vt-white bg-vt-canvas p-5">
+      <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5">
+        <div className="rounded-tile border border-vt-frame bg-white p-5 shadow-sm">
           <p className="vt-mono-label text-vt-secondary">NATIONAL POLLING UNITS</p>
           <p className="mt-2 font-display text-4xl text-vt-white tabular-nums">
             {overview.totalPollingUnits.toLocaleString()}
@@ -350,8 +350,8 @@ export function DashboardClient({
 
       {/* 37 States Coverage Ledger + Live Evidence Stream */}
       <div className="grid gap-6 lg:grid-cols-12">
-        <div className="rounded-feature border border-vt-white bg-vt-canvas p-6 lg:col-span-7">
-          <div className="flex items-center justify-between">
+        <div className="rounded-feature border border-vt-frame bg-white p-4 shadow-sm sm:p-6 lg:col-span-7">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="vt-mono-label text-vt-green">
               STATE-BY-STATE COVERAGE (36 STATES + FCT)
             </h2>
@@ -361,8 +361,8 @@ export function DashboardClient({
               </span>
             )}
           </div>
-          <div className="mt-4 max-h-[540px] overflow-y-auto">
-            <table className="w-full text-left font-mono text-xs">
+          <div className="mt-4 max-h-[540px] overflow-x-auto overflow-y-auto">
+            <table className="w-full min-w-[520px] text-left font-mono text-xs">
               <thead className="sticky top-0 bg-vt-canvas text-vt-secondary">
                 <tr className="border-b border-vt-frame">
                   <th className="py-2 pr-2">STATE</th>

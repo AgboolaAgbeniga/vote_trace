@@ -223,7 +223,7 @@ export function OnboardingClient({
                 onClick={() => setSelectedPuId(pu.id)}
                 className={`flex w-full items-start justify-between gap-4 rounded-tile border p-4 text-left transition-colors duration-150 ${
                   active
-                    ? "border-vt-green bg-vt-flag/30"
+                    ? "border-vt-green bg-vt-mint-tint"
                     : "border-vt-frame bg-vt-slate/40 hover:border-vt-white"
                 }`}
               >

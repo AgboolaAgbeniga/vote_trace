@@ -30,19 +30,19 @@ const DEFAULT_RASTER_STYLE: maplibregl.StyleSpecification = {
       type: "raster",
       source: "osm",
       paint: {
-        "raster-saturation": -0.75,
-        "raster-brightness-max": 0.45,
+        "raster-saturation": -0.2,
+        "raster-brightness-max": 0.98,
       },
     },
   ],
 };
 
 const STATE_COLOR: Record<PuVerificationState, string> = {
-  CORROBORATED_EVIDENCE: "#2ED47A",
-  CONFLICTING_SUBMISSIONS: "#F97316",
-  UNDER_VERIFICATION: "#F59E0B",
-  SUBMISSION_RECEIVED: "#FFFFFF",
-  NO_SUBMISSIONS: "#525252",
+  CORROBORATED_EVIDENCE: "#008751",
+  CONFLICTING_SUBMISSIONS: "#EA580C",
+  UNDER_VERIFICATION: "#D97706",
+  SUBMISSION_RECEIVED: "#111827",
+  NO_SUBMISSIONS: "#6B7280",
 };
 
 interface NigeriaMapClientProps {
@@ -250,26 +250,26 @@ export function NigeriaMapClient({ overview }: NigeriaMapClientProps) {
   return (
     <div className="grid gap-6 lg:grid-cols-12">
       {/* Interactive Map Canvas */}
-      <div className="rounded-feature border border-vt-white bg-vt-canvas p-4 lg:col-span-8">
+      <div className="rounded-feature border border-vt-frame bg-white p-3 shadow-sm sm:p-4 lg:col-span-8">
         <div className="relative">
           <div
             ref={containerRef}
-            className="h-[540px] w-full overflow-hidden rounded-tile border border-vt-frame"
+            className="h-[360px] w-full overflow-hidden rounded-tile border border-vt-frame sm:h-[460px] lg:h-[560px]"
           />
 
           {/* Top-Left Layer Toggle & Live Hover Readout */}
-          <div className="pointer-events-auto absolute left-3 top-3 z-10 flex flex-wrap items-center gap-2">
+          <div className="pointer-events-auto absolute left-3 top-3 z-10 flex flex-wrap items-center gap-2 pr-12">
             <button
               type="button"
               onClick={() => setShowPolygons((v) => !v)}
-              className="rounded-full border border-vt-white bg-vt-black/85 px-3 py-1.5 font-mono text-[10px] font-bold uppercase tracking-[1.2px] text-vt-white transition hover:border-vt-green hover:text-vt-green"
+              className="min-h-[36px] rounded-full border border-vt-frame bg-white/95 px-3 py-1.5 font-mono text-[10px] font-bold uppercase tracking-[1.2px] text-vt-white shadow-sm transition hover:border-vt-green hover:text-vt-green"
             >
               {showPolygons ? "Choropleth + Markers" : "Markers Only"}
             </button>
             {hoveredState ? (
-              <div className="rounded-full border border-vt-green/60 bg-vt-black/90 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[1.2px] text-vt-white">
+              <div className="rounded-full border border-vt-green/50 bg-white/95 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[1.2px] text-vt-white shadow-sm">
                 {hoveredState.name}:{" "}
-                <span className="text-vt-green tabular-nums">
+                <span className="font-bold text-vt-green tabular-nums">
                   {hoveredState.reportingPuCount.toLocaleString()} /{" "}
                   {hoveredState.officialPuCount.toLocaleString()} PUs
                 </span>

@@ -45,26 +45,26 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="mx-auto max-w-[1280px] px-6 py-12 lg:px-12 lg:py-16">
+    <div className="mx-auto max-w-[1280px] px-4 py-10 sm:px-6 lg:px-12 lg:py-16">
       <div className="mx-auto grid max-w-4xl gap-8 lg:grid-cols-12">
         <div className="lg:col-span-5">
           <span className="vt-mono-label text-vt-green">
             PHASE 2 · CITIZEN ACCOUNT
           </span>
-          <h1 className="mt-2 font-display text-[48px] uppercase leading-[0.94] tracking-[1px] text-vt-white sm:text-[60px]">
+          <h1 className="mt-2 font-display text-[38px] uppercase leading-[0.94] tracking-[1px] text-vt-white sm:text-[52px] lg:text-[60px]">
             REGISTER TO REPORT
           </h1>
-          <p className="mt-3 font-sans text-sm leading-relaxed text-vt-muted">
+          <p className="mt-3 font-sans text-base leading-relaxed text-vt-muted">
             Create a verified account once, save your default polling unit, and
             submit polling-unit results in seconds on election day.
           </p>
 
-          <div className="mt-6 rounded-tile bg-vt-flag p-5 text-vt-white">
-            <div className="flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[1.5px] text-vt-hover">
+          <div className="mt-6 rounded-tile bg-vt-flag p-5 text-white">
+            <div className="flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[1.5px] text-emerald-100">
               <Shield className="h-4 w-4" />
               <span>CITIZEN PRIVACY PROTECTION</span>
             </div>
-            <p className="mt-2 font-sans text-xs leading-relaxed text-vt-white/95">
+            <p className="mt-2 font-sans text-xs leading-relaxed text-white/95">
               Your name, email, phone number, and account ID are never shown on
               public polling-unit pages, public APIs, or downloadable evidence
               bundles.
@@ -72,7 +72,7 @@ export default function RegisterPage() {
           </div>
         </div>
 
-        <div className="rounded-feature border border-vt-white bg-vt-canvas p-6 lg:col-span-7 lg:p-8">
+        <div className="rounded-feature border border-vt-frame bg-white p-5 shadow-sm sm:p-6 lg:col-span-7 lg:p-8">
           <span className="vt-mono-label text-vt-green">
             FASTEST ONBOARDING
           </span>

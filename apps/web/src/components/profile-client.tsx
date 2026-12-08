@@ -138,51 +138,51 @@ export function ProfileClient({
         </div>
 
         {/* Saved Default Polling Unit Card */}
-        <div className="rounded-feature bg-vt-flag p-6 text-vt-white lg:col-span-5 lg:p-8">
+        <div className="rounded-feature bg-vt-flag p-5 text-white sm:p-6 lg:col-span-5 lg:p-8">
           <div className="flex items-center justify-between">
-            <span className="font-mono text-[11px] font-bold uppercase tracking-[1.6px] text-vt-hover">
+            <span className="font-mono text-[11px] font-bold uppercase tracking-[1.6px] text-emerald-100">
               SAVED DEFAULT POLLING UNIT
             </span>
-            <ShieldCheck className="h-5 w-5 text-vt-hover" />
+            <ShieldCheck className="h-5 w-5 text-emerald-100" />
           </div>
 
           {primarySaved ? (
             <div className="mt-3">
-              <span className="inline-block rounded-ledger bg-vt-white px-2.5 py-0.5 font-mono text-xs font-bold uppercase tracking-[1.5px] text-vt-black tabular-nums">
+              <span className="inline-block rounded-ledger bg-white px-2.5 py-0.5 font-mono text-xs font-bold uppercase tracking-[1.5px] text-[#111827] tabular-nums">
                 PU {primarySaved.pollingUnit.puCode}
               </span>
-              <p className="mt-3 font-mono text-[11px] uppercase tracking-[1.4px] text-vt-hover">
+              <p className="mt-3 font-mono text-[11px] uppercase tracking-[1.4px] text-emerald-100">
                 {primarySaved.pollingUnit.stateName} →{" "}
                 {primarySaved.pollingUnit.lgaName} →{" "}
                 {primarySaved.pollingUnit.wardName}
               </p>
-              <h3 className="mt-1 font-sans text-2xl font-bold leading-snug text-vt-white">
+              <h3 className="mt-1 font-sans text-2xl font-bold leading-snug text-white">
                 {primarySaved.pollingUnit.name}
               </h3>
-              <p className="mt-2 flex items-start gap-1.5 font-sans text-xs text-vt-white/90">
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-vt-hover" />
+              <p className="mt-2 flex items-start gap-1.5 font-sans text-xs text-white/95">
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-emerald-100" />
                 <span>{primarySaved.pollingUnit.addressDescription}</span>
               </p>
 
               <Link
                 href="/onboarding"
-                className="mt-6 inline-flex min-h-[42px] items-center justify-center rounded-feature bg-vt-white px-5 py-2 font-mono text-xs font-bold uppercase tracking-[1.5px] text-vt-black transition-colors hover:bg-vt-hover"
+                className="mt-6 inline-flex min-h-[44px] items-center justify-center rounded-feature bg-white px-5 py-2 font-mono text-xs font-bold uppercase tracking-[1.5px] text-[#111827] transition-colors hover:bg-emerald-50"
               >
                 CHANGE SAVED POLLING UNIT
               </Link>
             </div>
           ) : (
             <div className="mt-4">
-              <p className="font-sans text-base font-medium text-vt-white">
+              <p className="font-sans text-base font-medium text-white">
                 You have not selected a default polling unit yet.
               </p>
-              <p className="mt-2 font-sans text-xs leading-relaxed text-vt-white/85">
+              <p className="mt-2 font-sans text-xs leading-relaxed text-white/90">
                 Save your polling unit once so election-day reporting opens
                 ready to submit in one tap.
               </p>
               <Link
                 href="/onboarding"
-                className="mt-5 inline-flex min-h-[42px] items-center justify-center rounded-feature bg-vt-green px-5 py-2 font-mono text-xs font-bold uppercase tracking-[1.5px] text-vt-black"
+                className="mt-5 inline-flex min-h-[44px] items-center justify-center rounded-feature bg-white px-5 py-2 font-mono text-xs font-bold uppercase tracking-[1.5px] text-[#111827] transition-colors hover:bg-emerald-50"
               >
                 SELECT DEFAULT POLLING UNIT
               </Link>

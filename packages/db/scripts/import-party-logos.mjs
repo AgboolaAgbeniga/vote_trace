@@ -13,6 +13,7 @@
  * Usage:
  *   node packages/db/scripts/import-party-logos.mjs
  *   node packages/db/scripts/import-party-logos.mjs --apply
+ *   node packages/db/scripts/import-party-logos.mjs --skip-fetch --apply
  */
 import crypto from "node:crypto";
 import fs from "node:fs";
@@ -134,13 +135,29 @@ async function applyToSupabase(entries) {
   let updated = 0;
   for (const entry of entries) {
     const url = `${supabaseUrl.replace(/\/$/, "")}/rest/v1/political_parties?acronym=eq.${encodeURIComponent(entry.acronym)}`;
-    const res = await fetch(url, {
-      method: "PATCH",
-      headers,
-      body: JSON.stringify({ logo_url: entry.publicPath }),
-    });
-    if (!res.ok) {
-      throw new Error(`Failed updating ${entry.acronym}: ${await res.text()}`);
+    let lastErr = null;
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      try {
+        const res = await fetch(url, {
+          method: "PATCH",
+          headers,
+          body: JSON.stringify({ logo_url: entry.publicPath }),
+          signal: AbortSignal.timeout(25000),
+        });
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}: ${await res.text()}`);
+        }
+        lastErr = null;
+        break;
+      } catch (err) {
+        lastErr = err;
+        if (attempt < 3) {
+          await new Promise((r) => setTimeout(r, attempt * 1500));
+        }
+      }
+    }
+    if (lastErr) {
+      throw new Error(`Failed updating ${entry.acronym} after 3 attempts: ${lastErr.message}`);
     }
     updated += 1;
   }
@@ -149,7 +166,20 @@ async function applyToSupabase(entries) {
 
 async function main() {
   const applyMode = process.argv.includes("--apply");
+  const skipFetch = process.argv.includes("--skip-fetch");
   fs.mkdirSync(OUT_DIR, { recursive: true });
+
+  const manifestPath = path.join(OUT_DIR, "manifest.json");
+  if (skipFetch && fs.existsSync(manifestPath)) {
+    const existing = JSON.parse(fs.readFileSync(manifestPath, "utf-8"));
+    console.log(
+      `[SKIP-FETCH] Loaded ${existing.parties.length} logos from apps/web/public/parties/manifest.json`
+    );
+    if (applyMode) {
+      await applyToSupabase(existing.parties);
+    }
+    return;
+  }
 
   console.log(`Fetching official INEC political parties page: ${INEC_PARTIES_URL}`);
   const res = await fetch(INEC_PARTIES_URL, {
@@ -213,7 +243,6 @@ async function main() {
     });
   }
 
-  const manifestPath = path.join(OUT_DIR, "manifest.json");
   fs.writeFileSync(
     manifestPath,
     JSON.stringify(

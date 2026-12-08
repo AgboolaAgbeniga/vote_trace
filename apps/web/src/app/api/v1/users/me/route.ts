@@ -1,9 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { authRepo } from "@/lib/auth-repo";
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   const citizen = await authRepo.getCurrentCitizen();
   if (!citizen) {
+    if (request.nextUrl.searchParams.get("optional") === "1") {
+      return NextResponse.json({
+        meta: { authenticated: false, authMode: authRepo.getMode() },
+        data: null,
+      });
+    }
     return NextResponse.json(
       { error: "Authentication required." },
       { status: 401 }
@@ -11,7 +17,7 @@ export async function GET() {
   }
   const submissions = await authRepo.getMySubmissions();
   return NextResponse.json({
-    meta: { authMode: authRepo.getMode() },
+    meta: { authenticated: true, authMode: authRepo.getMode() },
     data: { ...citizen, submissions },
   });
 }

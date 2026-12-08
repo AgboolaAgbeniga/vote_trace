@@ -87,7 +87,7 @@ export function SiteHeader() {
 
   useEffect(() => {
     let cancelled = false;
-    fetch("/api/v1/users/me")
+    fetch("/api/v1/users/me?optional=1")
       .then((r) => (r.ok ? r.json() : null))
       .then((json) => {
         if (cancelled) return;

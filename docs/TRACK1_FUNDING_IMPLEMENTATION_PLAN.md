@@ -77,30 +77,192 @@ Your local `main` branch holds the live 5-language UN SDG Alignment section (`c4
    - `https://votetrace.ng/integrity` (SHA-256 / Merkle offline verification panel)
    - `https://votetrace.ng/contact` (Intake portal connected to Brevo Inbox)
 
-### Step 0.2: Create a GitHub Organization (Required by Open Source Collective)
-Currently, your repository lives under a personal GitHub user account (`https://github.com/AgboolaAgbeniga/vote_trace`) and has **no `LICENSE` file**. **Open Source Collective explicitly rejects applications from personal repositories and repositories without an OSI-approved license.**
+### Step 0.2: Create the GitHub Organization & Execute Option A or Option B
 
-1. Sign in to GitHub and navigate to `Settings` -> `Organizations` -> `New organization` (Choose **Free**, `$0/month`).
-2. Set the Organization name to `votetrace-ng` (or `votetrace-nigeria` if taken) and contact email to `admin@votetrace.ng`.
-3. Select **My personal account** or **A business or institution** as appropriate; name the organization owner as yourself plus at least one trusted technical reviewer/advisor if available.
-4. Decide your open-source scope before publishing to the new GitHub Organization:
-   - **Option A (Full Platform Open Source, Recommended for Mozilla & OTF):** Mirror or transfer the complete `vote_trace` monorepo into `github.com/votetrace-ng/vote-trace` under **Apache-2.0**. Keeps all `.env*` secrets strictly excluded via `.gitignore` and Dokploy environment variables.
-   - **Option B (Core Verifier Package Open Source):** Create a dedicated public repository `github.com/votetrace-ng/votetrace-verifier` under **Apache-2.0** containing the core cryptographic and electoral verification engine (`packages/shared`, offline bundle verifier spec, RFC 6962 Merkle proofs, FreeTSA RFC 3161 verifier, and NDPA schema docs), while keeping operational infrastructure configs private.
+Currently, your repository lives under a personal GitHub account (`https://github.com/AgboolaAgbeniga/vote_trace`) and has **no `LICENSE` file**. **Open Source Collective (OSC) explicitly rejects applications from personal repositories and unlicensed repositories**, and Mozilla Foundation / OTF reviewers inspect organization governance, contributor hygiene, and commit provenance during technical due diligence.
 
-### Step 0.3: Add Mandatory Open-Source Governance Files & Audit Secrets
-Before sending any Phase 1 to Phase 5 links, ensure your public repository root contains these 5 standard files (zero em-dashes):
+#### Step 0.2.1: Create Free GitHub Organization (`votetrace-ng`) Click-by-Click
+1. Sign in to GitHub (`https://github.com/settings/organizations`) -> click **New organization** -> select **Create a free organization** (**USD 0/month**).
+2. Set **Organization account name** to `votetrace-ng` (fallback: `votetrace-nigeria` if taken) and **Contact email** to `admin@votetrace.ng`.
+3. Under *This organization belongs to*, select **My personal account** (while your CAC NGO registration is pending; you can transfer ownership to your legal NGO later).
+4. Configure Organization Profile (`Organization Settings -> Profile`):
+   - **Organization display name:** `VoteTrace Nigeria`
+   - **URL:** `https://votetrace.ng`
+   - **Location:** `Nigeria`
+   - **Verified Domain (`Settings -> Verified & approved domains -> Add a domain -> votetrace.ng`):** Add the GitHub TXT DNS record in Cloudflare DNS to earn the green **Verified** badge on your organization profile (strong trust signal for Mozilla, OTF, and OSC reviewers).
+5. Security Hardening (`Organization Settings -> Authentication security`):
+   - Enable **Require two-factor authentication (2FA)** for all organization members.
+   - *(Recommended for OSC)* Under **People -> Invite member**, add at least one trusted technical reviewer or civic-tech advisor so governance reflects shared continuity rather than a single personal account.
 
-1. **`LICENSE`:** OSI-approved **Apache License 2.0** (recommended over MIT for OTF and Mozilla because Apache-2.0 includes an explicit patent grant and contributor license terms) or **MIT**.
-2. **`README.md`:** Architecture overview, live links (`https://votetrace.ng`), UN SDG 16/10/17/9/5 alignment, local setup instructions (`pnpm install`, `pnpm typecheck`, `pnpm test`), security disclosure contact (`admin@votetrace.ng`), and strict non-partisan charter.
-3. **`GOVERNANCE.md`:** Non-partisan charter (never projects winners, preserves minority/conflicting reports, enforces `POLITICAL_PARTY` conflict-of-interest checks), maintainer consensus model, and NDPA 2023 privacy rules.
-4. **`CONTRIBUTING.md`:** Pull request workflow, **Conventional Commits v1.0.0** standard, `pnpm hooks:install` setup, and test suite requirements (`pnpm typecheck && pnpm test`).
-5. **`CODE_OF_CONDUCT.md`:** Contributor Covenant v2.1 adapted with civic-integrity reporting contact (`admin@votetrace.ng`).
-6. **Pre-Publish Secret Hygiene Audit:**
+#### Step 0.2.2: Decision Matrix: Option A vs Option B
+
+| Evaluation Criterion | Option A: Full Platform Open Source (`votetrace-ng/vote_trace`) | Option B: Core Verifier Only (`votetrace-ng/votetrace-verifier`) |
+| :--- | :--- | :--- |
+| **Mozilla Fellowship Fit** | **Best** (reviewers inspect full PWA, 5-language UI, schema & integrity end-to-end) | **Good** (focused specifically on cryptographic audit library) |
+| **OTF Internet Freedom Fund Fit** | **Best** (proves full client-side EXIF stripping, 90-day GPS purge, and 2G queue) | **Strong** (reviewers can still audit core threat-model & crypto proofs) |
+| **Open Source Collective Approval Odds** | **Highest** (long active commit history + live deployed monorepo) | **High** (requires clean initial commits + ported test suite) |
+| **Setup Effort** | **~15 minutes** (direct transfer or second public mirror remote) | **~45 to 60 minutes** (extract module + standalone tests) |
+| **Dokploy Auto-Deploy Impact** | **Path A1 Transfer:** Re-link GitHub App to Org. **Path A2 Mirror:** Zero impact. | **Zero impact** (main monorepo stays private on Dokploy) |
+| **Secrets & Production Data** | **100% Private:** All `.env*` secrets, Dokploy env vars, Postgres data, Brevo/Supabase/Cloudflare keys stay strictly outside git. | **100% Private:** Deployment configs and app code remain private; only shared verifier modules are public. |
+
+#### Step 0.2.3: Option A Detailed Playbook (Full Platform Open Source, Recommended)
+Choose **Path A1 (Direct Transfer)** if you want one canonical public repository, or **Path A2 (Public Mirror)** if you want zero changes to your existing Dokploy pipeline.
+
+##### Path A1: Direct Transfer Existing Repo (`AgboolaAgbeniga/vote_trace` -> `votetrace-ng/vote_trace`)
+1. **Prerequisite Gate:** Complete **Step 0.3 (Secret Hygiene Audit + 5 Governance Files)** FIRST while the repository is still under your private/personal workspace.
+2. On GitHub, open `https://github.com/AgboolaAgbeniga/vote_trace/settings` -> scroll to **Danger Zone** -> click **Transfer ownership**.
+3. Enter the new owner `votetrace-ng` (and type `AgboolaAgbeniga/vote_trace` to confirm). GitHub preserves 100% of commit history, branches, and redirects old clone links automatically.
+4. Update your local git `origin` URL in Git Bash or PowerShell:
    ```bash
-   git ls-files | Select-String "\.env"
-   git log --all --full-history -- "apps/web/.env.local" ".env"
+   git remote set-url origin https://github.com/votetrace-ng/vote_trace.git
+   git remote -v
    ```
-   Confirm **zero** secret or `.env.local` files have ever been committed before making any repository public under the new GitHub Organization.
+5. **CRITICAL Dokploy Re-Link Check (Prevent Deploy Breakage):**
+   - In GitHub (`Settings -> Applications -> Installed GitHub Apps -> Dokploy` or **Configure** on `votetrace-ng`): grant Dokploy repository access to `votetrace-ng/vote_trace`.
+   - In your **Dokploy Dashboard**: open application `votetraceinfra-votetraceweb-z0aemn` -> `General -> Provider -> GitHub` -> update Owner from `AgboolaAgbeniga` to `votetrace-ng`, select `vote_trace` and branch `main`, click **Save**, and trigger a test deployment to verify auto-deploy works.
+6. Only AFTER Steps 1 to 5 succeed and Step 0.3 confirms zero leaked secrets, open `Settings -> Danger Zone -> Change repository visibility -> Make public`.
+7. Add branch protection on `main` (`Settings -> Branches -> Add branch protection rule`): match `main`, disable force pushes, and require pull request reviews for external contributors.
+
+##### Path A2: Clean Public Mirror (`votetrace-ng/vote-trace`) With Zero Dokploy Changes
+1. Complete **Step 0.3 (Secret Hygiene Audit + 5 Governance Files)** on local `main`.
+2. In your new `votetrace-ng` GitHub Organization, create a new **Public** repository named `vote-trace` (do **not** initialize with README or `.gitignore`).
+3. Add a second git remote named `public` and push `main`:
+   ```bash
+   git remote add public https://github.com/votetrace-ng/vote-trace.git
+   git push -u public main
+   ```
+4. Dokploy remains wired to `origin` (`AgboolaAgbeniga/vote_trace`) with zero disruption. Whenever deploying new releases, push to both remotes:
+   ```bash
+   git push origin main && git push public main
+   ```
+
+#### Step 0.2.4: Option B Detailed Playbook (Core Verifier Standalone Public Repo)
+Use this path only if you decide to keep `apps/web` private and publish the open verification engine under `https://github.com/votetrace-ng/votetrace-verifier`:
+1. In the `votetrace-ng` GitHub Organization, create an empty **Public** repository named `votetrace-verifier` (no auto-generated files).
+2. Create a clean sibling directory outside `vote_trace`:
+   ```bash
+   cd ..
+   mkdir votetrace-verifier
+   cd votetrace-verifier
+   git init -b main
+   ```
+3. Copy ONLY the core verification, governance, and 5-language localization modules from `vote_trace`:
+   - `packages/shared/src/merkle-integrity.ts` (client SHA-256 helpers, RFC 6962 Merkle roots, FreeTSA RFC 3161 DER helpers)
+   - `packages/shared/src/verification-rules.ts` (Electoral Act arithmetic & multi-witness consensus checks)
+   - `packages/shared/src/reconciliation-engine.ts` (citizen vs INEC collation delta rules)
+   - `packages/shared/src/governance.ts` (non-partisan & conflict-of-interest types)
+   - `packages/shared/src/i18n.ts` and `packages/shared/src/i18n/` (5-language pure-orthography dictionary)
+   - `docs/SECURITY_NDPA_AUDIT_CHECKLIST.md`
+4. Add standalone package manifests:
+   - `package.json`: set `"name": "@votetrace/verifier"`, `"license": "Apache-2.0"`, `"private": false`, `"type": "module"`, and `"scripts": { "typecheck": "tsc --noEmit", "test": "node --test tests/*.test.mjs" }`.
+   - `tsconfig.json`: configure strict TypeScript checking matching `packages/shared/tsconfig.json`.
+   - `tests/`: port the cryptographic, Merkle proof, reconciliation, and 5-language orthography unit tests from `apps/web/tests/`.
+5. Add the 5 mandatory governance files (`LICENSE`, `README.md`, `GOVERNANCE.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`) plus `SECURITY.md` from Step 0.3.
+6. Verify locally (`pnpm install && pnpm typecheck && pnpm test`), commit, and push:
+   ```bash
+   git remote add origin https://github.com/votetrace-ng/votetrace-verifier.git
+   git push -u origin main
+   ```
+7. **Ongoing Maintenance Rule:** Sync `packages/shared` changes into `votetrace-verifier` after every verification-engine update so external auditors always see current code.
+
+---
+
+### Step 0.3: Pre-Publish Secret Hygiene Audit & 5 Mandatory Open-Source Governance Files
+
+#### Step 0.3.1: Complete Pre-Publish Secret Hygiene Audit (Run Before Making Any Repo Public)
+Run every check below before switching any repository visibility to **Public**:
+
+1. **Verify Tracked Environment Files (Only `.env.example` Is Allowed):**
+   - **Git Bash:** `git ls-files | grep -E "\.env|secret|private|\.pem|\.key"`
+   - **Windows PowerShell:** `git ls-files | Select-String -Pattern "\.env|secret|private|\.pem|\.key"`
+   - Confirm NO `.env`, `.env.local`, or `.pem`/`.key` certificate files appear in output.
+2. **Verify Entire Git History Never Committed `.env` or `.env.local` (Output Must Be Empty):**
+   ```bash
+   git log --all --full-history --oneline -- "apps/web/.env.local" ".env" ".env.local" "apps/web/.env"
+   ```
+3. **Scan All Tracked Files for Accidental Hardcoded Credential Patterns:**
+   - **Git Bash:** `git grep -n -E "(xkeysib-|eyJhbGciOiJIUzI1Ni|AKIA[0-9A-Z]{16}|BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY)" -- ":!*.test.mjs" ":!docs/*"`
+   - **Windows PowerShell:** `git grep -n -E "(xkeysib-|eyJhbGciOiJIUzI1Ni|AKIA[0-9A-Z]{16}|BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY)" -- ":!*.test.mjs" ":!docs/*"; Write-Output "ExitCode=$LASTEXITCODE"`
+   - Exit code `1` (zero matches) confirms no live Brevo API keys, JWTs, AWS access keys, or PEM private keys exist in tracked files.
+4. **Scan Historical Diffs Across All Past Commits:**
+   ```bash
+   git log -S "xkeysib-" --oneline
+   git log -S "eyJhbGciOiJIUzI1Ni" --oneline
+   ```
+   Both commands must return empty output.
+5. **Inspect `.gitignore` and `.env.example` Manually:**
+   - Confirm `.gitignore` includes `.env`, `.env.*`, `!.env.example`, `.local-dev-store.json`, `.local-evidence-vault/`, and `/data/`.
+   - Open `.env.example` and verify every value is an empty string or placeholder (zero real keys, URLs, or passwords).
+6. **Verified Audit Baseline (Observed December 8, 2026 on `vote_trace`):**
+   - Live audit executed on `main` confirmed: ONLY `.env.example` is tracked (plus legitimate source/SQL modules `private-security-crypto.ts` and `0008_private_location_rpc.sql`), `.env` history is 100% empty, and `git grep` returned exit code `1` (zero hardcoded secret patterns).
+7. **Emergency Remediation Rule:**
+   - If any live key is EVER found in commit history, do **NOT** just delete it in a new commit (git history preserves old commits publicly). **Rotate the exposed key immediately** (Brevo, Supabase, Cloudflare, Google OAuth), then scrub git history using `git filter-repo` before making the repository public.
+
+#### Step 0.3.2: File-by-File Creation Guide for the 5 Mandatory Governance Files (+ Bonus `SECURITY.md`)
+
+Place these files cleanly at your public repository root (enforce **zero em-dashes** in every file):
+
+1. **`LICENSE` (Root) + Root `package.json` `"license"` Field:**
+   - **Standard:** Official OSI-approved **Apache License, Version 2.0** (`SPDX-License-Identifier: Apache-2.0`), verbatim text from `https://www.apache.org/licenses/LICENSE-2.0.txt`, with Appendix copyright notice: `Copyright 2026 VoteTrace Nigeria Contributors`.
+   - **Why Apache-2.0 Over MIT:** Includes an explicit patent license grant (preferred by OTF and Mozilla reviewers) and prevents downstream clones from misusing `VoteTrace Nigeria` trademarks. (If you prefer simpler permissive terms, use `MIT` consistently across `LICENSE` and `package.json`.)
+   - **Additional Step:** Set `"license": "Apache-2.0"` inside root `package.json`.
+
+2. **`README.md` (Root) Required Structure (9 Sections):**
+   1. **Header & Charter Banner:** Project title, license (`Apache-2.0`), language coverage (`English, Hausa, Yoruba, Igbo, Nigerian Pidgin`), test count (`62 passing`), and a 2-line Non-Partisan Charter statement.
+   2. **Live Production Links:** `https://votetrace.ng`, `/#sdg-alignment`, `/partners`, `/integrity`, and `/api/v1/states`.
+   3. **UN SDG Impact Alignment Table:** Exact mapping to **SDG 16** (16.1, 16.5, 16.6, 16.7, 16.10), **SDG 10** (10.2), **SDG 17** (17.16, 17.17), **SDG 9** (9.c), and **SDG 5** (5.5).
+   4. **Zero-AI Cryptographic Architecture:** Concise explanation of client-side SHA-256 sealing, hourly RFC 6962 Merkle trees, FreeTSA RFC 3161 timestamps, off-account KV checkpoints, DCT pHash deduplication, and Evidence Act Section 84 offline bundles.
+   5. **Monorepo Directory Map:** Explain `apps/web`, `packages/shared`, `packages/db`, and `docs/`.
+   6. **Local Quickstart:** Exact commands (`pnpm install`, copy `.env.example` to `apps/web/.env.local`, `pnpm typecheck`, `pnpm test`, `pnpm dev`).
+   7. **Public REST Endpoints Summary:** Open `/api/v1` endpoints (`states`, `lgas`, `wards`, `polling-units/search`, `parties`, `elections`).
+   8. **Security & Disclosure:** Direct link to `SECURITY.md` and `admin@votetrace.ng`.
+   9. **License & INEC Non-Affiliation Notice:** State clearly that VoteTrace Nigeria is independent and not affiliated with INEC.
+
+3. **`GOVERNANCE.md` (Root) Required Structure (6 Sections):**
+   1. **Non-Partisan Civic Charter:** Never declares or projects election winners; never overwrites citizen-submitted figures during blind review; never deletes conflicting or minority reports; guarantees equal portal/API access across all 22 registered INEC parties.
+   2. **Zero-AI & Evidence Immutability Policy:** Evidence verification is strictly deterministic and human-reviewed without generative AI fabrication.
+   3. **Conflict-of-Interest Separation:** Document database-enforced `POLITICAL_PARTY` separation triggers (`POLITICAL_PARTY` partner organizations cannot elevate to platform moderation roles or export privileged moderation data).
+   4. **Maintainer Roles & Decision Model:** Define `Founder / Lead Maintainer`, `Core Technical Maintainers`, `Security & Privacy Auditors`, and consensus rules for accepting PRs and promoting new maintainers.
+   5. **NDPA 2023 Privacy & Data Retention Guarantees:** Zero-PII public exports, EXIF metadata stripping before public storage, 90-day encrypted GPS retention cap, and formal Legal Hold controls (`docs/SECURITY_NDPA_AUDIT_CHECKLIST.md`).
+   6. **Charter Amendment Process:** Require public proposal, review window, and transparent commit log for any governance update.
+
+4. **`CONTRIBUTING.md` (Root) Required Structure (7 Sections):**
+   1. **Ways to Contribute:** Code fixes, 5-language pure-orthography localization updates (`en`, `ha`, `yo`, `ig`, `pcm`), cryptographic test vectors, accessibility improvements, and bug reports.
+   2. **Local Environment & Git Hooks Setup:** Instructions for `pnpm install` and `pnpm hooks:install` (activates `.githooks/commit-msg`).
+   3. **Conventional Commits v1.0.0 Standard:** Allowed types (`feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`), lowercase imperative subject `<= 72` chars, no trailing period, and zero em-dashes.
+   4. **Strict Code & Copy Rules:**
+      - **Real Data Only:** Never introduce sample, mock, or placeholder electoral data in runtime code or seeds.
+      - **Zero Em-Dashes:** Never use em-dashes in UI copy, labels, error messages, or documentation.
+      - **5-Language Key Parity:** Any UI string added to `packages/shared/src/i18n/` must be populated across all 5 locales with proper Unicode NFC diacritics.
+   5. **Mandatory Pre-PR Verification:** Require `pnpm typecheck` and `pnpm test` passing with zero errors or skipped tests.
+   6. **Pull Request Checklist:** Scope, screenshots for UI updates, security/NDPA review for auth/storage changes.
+   7. **Contributor License Notice:** Contributions are submitted under the repository's `Apache-2.0` license (GitHub inbound=outbound policy).
+
+5. **`CODE_OF_CONDUCT.md` (Root) Required Structure:**
+   - Adopt the standard **Contributor Covenant v2.1** (`https://www.contributor-covenant.org/version/2/1/code_of_conduct/`).
+   - Append a concise **Civic Integrity Addendum**: zero tolerance for partisan campaigning inside repository discussions, harassment/doxxing of polling-unit citizen witnesses, or submitting fabricated electoral records in issues/PRs.
+   - Specify enforcement email: `admin@votetrace.ng` with a **48-hour acknowledgement SLA**.
+
+6. **`SECURITY.md` (Bonus File Recommended for Mozilla, OTF & GitHub Community Score):**
+   - Supported scope (`https://votetrace.ng`, `https://api.votetrace.ng`, `packages/shared` cryptographic code).
+   - Private vulnerability reporting contact: `admin@votetrace.ng` (request encrypted details and never disclose unpatched issues publicly).
+   - Response SLA (**48-hour acknowledgement**, **7-day triage assessment**) and **good-faith safe harbor** commitment for researchers.
+   - Cross-reference `docs/SECURITY_NDPA_AUDIT_CHECKLIST.md`.
+
+#### Step 0.3.3: Commit, Push & Verify GitHub Community Standards (100% Green Gate)
+1. Confirm zero em-dashes across every new root Markdown file (`LICENSE`, `README.md`, `GOVERNANCE.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`).
+2. Run full verification:
+   ```bash
+   pnpm.cmd typecheck
+   pnpm.cmd test
+   ```
+3. Stage and commit cleanly on `main`:
+   ```bash
+   git add LICENSE README.md GOVERNANCE.md CONTRIBUTING.md CODE_OF_CONDUCT.md SECURITY.md package.json
+   git commit -m "docs(oss): add apache-2.0 license and open-source governance suite"
+   ```
+4. Push to your GitHub Organization repo (`votetrace-ng`) and set the GitHub repository **About** sidebar (Description + `https://votetrace.ng` + topic tags: `elections`, `nigeria`, `civic-tech`, `cryptography`, `merkle-tree`, `sdg-16`, `open-data`, `nextjs`).
+5. Open **`Insights -> Community Standards`** (`https://github.com/votetrace-ng/<repo>/community`) and confirm **all checkboxes are green** (Description, README, Code of Conduct, Contributing, License, Security policy) BEFORE submitting Phase 1 (Mozilla LOI) and Phase 5 (Open Source Collective).
 
 ---
 

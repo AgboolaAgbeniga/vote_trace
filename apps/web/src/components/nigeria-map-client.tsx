@@ -12,6 +12,7 @@ import type {
 import { NIGERIA_STATE_CENTROIDS } from "@/data/nigeria-states-centroids";
 import { NIGERIA_STATES_GEOJSON } from "@/data/nigeria-states-geojson";
 import { StatusPill } from "@/components/status-pill";
+import { useLocale } from "@/lib/locale-context";
 import { ArrowRight } from "lucide-react";
 
 const DEFAULT_RASTER_STYLE: maplibregl.StyleSpecification = {
@@ -50,6 +51,7 @@ interface NigeriaMapClientProps {
 }
 
 export function NigeriaMapClient({ overview }: NigeriaMapClientProps) {
+  const { t } = useLocale();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const [selectedState, setSelectedState] =
@@ -264,7 +266,7 @@ export function NigeriaMapClient({ overview }: NigeriaMapClientProps) {
               onClick={() => setShowPolygons((v) => !v)}
               className="min-h-[36px] rounded-full border border-vt-frame bg-white/95 px-3 py-1.5 font-mono text-[10px] font-bold uppercase tracking-[1.2px] text-vt-white shadow-sm transition hover:border-vt-green hover:text-vt-green"
             >
-              {showPolygons ? "Choropleth + Markers" : "Markers Only"}
+              {showPolygons ? t.mapToggleBoth : t.mapToggleMarkers}
             </button>
             {hoveredState ? (
               <div className="rounded-full border border-vt-green/50 bg-white/95 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[1.2px] text-vt-white shadow-sm">

@@ -1,6 +1,7 @@
 import { electoralRepo } from "@/lib/electoral-repo";
 import { StatusPill } from "@/components/status-pill";
 import { InecAttributionBanner } from "@/components/inec-attribution-banner";
+import { TranslatedPageHeader } from "@/components/translated-page-header";
 import { buildPageMetadata } from "@/lib/seo";
 
 export const metadata = buildPageMetadata({
@@ -20,20 +21,11 @@ export default async function PartiesPage() {
 
   return (
     <div className="mx-auto max-w-[1280px] px-4 py-10 sm:px-6 lg:px-12 lg:py-12">
-      <div className="border-b border-vt-frame pb-8">
-        <span className="vt-mono-label text-vt-green">
-          MODULE A.1 · NON-PARTISAN PARTY REGISTER
-        </span>
-        <h1 className="mt-2 font-display text-[36px] uppercase leading-[0.94] tracking-[1px] text-vt-white sm:text-[54px] lg:text-[68px]">
-          REGISTERED POLITICAL PARTIES ({parties.length})
-        </h1>
-        <p className="mt-3 max-w-3xl font-sans text-base leading-relaxed text-vt-muted">
-          Official directory of political parties recognized by the Independent
-          National Electoral Commission (INEC). Per VoteTrace neutrality rules,
-          every party is rendered with identical monochrome/national-green
-          framing and zero partisan color bias.
-        </p>
-      </div>
+      <TranslatedPageHeader
+        eyebrowKey="partiesEyebrow"
+        titleKey="partiesTitle"
+        titleSuffix={`(${parties.length})`}
+      />
 
       <div className="mt-6">
         <InecAttributionBanner

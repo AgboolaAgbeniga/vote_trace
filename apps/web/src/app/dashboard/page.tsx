@@ -3,6 +3,7 @@ import { electoralRepo } from "@/lib/electoral-repo";
 import { resultsRepo } from "@/lib/results-repo";
 import { InecAttributionBanner } from "@/components/inec-attribution-banner";
 import { DashboardClient } from "@/components/dashboard-client";
+import { TranslatedPageHeader } from "@/components/translated-page-header";
 import { buildPageMetadata } from "@/lib/seo";
 
 export const metadata = buildPageMetadata({
@@ -33,19 +34,11 @@ export default async function DashboardPage({
 
   return (
     <div className="mx-auto max-w-[1280px] px-4 sm:px-6 py-10 lg:px-12">
-      <div className="border-b border-vt-slate pb-6">
-        <span className="vt-mono-label text-vt-green">
-          PHASE 5 · NATIONAL TRANSPARENCY LEDGER
-        </span>
-        <h1 className="mt-2 font-display text-[34px] uppercase leading-[0.94] tracking-[1px] text-vt-white sm:text-[50px] lg:text-[64px]">
-          PUBLIC ELECTION DASHBOARD
-        </h1>
-        <p className="mt-2 max-w-3xl font-sans text-sm leading-relaxed text-vt-muted">
-          Live nationwide polling-unit reporting coverage across Nigeria&apos;s
-          36 States + FCT, 774 LGAs, 8,809 Wards, and 176,846 Polling Units.
-          Citizen-reported records are displayed separately from official INEC
-          publications. VoteTrace never projects or declares winners.
-        </p>
+      <TranslatedPageHeader
+        eyebrowKey="dashboardEyebrow"
+        titleKey="dashboardTitle"
+        descriptionKey="dashboardDesc"
+      >
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <Link href="/assistant" className="vt-btn-outline">
             OPEN GROUNDED ANALYTICS &amp; ASSISTANT
@@ -60,7 +53,7 @@ export default async function DashboardPage({
             compact
           />
         </div>
-      </div>
+      </TranslatedPageHeader>
 
       <div className="mt-8">
         <DashboardClient

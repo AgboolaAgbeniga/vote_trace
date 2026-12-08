@@ -5,8 +5,10 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { AlertCircle, Shield } from "lucide-react";
 import { GoogleOAuthButton } from "@/components/google-oauth-button";
+import { useLocale } from "@/lib/locale-context";
 
 export default function RegisterPage() {
+  const { t } = useLocale();
   const router = useRouter();
   const [displayName, setDisplayName] = useState("");
   const [email, setEmail] = useState("");
@@ -49,25 +51,22 @@ export default function RegisterPage() {
       <div className="mx-auto grid max-w-4xl gap-8 lg:grid-cols-12">
         <div className="lg:col-span-5">
           <span className="vt-mono-label text-vt-green">
-            PHASE 2 · CITIZEN ACCOUNT
+            {t.registerEyebrow}
           </span>
           <h1 className="mt-2 font-display text-[38px] uppercase leading-[0.94] tracking-[1px] text-vt-white sm:text-[52px] lg:text-[60px]">
-            REGISTER TO REPORT
+            {t.registerTitle}
           </h1>
           <p className="mt-3 font-sans text-base leading-relaxed text-vt-muted">
-            Create a verified account once, save your default polling unit, and
-            submit polling-unit results in seconds on election day.
+            {t.registerDesc}
           </p>
 
           <div className="mt-6 rounded-tile bg-vt-flag p-5 text-white">
             <div className="flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[1.5px] text-emerald-100">
               <Shield className="h-4 w-4" />
-              <span>CITIZEN PRIVACY PROTECTION</span>
+              <span>{t.registerPrivacyTitle}</span>
             </div>
             <p className="mt-2 font-sans text-xs leading-relaxed text-white/95">
-              Your name, email, phone number, and account ID are never shown on
-              public polling-unit pages, public APIs, or downloadable evidence
-              bundles.
+              {t.registerPrivacyDesc}
             </p>
           </div>
         </div>

@@ -9,6 +9,7 @@ import type {
   StateBreakdownResult,
 } from "@/lib/results-repo";
 import { StatusPill } from "@/components/status-pill";
+import { useLocale } from "@/lib/locale-context";
 import { ArrowRight, ChevronRight, Map as MapIcon } from "lucide-react";
 
 interface DashboardClientProps {
@@ -22,6 +23,7 @@ export function DashboardClient({
   elections,
   initialStateId,
 }: DashboardClientProps) {
+  const { t } = useLocale();
   const [overview, setOverview] =
     useState<NationalOverviewResult>(initialOverview);
   const [selectedElectionId, setSelectedElectionId] = useState<string>(
@@ -113,7 +115,7 @@ export function DashboardClient({
             htmlFor="dash-election"
             className="vt-mono-label mb-1.5 block text-vt-secondary"
           >
-            FILTER BY LIVE 2027 ELECTION
+            {t.dashboardFilterLabel}
           </label>
           <select
             id="dash-election"
@@ -121,7 +123,7 @@ export function DashboardClient({
             onChange={(e) => handleElectionChange(e.target.value)}
             className="vt-input w-full"
           >
-            <option value="">All 2027 Elections Combined</option>
+            <option value="">{t.dashboardAllElections}</option>
             {elections.map((e) => (
               <option key={e.id} value={e.id}>
                 [{e.category}] {e.title}
@@ -135,14 +137,14 @@ export function DashboardClient({
           className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-vt-green px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-[1.4px] text-white transition hover:bg-vt-rail sm:w-auto"
         >
           <MapIcon className="h-4 w-4" />
-          <span>OPEN INTERACTIVE MAP</span>
+          <span>{t.dashboardOpenMap}</span>
         </Link>
       </div>
 
       {/* National KPIs */}
       <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5">
         <div className="rounded-tile border border-vt-frame bg-white p-5 shadow-sm">
-          <p className="vt-mono-label text-vt-secondary">NATIONAL POLLING UNITS</p>
+          <p className="vt-mono-label text-vt-secondary">{t.dashboardKpiPus}</p>
           <p className="mt-2 font-display text-4xl text-vt-white tabular-nums">
             {overview.totalPollingUnits.toLocaleString()}
           </p>
@@ -151,7 +153,7 @@ export function DashboardClient({
           </p>
         </div>
         <div className="rounded-tile border border-vt-green bg-vt-canvas p-5">
-          <p className="vt-mono-label text-vt-green">REPORTING COVERAGE</p>
+          <p className="vt-mono-label text-vt-green">{t.dashboardKpiCoverage}</p>
           <p className="mt-2 font-display text-4xl text-vt-green tabular-nums">
             {overview.reportingPollingUnits.toLocaleString()}
           </p>
@@ -353,7 +355,7 @@ export function DashboardClient({
         <div className="rounded-feature border border-vt-frame bg-white p-4 shadow-sm sm:p-6 lg:col-span-7">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="vt-mono-label text-vt-green">
-              STATE-BY-STATE COVERAGE (36 STATES + FCT)
+              {t.dashboardStateTableTitle}
             </h2>
             {loadingOverview && (
               <span className="font-mono text-[11px] text-vt-amber">
@@ -400,7 +402,7 @@ export function DashboardClient({
         {/* Live Evidence Stream (Strictly Real Confirmed Submissions) */}
         <div className="rounded-feature border border-vt-white bg-vt-canvas p-6 lg:col-span-5">
           <h2 className="vt-mono-label text-vt-green">
-            LIVE CONFIRMED EVIDENCE STREAM ({overview.recentEvidence.length})
+            {t.dashboardEvidenceStreamTitle} ({overview.recentEvidence.length})
           </h2>
           {overview.recentEvidence.length === 0 ? (
             <div className="mt-4 rounded-tile border border-dashed border-vt-frame p-6 text-center">

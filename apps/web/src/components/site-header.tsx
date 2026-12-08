@@ -204,7 +204,7 @@ export function SiteHeader() {
                   className="absolute left-0 top-full mt-2 w-[340px] rounded-tile border border-vt-frame bg-white p-3 shadow-xl"
                 >
                   <div className="px-2.5 pb-1.5 pt-1 font-mono text-[10px] font-bold uppercase tracking-[1.5px] text-vt-secondary">
-                    CIVIC TOOLS & VERIFICATION
+                    {t.menuCivicTools}
                   </div>
                   <div className="space-y-1">
                     {EXPLORE_CIVIC_ITEMS.map((item) => (
@@ -230,7 +230,7 @@ export function SiteHeader() {
                   </div>
 
                   <div className="mt-2.5 border-t border-vt-frame px-2.5 pb-1.5 pt-2.5 font-mono text-[10px] font-bold uppercase tracking-[1.5px] text-vt-secondary">
-                    OFFICIAL INEC REGISTERS
+                    {t.menuInecRegisters}
                   </div>
                   <div className="space-y-1">
                     {EXPLORE_REGISTER_ITEMS.map((item) => (
@@ -258,7 +258,7 @@ export function SiteHeader() {
                   {(canReview || canOps) && (
                     <>
                       <div className="mt-2.5 border-t border-vt-frame px-2.5 pb-1.5 pt-2.5 font-mono text-[10px] font-bold uppercase tracking-[1.5px] text-vt-secondary">
-                        STAFF PORTALS
+                        {t.menuStaffPortals}
                       </div>
                       <div className="space-y-1">
                         {canReview && (
@@ -415,7 +415,7 @@ export function SiteHeader() {
             {/* Live Election Tools */}
             <div>
               <p className="mb-2 font-mono text-[11px] font-bold uppercase tracking-[1.5px] text-vt-secondary">
-                LIVE ELECTION TOOLS
+                {t.menuLiveTools}
               </p>
               <div className="grid gap-1">
                 {[...PRIMARY_NAV_ITEMS, ...EXPLORE_CIVIC_ITEMS].map((item) => {
@@ -441,7 +441,7 @@ export function SiteHeader() {
             {/* Official INEC Reference Registers */}
             <div className="border-t border-vt-frame pt-4">
               <p className="mb-2 font-mono text-[11px] font-bold uppercase tracking-[1.5px] text-vt-secondary">
-                OFFICIAL INEC REGISTERS
+                {t.menuInecRegisters}
               </p>
               <div className="grid gap-1">
                 {EXPLORE_REGISTER_ITEMS.map((item) => {
@@ -468,7 +468,7 @@ export function SiteHeader() {
             {(canReview || canOps) && (
               <div className="border-t border-vt-frame pt-4">
                 <p className="mb-2 font-mono text-[11px] font-bold uppercase tracking-[1.5px] text-vt-secondary">
-                  STAFF PORTALS
+                  {t.menuStaffPortals}
                 </p>
                 <div className="grid gap-1">
                   {canReview && (
@@ -496,7 +496,7 @@ export function SiteHeader() {
             {/* Language Selector */}
             <div className="border-t border-vt-frame pt-4">
               <p className="mb-2 font-mono text-[11px] font-bold uppercase tracking-[1.5px] text-vt-secondary">
-                LANGUAGE
+                {t.menuLanguage}
               </p>
               <LanguageSwitcher />
             </div>

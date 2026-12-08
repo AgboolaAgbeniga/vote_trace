@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { AlertCircle } from "lucide-react";
 import { GoogleOAuthButton } from "@/components/google-oauth-button";
+import { useLocale } from "@/lib/locale-context";
 
 function LoginFormInner() {
   const router = useRouter();
@@ -120,19 +121,17 @@ function LoginFormInner() {
 }
 
 export default function LoginPage() {
+  const { t } = useLocale();
   return (
     <div className="mx-auto max-w-[1280px] px-4 sm:px-6 py-12 lg:px-12 lg:py-16">
       <div className="mx-auto max-w-xl">
         <div className="mb-6 text-center">
-          <span className="vt-mono-label text-vt-green">
-            CITIZEN AUTHENTICATION
-          </span>
+          <span className="vt-mono-label text-vt-green">{t.loginEyebrow}</span>
           <h1 className="mt-2 font-display text-[36px] uppercase leading-[0.94] tracking-[1px] text-vt-white sm:text-[52px] lg:text-[60px]">
-            WELCOME BACK
+            {t.loginTitle}
           </h1>
-          <p className="mt-2 font-sans text-sm text-vt-muted">
-            Sign in to retrieve your saved polling unit and report election
-            results.
+          <p className="mt-2 font-sans text-base text-vt-muted">
+            {t.loginDesc}
           </p>
         </div>
 

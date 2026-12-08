@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
+import { useLocale } from "@/lib/locale-context";
 import {
   type Election,
   type HydratedPollingUnit,
@@ -67,6 +68,7 @@ export function SubmitWizardClient({
   elections,
   partiesByElection,
 }: SubmitWizardClientProps) {
+  const { t } = useLocale();
   const router = useRouter();
 
   const [locationSelection, setLocationSelection] =
@@ -393,9 +395,9 @@ export function SubmitWizardClient({
       {/* Progress Stepper */}
       <ol className="grid grid-cols-3 gap-2 sm:gap-3">
         {[
-          { num: 1 as const, label: "1. LOCATION & ELECTION", short: "1. LOCATION" },
-          { num: 2 as const, label: "2. ENTER FIGURES & PHOTO", short: "2. FIGURES" },
-          { num: 3 as const, label: "3. CONFIRM & SEAL", short: "3. CONFIRM" },
+          { num: 1 as const, label: t.submitStep1, short: t.submitStep1Short },
+          { num: 2 as const, label: t.submitStep2, short: t.submitStep2Short },
+          { num: 3 as const, label: t.submitStep3, short: t.submitStep3Short },
         ].map((s) => (
           <li key={s.num}>
             <button

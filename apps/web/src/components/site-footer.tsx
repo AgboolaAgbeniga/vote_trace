@@ -1,8 +1,12 @@
+"use client";
+
 import Link from "next/link";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { VoteTraceLogo } from "@/components/votetrace-logo";
+import { useLocale } from "@/lib/locale-context";
 
 export function SiteFooter() {
+  const { t } = useLocale();
   return (
     <footer className="mt-20 border-t border-vt-frame bg-vt-slate/60">
       <div className="mx-auto max-w-[1280px] px-4 py-12 pb-[max(3rem,env(safe-area-inset-bottom))] sm:px-6 lg:px-12">
@@ -12,14 +16,10 @@ export function SiteFooter() {
               <VoteTraceLogo variant="horizontal" size="sm" showBadge={false} />
             </Link>
             <p className="mt-3 max-w-xl font-sans text-sm leading-relaxed text-vt-secondary">
-              Independent, non-partisan citizen election result documentation,
-              cryptographic evidence preservation, and official INEC collation
-              reconciliation infrastructure for the 2027 Nigerian General
-              Elections.
+              {t.footerSummary}
             </p>
             <p className="mt-4 rounded-ledger border border-vt-frame bg-white px-3.5 py-2.5 font-mono text-[11px] uppercase tracking-[1.3px] text-vt-muted">
-              NEUTRALITY MANDATE: VOTETRACE NEVER PROJECTS OR DECLARES ELECTION
-              WINNERS. EVERY RECORD IS PRESERVED FOR PUBLIC SCRUTINY.
+              {t.footerMandate}
             </p>
             <p className="mt-3 font-sans text-xs leading-relaxed text-vt-secondary">
               Official electoral data credit: All polling-unit directories,
@@ -40,47 +40,48 @@ export function SiteFooter() {
 
           <div className="md:col-span-3">
             <h2 className="vt-mono-label text-vt-green">
-              ELECTORAL INFRASTRUCTURE
+              {t.footerPlatformHeading}
             </h2>
             <ul className="mt-4 space-y-2.5 font-mono text-xs uppercase tracking-[1.4px]">
               <li>
+                <Link href="/dashboard" className="vt-link">
+                  {t.navDashboard}
+                </Link>
+              </li>
+              <li>
+                <Link href="/map" className="vt-link">
+                  {t.navMap}
+                </Link>
+              </li>
+              <li>
                 <Link href="/polling-units" className="vt-link">
-                  POLLING UNIT REGISTER
+                  {t.navPollingUnits}
                 </Link>
               </li>
               <li>
                 <Link href="/parties" className="vt-link">
-                  REGISTERED PARTIES
+                  {t.navParties}
                 </Link>
               </li>
               <li>
                 <Link href="/candidates" className="vt-link">
-                  VERSIONED CANDIDACIES
+                  {t.navCandidates}
                 </Link>
               </li>
               <li>
                 <Link href="/integrity" className="vt-link text-vt-green">
-                  CRYPTOGRAPHIC INTEGRITY &amp; NDPA
-                </Link>
-              </li>
-              <li>
-                <Link href="/ops" className="vt-link">
-                  COMMAND CENTRE (/OPS)
-                </Link>
-              </li>
-              <li>
-                <Link href="/api/v1/health" className="vt-link">
-                  /API/V1/HEALTH PROBE
+                  {t.navIntegrity}
                 </Link>
               </li>
             </ul>
           </div>
 
           <div className="md:col-span-3">
-            <h2 className="vt-mono-label text-vt-green">SYSTEM STATUS</h2>
+            <h2 className="vt-mono-label text-vt-green">
+              {t.footerAccountHeading}
+            </h2>
             <div className="mt-4 space-y-2 font-mono text-[11px] uppercase tracking-[1.3px] text-vt-secondary">
-              <p className="text-vt-white">PHASES 1 TO 9: LIVE ON SUPABASE</p>
-              <p>SOURCE AUTHORITY: INEC NIGERIA</p>
+              <p className="text-vt-white">SOURCE AUTHORITY: INEC NIGERIA</p>
               <p>STATES + FCT: 37 · LGAS: 774</p>
               <p>WARDS: 8,809 · PUS: 176,846</p>
               <div className="pt-2">
@@ -91,7 +92,9 @@ export function SiteFooter() {
         </div>
 
         <div className="mt-10 flex flex-col justify-between gap-4 border-t border-vt-frame pt-6 font-mono text-[11px] uppercase tracking-[1.4px] text-vt-secondary sm:flex-row sm:items-center">
-          <span>EVERY POLLING UNIT · EVERY RESULT · EVERY RECORD</span>
+          <span>
+            {t.heroHeadlinePart1} {t.heroHeadlineHighlight} {t.heroHeadlinePart2}
+          </span>
           <div className="flex flex-wrap items-center gap-4">
             <Link href="/privacy" className="vt-link text-vt-white hover:text-vt-green">
               PRIVACY POLICY
@@ -99,7 +102,7 @@ export function SiteFooter() {
             <Link href="/terms" className="vt-link text-vt-white hover:text-vt-green">
               TERMS OF SERVICE
             </Link>
-            <span>2027 NIGERIAN GENERAL ELECTIONS</span>
+            <span>{t.heroBadge}</span>
           </div>
         </div>
       </div>

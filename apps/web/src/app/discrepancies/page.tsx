@@ -1,6 +1,7 @@
 import { electoralRepo } from "@/lib/electoral-repo";
 import { reconciliationRepo } from "@/lib/reconciliation-repo";
 import { DiscrepanciesClient } from "@/components/discrepancies-client";
+import { TranslatedPageHeader } from "@/components/translated-page-header";
 import { InecAttributionBanner } from "@/components/inec-attribution-banner";
 import { buildPageMetadata } from "@/lib/seo";
 
@@ -28,22 +29,11 @@ export default async function DiscrepanciesPage() {
   return (
     <div className="mx-auto max-w-[1280px] px-4 sm:px-6 py-10 lg:px-12">
       <div className="space-y-6">
-        <header className="rounded-feature border border-vt-white bg-vt-canvas p-6 lg:p-8">
-          <span className="vt-mono-label text-vt-green">
-            PHASE 6 | MULTI-LEVEL DETERMINISTIC RECONCILIATION LEDGER
-          </span>
-          <h1 className="mt-3 font-display text-[32px] uppercase leading-[0.95] tracking-[1px] text-vt-white sm:text-[48px] lg:text-[58px]">
-            PUBLIC DISCREPANCY EXPLORER
-          </h1>
-          <p className="mt-3 max-w-3xl font-sans text-sm leading-relaxed text-vt-muted">
-            Every entry below records a verified numerical or documentary
-            difference between corroborated citizen evidence and official INEC
-            Form EC8A publications, or between official lower-tier sheets and
-            higher-tier Form EC8B through EC8E collation totals. VoteTrace
-            presents factual figures only, preserves all competing records, and
-            never alleges fraud or declares winners.
-          </p>
-        </header>
+        <TranslatedPageHeader
+          eyebrowKey="discrepanciesEyebrow"
+          titleKey="discrepanciesTitle"
+          descriptionKey="discrepanciesDesc"
+        />
 
         <InecAttributionBanner
           datasetLabel="official election results, collation references, and polling-unit identification"

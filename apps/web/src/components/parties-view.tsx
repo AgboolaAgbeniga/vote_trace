@@ -1,6 +1,7 @@
 "use client";
 
 import type { PoliticalParty } from "@votetrace/shared";
+import { PartyLogoBadge } from "@/components/party-logo-badge";
 import { StatusPill } from "@/components/status-pill";
 import { useLocale } from "@/lib/locale-context";
 
@@ -16,8 +17,16 @@ export function PartiesView({ parties }: { parties: PoliticalParty[] }) {
         >
           <div>
             <div className="flex items-center justify-between gap-3">
-              <div className="flex h-12 w-12 items-center justify-center rounded-nested border border-vt-frame bg-vt-slate font-mono text-sm font-bold uppercase tracking-[1.2px] text-vt-white">
-                {party.acronym}
+              <div className="flex items-center gap-3">
+                <PartyLogoBadge
+                  acronym={party.acronym}
+                  name={party.name}
+                  logoUrl={party.logoUrl}
+                  size="lg"
+                />
+                <span className="rounded-ledger bg-[#111827] px-2.5 py-1 font-mono text-xs font-bold uppercase tracking-[1.4px] text-white">
+                  {party.acronym}
+                </span>
               </div>
               <StatusPill
                 variant="CORROBORATED_EVIDENCE"

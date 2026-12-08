@@ -93,6 +93,7 @@ export interface PoliticalParty {
   acronym: string;
   name: string;
   registrationStatus: PartyRegistrationStatus;
+  logoUrl?: string;
   foundedYear?: number;
   officialWebsite?: string;
   headquarters?: string;

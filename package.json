@@ -20,6 +20,7 @@
     "db:import-inec": "node packages/db/scripts/import-full-inec.mjs",
     "db:build-constituencies": "node packages/db/scripts/build-constituencies-dataset.mjs",
     "db:import-constituencies": "node packages/db/scripts/import-constituencies.mjs",
+    "db:import-party-logos": "node packages/db/scripts/import-party-logos.mjs",
     "db:import-candidates": "node packages/db/scripts/import-inec-extracted.mjs",
     "db:sync-s32": "node packages/db/scripts/sync-section32-candidates.mjs",
     "db:import-official-results": "node packages/db/scripts/import-official-results.mjs",

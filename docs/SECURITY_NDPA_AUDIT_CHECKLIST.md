@@ -53,3 +53,21 @@ CERTIFICATE OF COMPLIANCE PURSUANT TO SECTION 84(4) OF THE EVIDENCE ACT, 2011 (A
 Signed: ___________________________   Role: Authorized Technical Custodian
 Date:   ___________________________   Reviewed by Counsel: ___________________________
 ```
+
+
+---
+
+## 6. Institutional Partner API, Multi-Tenant RLS & Non-Partisan Threat Model (Migration `0009`)
+
+Added for external AppSec pentest scope and NDPA 2023 / Evidence Act s.84 legal review:
+
+- **Multi-Tenant Isolation (RLS Matrix):**
+  - `partner_organizations`: Public read strictly limited to `status = 'ACCREDITED' AND is_publicly_listed = true` (opt-in default `false`). Active members read only their own organization; `ADMIN`/`AUDITOR` read all.
+  - `partner_memberships`, `partner_invitations`, `partner_api_keys`: Tenant-scoped RLS so Organization A can never enumerate or access Organization B's delegates, invites, or API keys.
+  - `partner_shared_reports`: Immutable `BEFORE UPDATE OR DELETE` trigger (`trg_partner_shared_reports_immutable`) prevents altering `report_code`, `snapshot_payload`, `snapshot_sha256`, or `checkpoint_code`.
+- **Conflict-of-Interest Firewall:**
+  - Dual PostgreSQL triggers (`trg_guard_reviewer_non_partisan_on_users` and `trg_guard_reviewer_non_partisan_on_membership`) hard-block any active `POLITICAL_PARTY` delegate from holding `INDEPENDENT_REVIEWER` or `AUDITOR` adjudication roles.
+- **API Key & Export Security:**
+  - `vtn_live_*` bearer keys are displayed once at creation and stored strictly as `SHA-256` digests (`key_hash`), with per-key scopes, sliding-window rate limits (`X-RateLimit-*`), instant organization/key kill-switch revocation in `/admin`, zero reporter PII in all JSON/JSONL/CSV feeds, and CSV formula-injection neutralization (`escapeCsvCell`).
+- **Strictly Non-AI Verification Policy (Decision #16):**
+  - Confirmed strictly non-AI (blind human double-entry + deterministic R1-R10 rules + SHA-256/Merkle/RFC 3161 proofs), eliminating black-box OCR or generative AI hallucination risks in Nigerian election tribunal proceedings.

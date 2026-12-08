@@ -31,6 +31,7 @@ import {
   ReportingLocationSwitcher,
   type SelectedReportingLocation,
 } from "@/components/reporting-location-switcher";
+import { PartyLogoBadge } from "@/components/party-logo-badge";
 import {
   type AnalyzedUploadFile,
   inspectEvidenceFile,
@@ -595,13 +596,21 @@ export function SubmitWizardClient({
                     key={party.id}
                     className="flex items-center justify-between gap-3 rounded-tile border border-vt-frame bg-vt-slate/40 p-3.5"
                   >
-                    <div className="min-w-0">
-                      <span className="inline-block rounded-ledger bg-[#111827] px-2 py-0.5 font-mono text-xs font-bold uppercase tracking-[1.4px] text-white">
-                        {party.acronym}
-                      </span>
-                      <p className="mt-1 truncate font-sans text-xs text-vt-secondary">
-                        {party.name}
-                      </p>
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      <PartyLogoBadge
+                        acronym={party.acronym}
+                        name={party.name}
+                        logoUrl={party.logoUrl}
+                        size="md"
+                      />
+                      <div className="min-w-0">
+                        <span className="inline-block rounded-ledger bg-[#111827] px-2 py-0.5 font-mono text-xs font-bold uppercase tracking-[1.4px] text-white">
+                          {party.acronym}
+                        </span>
+                        <p className="mt-1 truncate font-sans text-xs text-vt-secondary">
+                          {party.name}
+                        </p>
+                      </div>
                     </div>
                     <input
                       type="number"

@@ -57,3 +57,21 @@
    - `pnpm.cmd test:chaos`
    - `pnpm.cmd test:pilot`
    - `pnpm.cmd build`
+
+
+---
+
+## 6. International Observer, CSO & Political Party Onboarding SOP (2027)
+
+1. **Accreditation & Equal-Access Parity:**
+   - Organizations submit requests via `/partners` or are accredited directly by a Platform `ADMIN` in `/admin` -> **Partner Orgs**.
+   - Every accredited organization (International Observer Mission, Domestic CSO, Accredited Media, Academic Research, or Political Party) receives identical read-only zero-PII data feeds at identical timestamps.
+   - Organizations remain private by default (`is_publicly_listed = false`) unless they explicitly opt in to public directory listing.
+2. **Delegation Onboarding & Emergency Kill-Switch:**
+   - Platform `ADMIN` issues a single-use 7-day `ORG_ADMIN` invite link (`/partners/invite/[token]`, stored as SHA-256 hash only).
+   - `ORG_ADMIN` invites delegation analysts/coordinators and manages scoped read-only `vtn_live_*` API keys inside `/partners`.
+   - In the event of key leakage or policy breach, either `ORG_ADMIN` (`/partners`) or Platform `ADMIN` (`/admin` -> **API Keys & Audit**) revokes the key or suspends the organization immediately; every action is appended to the hash-chained `audit_events` ledger.
+3. **Verifiable Situation-Room Briefings:**
+   - Accredited delegations generate immutable snapshots (`/reports/[code]`) sealed with canonical `SHA-256` digests and pinned to the latest RFC 3161 Merkle checkpoint. Recipients verify integrity client-side in-browser or export print-ready PDFs/JSON/CSV.
+4. **Official Party Logo & Ballot Asset Sync:**
+   - Run `pnpm db:import-party-logos --apply` whenever INEC updates the official registered political party directory at `https://www.inecnigeria.org/parties` to refresh local `apps/web/public/parties/*.webp` assets and `public.political_parties.logo_url`.

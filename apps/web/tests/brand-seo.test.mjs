@@ -90,3 +90,31 @@ test("Brand & SEO: layout.tsx, robots.ts, sitemap.ts, dynamic OG routes, and Vot
   assert.ok(manifestSrc.includes("/icons/icon-192.png"));
   assert.ok(manifestSrc.includes("/icons/icon-512.png"));
 });
+
+
+test("Task #20A: all 22 official INEC political party logos exist as WebP assets with manifest provenance and PartyLogoBadge wiring", async () => {
+  const manifestPath = path.join(WEB_ROOT, "public/parties/manifest.json");
+  assert.ok(fs.existsSync(manifestPath), "public/parties/manifest.json must exist");
+  const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf-8"));
+  assert.equal(manifest.count, 22, "Must have all 22 official INEC political party logos");
+
+  for (const entry of manifest.parties) {
+    const filePath = path.join(WEB_ROOT, "public", entry.publicPath);
+    assert.ok(fs.existsSync(filePath), `Missing party logo ${entry.publicPath}`);
+    assert.match(entry.sha256, /^[a-f0-9]{64}$/);
+    const meta = await sharp(filePath).metadata();
+    assert.equal(meta.width, 160);
+    assert.equal(meta.height, 160);
+  }
+
+  for (const rel of [
+    "src/components/party-logo-badge.tsx",
+    "src/components/parties-view.tsx",
+    "src/components/candidates-view.tsx",
+    "src/components/submit-wizard-client.tsx",
+  ]) {
+    const content = fs.readFileSync(path.join(WEB_ROOT, rel), "utf-8");
+    assert.ok(content.includes("PartyLogoBadge"), `${rel} must use PartyLogoBadge`);
+    assert.ok(!content.includes("\u2014"), `${rel} must contain zero em-dashes`);
+  }
+});

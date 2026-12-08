@@ -9,6 +9,7 @@ import type {
 } from "@votetrace/shared";
 import { tf } from "@votetrace/shared";
 import { StatusPill } from "@/components/status-pill";
+import { PartyLogoBadge } from "@/components/party-logo-badge";
 import { InecAttributionBanner } from "@/components/inec-attribution-banner";
 import { TranslatedPageHeader } from "@/components/translated-page-header";
 import { useLocale } from "@/lib/locale-context";
@@ -154,7 +155,13 @@ export function CandidatesView({
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <span className="rounded-ledger bg-vt-white px-2.5 py-0.5 font-mono text-xs font-bold uppercase tracking-[1.5px] text-white">
+                  <PartyLogoBadge
+                    acronym={cy.party.acronym}
+                    name={cy.party.name}
+                    logoUrl={cy.party.logoUrl}
+                    size="sm"
+                  />
+                  <span className="rounded-ledger bg-[#111827] px-2.5 py-0.5 font-mono text-xs font-bold uppercase tracking-[1.5px] text-white">
                     {cy.party.acronym}
                   </span>
                   <span className="font-mono text-[11px] uppercase tracking-[1.4px] text-vt-secondary">

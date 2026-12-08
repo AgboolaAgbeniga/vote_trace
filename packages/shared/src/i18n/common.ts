@@ -44,6 +44,7 @@ export interface CommonStrings {
   footerGeoStats: string;
   footerPrivacyPolicy: string;
   footerTermsOfService: string;
+  footerContact: string;
   statusNoSubmissions: string;
   statusSubmissionReceived: string;
   statusUnderVerification: string;
@@ -117,6 +118,7 @@ export const COMMON_STRINGS: Record<SupportedLocale, CommonStrings> = {
     footerGeoStats: "STATES + FCT: 37 · LGAS: 774 · WARDS: 8,809 · PUS: 176,846",
     footerPrivacyPolicy: "PRIVACY POLICY",
     footerTermsOfService: "TERMS OF SERVICE",
+    footerContact: "CONTACT & SUPPORT",
     statusNoSubmissions: "NO SUBMISSIONS",
     statusSubmissionReceived: "SUBMISSION RECEIVED",
     statusUnderVerification: "UNDER VERIFICATION",
@@ -189,6 +191,7 @@ export const COMMON_STRINGS: Record<SupportedLocale, CommonStrings> = {
     footerGeoStats: "JIHOHI + FCT: 37 · ƘANANAN HUKUMOMI: 774 · GUNDUMOMI: 8,809 · RUMFUNA: 176,846",
     footerPrivacyPolicy: "TSARIN KARE SIRRI",
     footerTermsOfService: "SHARUƊƊAN AMFANI",
+    footerContact: "TUNTUƁA DA TAIMAKO",
     statusNoSubmissions: "BABU RAHOTO TUKUNA",
     statusSubmissionReceived: "AN KARƁI RAHOTO",
     statusUnderVerification: "ANA TANTANCEWA",
@@ -261,6 +264,7 @@ export const COMMON_STRINGS: Record<SupportedLocale, CommonStrings> = {
     footerGeoStats: "ÌPÍNLẸ̀ + FCT: 37 · ÌJỌBA ÌBÍLẸ̀: 774 · ÀGBÈGBÈ: 8,809 · ÌBÙDÓ: 176,846",
     footerPrivacyPolicy: "ÒFIN ÀṢÍRÍ",
     footerTermsOfService: "ÀWỌN ÒFIN LÍLÒ",
+    footerContact: "ÌBÁNISỌ̀RỌ̀ ÀTI ÌRÀNWỌ́",
     statusNoSubmissions: "KÒ TÍÌ SÍ ÌRÒYÌN",
     statusSubmissionReceived: "A TI GBÀ ÌRÒYÌN",
     statusUnderVerification: "LÁBẸ́ ÀYẸ̀WÒ",
@@ -333,6 +337,7 @@ export const COMMON_STRINGS: Record<SupportedLocale, CommonStrings> = {
     footerGeoStats: "STEETI + FCT: 37 · ỌKPỤRỤ ỌCHỊCHỊ: 774 · OGBE: 8,809 · EBE NTỤLI AKA: 176,846",
     footerPrivacyPolicy: "IWU NZUZO",
     footerTermsOfService: "USORO ỌRỤ",
+    footerContact: "KPỌTỤRỤ ANYỊ NA ENYEMAKA",
     statusNoSubmissions: "ENWEGHỊ AKỤKỌ KA",
     statusSubmissionReceived: "ANATALA AKỤKỌ",
     statusUnderVerification: "NA-AGA N'IHU NNYOCHA",
@@ -405,6 +410,7 @@ export const COMMON_STRINGS: Record<SupportedLocale, CommonStrings> = {
     footerGeoStats: "STATES + FCT: 37 · LGAS: 774 · WARDS: 8,809 · PUS: 176,846",
     footerPrivacyPolicy: "PRIVACY POLICY",
     footerTermsOfService: "TERMS OF SERVICE",
+    footerContact: "CONTACT & HELP",
     statusNoSubmissions: "NO REPORT YET",
     statusSubmissionReceived: "REPORT RECEIVED",
     statusUnderVerification: "CHECKING ONGOING",

@@ -536,6 +536,24 @@ export {
   type ReviewerEligibilityResult,
 } from "./governance";
 
+export {
+  SUPPORT_TICKET_CATEGORIES,
+  SUPPORT_CATEGORY_LABELS,
+  SUPPORT_TICKET_STATUSES,
+  SUPPORT_TICKET_PRIORITIES,
+  ANNOUNCEMENT_SEVERITIES,
+  GOVERNANCE_APPROVAL_ACTIONS,
+  evaluateLastAdminGuard,
+  evaluateDualAdminCosign,
+  deriveDefaultTicketPriority,
+  type SupportTicketCategory,
+  type SupportTicketStatus,
+  type SupportTicketPriority,
+  type AnnouncementSeverity,
+  type GovernanceApprovalAction,
+  type LastAdminGuardInput,
+} from "./admin-ops";
+
 export type SubmissionStatus = import("./verification-rules").DbSubmissionStatus;
 
 export interface PartyVoteInput {

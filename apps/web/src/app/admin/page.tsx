@@ -3,6 +3,8 @@ import { redirect } from "next/navigation";
 import { authRepo } from "@/lib/auth-repo";
 import { electoralRepo } from "@/lib/electoral-repo";
 import { canAccessAdminControlRoom, governanceRepo } from "@/lib/governance-repo";
+import { securityIntegrityRepo } from "@/lib/security-integrity-repo";
+import { superAdminRepo } from "@/lib/super-admin-repo";
 import { AdminControlRoomClient } from "@/components/admin-control-room-client";
 import { TranslatedPageHeader } from "@/components/translated-page-header";
 
@@ -47,15 +49,39 @@ export default async function AdminControlRoomPage() {
     );
   }
 
-  const [pulse, reviewerApps, partnerOrgs, apiKeys, auditEvents, parties] =
-    await Promise.all([
-      governanceRepo.getAdminPulse(citizen.user.role),
-      governanceRepo.listReviewerApplications(citizen.user.role),
-      governanceRepo.adminListPartnerOrgs(citizen.user.role),
-      governanceRepo.adminListAllApiKeys(citizen.user.role),
-      governanceRepo.listGovernanceAuditEvents(citizen.user.role, 60),
-      electoralRepo.getPoliticalPartiesLive(),
-    ]);
+  const [
+    pulse,
+    reviewerApps,
+    partnerOrgs,
+    apiKeys,
+    auditEvents,
+    parties,
+    onboardingAnalytics,
+    usersDirectory,
+    supportTickets,
+    emailLogs,
+    announcements,
+    platformSettings,
+    governanceApprovals,
+    legalHolds,
+    anomalies,
+  ] = await Promise.all([
+    governanceRepo.getAdminPulse(citizen.user.role),
+    governanceRepo.listReviewerApplications(citizen.user.role),
+    governanceRepo.adminListPartnerOrgs(citizen.user.role),
+    governanceRepo.adminListAllApiKeys(citizen.user.role),
+    governanceRepo.listGovernanceAuditEvents(citizen.user.role, 60),
+    electoralRepo.getPoliticalPartiesLive(),
+    superAdminRepo.getOnboardingAnalytics(citizen.user.role),
+    superAdminRepo.listUsersDirectory(citizen.user.role, undefined, 80),
+    superAdminRepo.listSupportTickets(citizen.user.role),
+    superAdminRepo.listEmailDeliveryLogs(citizen.user.role),
+    superAdminRepo.adminListAnnouncements(citizen.user.role),
+    superAdminRepo.getPlatformSettings(),
+    superAdminRepo.listGovernanceApprovals(citizen.user.role),
+    securityIntegrityRepo.listLegalHolds(citizen.user.role, true),
+    superAdminRepo.detectSubmissionAnomalies(citizen.user.role),
+  ]);
 
   return (
     <div className="mx-auto max-w-[1280px] px-4 py-10 sm:px-6 lg:px-12">
@@ -73,6 +99,15 @@ export default async function AdminControlRoomPage() {
           initialPartnerOrgs={partnerOrgs}
           initialApiKeys={apiKeys}
           initialAuditEvents={auditEvents}
+          initialOnboardingAnalytics={onboardingAnalytics}
+          initialUsersDirectory={usersDirectory}
+          initialSupportTickets={supportTickets}
+          initialEmailLogs={emailLogs}
+          initialAnnouncements={announcements}
+          initialPlatformSettings={platformSettings}
+          initialGovernanceApprovals={governanceApprovals}
+          initialLegalHolds={legalHolds}
+          initialAnomalies={anomalies}
           parties={parties.map((p) => ({
             id: p.id,
             acronym: p.acronym,

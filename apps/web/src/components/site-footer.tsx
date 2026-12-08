@@ -75,6 +75,11 @@ export function SiteFooter() {
                   {t.navPartners}
                 </Link>
               </li>
+              <li>
+                <Link href="/contact" className="vt-link">
+                  {t.footerContact}
+                </Link>
+              </li>
             </ul>
           </div>
 

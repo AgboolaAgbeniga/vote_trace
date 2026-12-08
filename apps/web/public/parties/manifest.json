@@ -1,7 +1,7 @@
 {
   "sourceAuthority": "Independent National Electoral Commission (INEC Nigeria)",
   "sourcePageUrl": "https://www.inecnigeria.org/parties",
-  "generatedAt": "2026-12-08T06:15:02.341Z",
+  "generatedAt": "2026-12-08T06:35:05.075Z",
   "count": 22,
   "parties": [
     {
@@ -10,7 +10,7 @@
       "bytes": 2474,
       "sha256": "d71e5c37b6eea048573d6cc1755562442a4a990d496d5f0e9eb147dad6b06f4d",
       "sourceUrl": "https://www.inecnigeria.org/parties#inline-accord-logo",
-      "fetchedAt": "2026-12-08T06:15:02.341Z"
+      "fetchedAt": "2026-12-08T06:35:05.075Z"
     },
     {
       "acronym": "AA",
@@ -18,7 +18,7 @@
       "bytes": 3966,
       "sha256": "56dc3de59683f0f93978baf870968515d847182d758563c8300241cf037f9142",
       "sourceUrl": "https://www.inecnigeria.org/_nuxt/action-alliance-aa_logo.DQolkzM6.jpg",
-      "fetchedAt": "2026-12-08T06:15:02.341Z"
+      "fetchedAt": "2026-12-08T06:35:05.075Z"
     },
     {
       "acronym": "AAC",
@@ -26,7 +26,7 @@
       "bytes": 6552,
       "sha256": "e9fce39b74c355da6f67dbac90c34b8b378b849542d6cadfd8f2230c3899fce8",
       "sourceUrl": "https://www.inecnigeria.org/_nuxt/african-action-congress-aac_logo.BiPR0ZxO.jpg",
-      "fetchedAt": "2026-12-08T06:15:02.341Z"
+      "fetchedAt": "2026-12-08T06:35:05.075Z"
     },
     {
       "acronym": "ADC",
@@ -34,7 +34,7 @@
       "bytes": 5112,
       "sha256": "ad6fa054eae97d52ffafb387450557872bbe21a078d93d1c6e6abcf4e621dc0f",
       "sourceUrl": "https://www.inecnigeria.org/_nuxt/african-democratic-congress-adc_logo.DBilnanA.jpg",
-      "fetchedAt": "2026-12-08T06:15:02.341Z"
+      "fetchedAt": "2026-12-08T06:35:05.075Z"
     },
     {
       "acronym": "ADP",
@@ -42,7 +42,7 @@
       "bytes": 3954,
       "sha256": "b7d664eb5e5ebc886c144ad1ad2c08883b381771e83a059715ee8953907347bc",
       "sourceUrl": "https://www.inecnigeria.org/_nuxt/action-democratic-party-adp_logo.7qxyEaV2.png",
-      "fetchedAt": "2026-12-08T06:15:02.341Z"
+      "fetchedAt": "2026-12-08T06:35:05.075Z"
     },
     {
       "acronym": "APC",
@@ -50,7 +50,7 @@
       "bytes": 4180,
       "sha256": "d7abf6e347605e2c8a47e9fb322dff56e904e181fa396931a2dc2448db066b60",
       "sourceUrl": "https://www.inecnigeria.org/_nuxt/all-progressives-congress-apc_logo.CSXCWB6p.jpg",
-      "fetchedAt": "2026-12-08T06:15:02.341Z"
+      "fetchedAt": "2026-12-08T06:35:05.075Z"
     },
     {
       "acronym": "APGA",
@@ -58,7 +58,7 @@
       "bytes": 3762,
       "sha256": "1af4cb8226d38bb74d214a04678432a7c2ae524458e4d21ad9895cc49ebc5e41",
       "sourceUrl": "https://www.inecnigeria.org/_nuxt/all-progressives-grand-alliance-apga_logo.PfgYjSjV.jpg",
-      "fetchedAt": "2026-12-08T06:15:02.341Z"
+      "fetchedAt": "2026-12-08T06:35:05.075Z"
     },
     {
       "acronym": "APM",
@@ -66,7 +66,7 @@
       "bytes": 4444,
       "sha256": "f2411a9a7ee5acb481da181dfd891ea9418d02a448e33802efc3633668de2625",
       "sourceUrl": "https://www.inecnigeria.org/_nuxt/allied-peoples-movement-apm_logo.BQN54Bkl.jpg",
-      "fetchedAt": "2026-12-08T06:15:02.341Z"
+      "fetchedAt": "2026-12-08T06:35:05.075Z"
     },
     {
       "acronym": "APP",
@@ -74,7 +74,7 @@
       "bytes": 5534,
       "sha256": "ea15c67eca8991d4c5c49edfe6c951ebca36adf186d0379eed82eb003f601e37",
       "sourceUrl": "https://www.inecnigeria.org/_nuxt/action-peoples-party-app_logo.BhRwRU7M.png",
-      "fetchedAt": "2026-12-08T06:15:02.341Z"
+      "fetchedAt": "2026-12-08T06:35:05.075Z"
     },
     {
       "acronym": "BP",
@@ -82,7 +82,7 @@
       "bytes": 4414,
       "sha256": "2a2827559774cbea6a82fb9d710768f4d37fab322dec91c58ca14871b43a46cd",
       "sourceUrl": "https://www.inecnigeria.org/_nuxt/boot-party-bp_logo.Br5O5Wf6.jpg",
-      "fetchedAt": "2026-12-08T06:15:02.341Z"
+      "fetchedAt": "2026-12-08T06:35:05.075Z"
     },
     {
       "acronym": "DLA",
@@ -90,7 +90,7 @@
       "bytes": 2784,
       "sha256": "eff695cc7bcd35776f8503bc30e63dc2056d9400ffd9081a78a9ca52b744489d",
       "sourceUrl": "https://www.inecnigeria.org/_nuxt/democratic-leadership-alliance-dla_logo.B-mFJlad.jpg",
-      "fetchedAt": "2026-12-08T06:15:02.341Z"
+      "fetchedAt": "2026-12-08T06:35:05.075Z"
     },
     {
       "acronym": "LP",
@@ -98,7 +98,7 @@
       "bytes": 3884,
       "sha256": "3a7456d1e6ea300bbe22cd3114886e5e0cc1e9cb474e123bc88348f9264dde64",
       "sourceUrl": "https://www.inecnigeria.org/_nuxt/labour-party-lp_logo.SV1XCjLU.jpg",
-      "fetchedAt": "2026-12-08T06:15:02.341Z"
+      "fetchedAt": "2026-12-08T06:35:05.075Z"
     },
     {
       "acronym": "NDC",
@@ -106,7 +106,7 @@
       "bytes": 3326,
       "sha256": "f547408f7fd868ffb6f80ae0764af36127052f9c2ed413daa6cfa950d8171b27",
       "sourceUrl": "https://www.inecnigeria.org/_nuxt/nigeria-democratic-congress_logo.BRx6oQl5.jpeg",
-      "fetchedAt": "2026-12-08T06:15:02.341Z"
+      "fetchedAt": "2026-12-08T06:35:05.075Z"
     },
     {
       "acronym": "NDP",
@@ -114,7 +114,7 @@
       "bytes": 4142,
       "sha256": "a9a892d750ac935d505497e11805f693e92d2dfa28c6101d3aa53d74889b58c9",
       "sourceUrl": "https://www.inecnigeria.org/_nuxt/national-democratic-party_logo.B2wV2anp.jpg",
-      "fetchedAt": "2026-12-08T06:15:02.341Z"
+      "fetchedAt": "2026-12-08T06:35:05.075Z"
     },
     {
       "acronym": "NNPP",
@@ -122,7 +122,7 @@
       "bytes": 5498,
       "sha256": "d9c1976a13e0078d22bf96edc63348efc3bfc013784cfc8c7a71e9ca25e2fb4a",
       "sourceUrl": "https://www.inecnigeria.org/_nuxt/new-nigeria-peoples-party-nnpp_logo.DkfmFai5.jpg",
-      "fetchedAt": "2026-12-08T06:15:02.341Z"
+      "fetchedAt": "2026-12-08T06:35:05.075Z"
     },
     {
       "acronym": "NRM",
@@ -130,7 +130,7 @@
       "bytes": 5872,
       "sha256": "dfcd58cbaa6375f8f4c5963382aa88793947858f83c43c88e30f062c5bba30f0",
       "sourceUrl": "https://www.inecnigeria.org/_nuxt/national-rescue-movement-nrm_logo.BUg-M2QT.png",
-      "fetchedAt": "2026-12-08T06:15:02.341Z"
+      "fetchedAt": "2026-12-08T06:35:05.075Z"
     },
     {
       "acronym": "PDP",
@@ -138,7 +138,7 @@
       "bytes": 9450,
       "sha256": "ab191ff27363c0a7f765397c80325c630d7d4e251aa9267724d07f6428853760",
       "sourceUrl": "https://www.inecnigeria.org/_nuxt/peoples-democratic-party-pdp_logo.D7bjcnnk.png",
-      "fetchedAt": "2026-12-08T06:15:02.341Z"
+      "fetchedAt": "2026-12-08T06:35:05.075Z"
     },
     {
       "acronym": "PRP",
@@ -146,7 +146,7 @@
       "bytes": 3548,
       "sha256": "6a4834439123bfc3cab9b53e3f535667aa3e0b387bafffd5184c4278c5b2eb7c",
       "sourceUrl": "https://www.inecnigeria.org/_nuxt/peoples-redemption-party-prp_logo.C8_o4OQI.png",
-      "fetchedAt": "2026-12-08T06:15:02.341Z"
+      "fetchedAt": "2026-12-08T06:35:05.075Z"
     },
     {
       "acronym": "SDP",
@@ -154,7 +154,7 @@
       "bytes": 5114,
       "sha256": "a061454db087fd0bffa2674f558e6a81f0c94fb95fbc49f665637ab96738c7e7",
       "sourceUrl": "https://www.inecnigeria.org/_nuxt/social-democratic-party-sdp_logo.DhlQ2VXw.png",
-      "fetchedAt": "2026-12-08T06:15:02.341Z"
+      "fetchedAt": "2026-12-08T06:35:05.075Z"
     },
     {
       "acronym": "YP",
@@ -162,7 +162,7 @@
       "bytes": 1736,
       "sha256": "cd828f746b9bd667877b30b417b328166353a35bd47abec23acd776a8aebd16b",
       "sourceUrl": "https://www.inecnigeria.org/_nuxt/youth-party-yp_logo.CLRm4uyn.png",
-      "fetchedAt": "2026-12-08T06:15:02.341Z"
+      "fetchedAt": "2026-12-08T06:35:05.075Z"
     },
     {
       "acronym": "YPP",
@@ -170,7 +170,7 @@
       "bytes": 3558,
       "sha256": "5a3f0daea0846a952e8577415190fec08dd207fa3979fb8de24e0807217fc2ef",
       "sourceUrl": "https://www.inecnigeria.org/_nuxt/young-progressive-party-ypp_logo.Biw28-Pp.jpeg",
-      "fetchedAt": "2026-12-08T06:15:02.341Z"
+      "fetchedAt": "2026-12-08T06:35:05.075Z"
     },
     {
       "acronym": "ZLP",
@@ -178,7 +178,7 @@
       "bytes": 4812,
       "sha256": "5378a53fd4740b932a0bb39eafc2b8e84edeb6a2e16d34fbdfbd8697227d5404",
       "sourceUrl": "https://www.inecnigeria.org/_nuxt/zenith-labour-party-zlp_logo.B_S46I7c.jpg",
-      "fetchedAt": "2026-12-08T06:15:02.341Z"
+      "fetchedAt": "2026-12-08T06:35:05.075Z"
     }
   ]
 }

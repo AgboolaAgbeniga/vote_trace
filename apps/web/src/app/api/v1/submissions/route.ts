@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { authRepo } from "@/lib/auth-repo";
 import { submissionRepo } from "@/lib/submission-repo";
+import { superAdminRepo } from "@/lib/super-admin-repo";
 
 export async function POST(request: NextRequest) {
   try {
@@ -9,6 +10,18 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         { error: "Authentication required to create a result submission." },
         { status: 401 }
+      );
+    }
+
+    const platformSettings = await superAdminRepo.getPlatformSettings();
+    if (platformSettings.submissionsPaused && citizen.user.role !== "ADMIN") {
+      return NextResponse.json(
+        {
+          error:
+            platformSettings.submissionsPauseReason ||
+            "Result submissions are temporarily paused for emergency maintenance. Public dashboards remain online.",
+        },
+        { status: 503 }
       );
     }
 

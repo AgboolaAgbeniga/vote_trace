@@ -8,11 +8,15 @@ import {
   Building2,
   CheckCircle2,
   Copy,
+  Download,
+  Inbox,
   KeyRound,
+  Megaphone,
   RefreshCw,
   ShieldAlert,
   ShieldCheck,
   UserCheck,
+  Users,
   XCircle,
 } from "lucide-react";
 import {
@@ -20,6 +24,13 @@ import {
   PARTNER_ORG_TYPES,
   type PartnerOrgType,
 } from "@votetrace/shared";
+import {
+  AdminBroadcastsTab,
+  AdminGlobalSearchBar,
+  AdminInboxTab,
+  AdminTrustSafetyTab,
+  AdminUsersGrowthTab,
+} from "@/components/admin-superpower-panels";
 import type {
   GovernanceAuditItem,
   PartnerApiKeyRecord,
@@ -27,6 +38,16 @@ import type {
   ReviewerApplicationRecord,
 } from "@/lib/governance-repo";
 import type { EvidenceStreamItem } from "@/lib/results-repo";
+import type { LegalHoldRecord } from "@/lib/security-integrity-repo";
+import type {
+  AdminUserDirectoryRow,
+  EmailDeliveryLogRecord,
+  GovernanceApprovalRecord,
+  OnboardingAnalyticsPayload,
+  PlatformSettingsRecord,
+  SiteAnnouncementRecord,
+  SupportTicketRecord,
+} from "@/lib/super-admin-repo";
 
 interface AdminControlRoomProps {
   actorRole: string;
@@ -65,10 +86,28 @@ interface AdminControlRoomProps {
   initialPartnerOrgs: PartnerOrganizationRecord[];
   initialApiKeys: PartnerApiKeyRecord[];
   initialAuditEvents: GovernanceAuditItem[];
+  initialOnboardingAnalytics: OnboardingAnalyticsPayload;
+  initialUsersDirectory: AdminUserDirectoryRow[];
+  initialSupportTickets: SupportTicketRecord[];
+  initialEmailLogs: EmailDeliveryLogRecord[];
+  initialAnnouncements: SiteAnnouncementRecord[];
+  initialPlatformSettings: PlatformSettingsRecord;
+  initialGovernanceApprovals: GovernanceApprovalRecord[];
+  initialLegalHolds: LegalHoldRecord[];
+  initialAnomalies: {
+    bursts: Array<{ kind: string; entityId: string; countLast15m: number }>;
+  };
   parties: Array<{ id: number; acronym: string; name: string }>;
 }
 
-type AdminTab = "pulse" | "reviewers" | "partners" | "keys_audit";
+type AdminTab =
+  | "pulse"
+  | "users"
+  | "inbox"
+  | "reviewers"
+  | "partners"
+  | "trust"
+  | "broadcasts";
 
 export function AdminControlRoomClient({
   actorRole,
@@ -77,6 +116,15 @@ export function AdminControlRoomClient({
   initialPartnerOrgs,
   initialApiKeys,
   initialAuditEvents,
+  initialOnboardingAnalytics,
+  initialUsersDirectory,
+  initialSupportTickets,
+  initialEmailLogs,
+  initialAnnouncements,
+  initialPlatformSettings,
+  initialGovernanceApprovals,
+  initialLegalHolds,
+  initialAnomalies,
   parties,
 }: AdminControlRoomProps) {
   const isAdmin = actorRole === "ADMIN";
@@ -86,6 +134,19 @@ export function AdminControlRoomClient({
   const [partnerOrgs, setPartnerOrgs] = useState(initialPartnerOrgs);
   const [apiKeys, setApiKeys] = useState(initialApiKeys);
   const [auditEvents, setAuditEvents] = useState(initialAuditEvents);
+  const [onboardingAnalytics, setOnboardingAnalytics] = useState(
+    initialOnboardingAnalytics
+  );
+  const [usersDirectory, setUsersDirectory] = useState(initialUsersDirectory);
+  const [supportTickets, setSupportTickets] = useState(initialSupportTickets);
+  const [emailLogs, setEmailLogs] = useState(initialEmailLogs);
+  const [announcements, setAnnouncements] = useState(initialAnnouncements);
+  const [platformSettings, setPlatformSettings] = useState(initialPlatformSettings);
+  const [governanceApprovals, setGovernanceApprovals] = useState(
+    initialGovernanceApprovals
+  );
+  const [legalHolds, setLegalHolds] = useState(initialLegalHolds);
+  const [anomalies, setAnomalies] = useState(initialAnomalies);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
@@ -111,20 +172,97 @@ export function AdminControlRoomClient({
     setRefreshing(true);
     setErrorMsg(null);
     try {
-      const [pRes, rRes, oRes, kRes, aRes] = await Promise.all([
+      const [
+        pRes,
+        rRes,
+        oRes,
+        kRes,
+        aRes,
+        anRes,
+        uRes,
+        tRes,
+        eRes,
+        bRes,
+        sRes,
+        apRes,
+        lhRes,
+        anomRes,
+      ] = await Promise.all([
         fetch("/api/v1/admin/pulse"),
         fetch("/api/v1/admin/reviewer-applications"),
         fetch("/api/v1/admin/partners"),
         fetch("/api/v1/admin/api-keys"),
         fetch("/api/v1/admin/audit-events?limit=60"),
+        fetch("/api/v1/admin/analytics/onboarding"),
+        fetch("/api/v1/admin/users"),
+        fetch("/api/v1/admin/tickets"),
+        fetch("/api/v1/admin/emails"),
+        fetch("/api/v1/admin/announcements"),
+        fetch("/api/v1/admin/settings"),
+        fetch("/api/v1/admin/approvals"),
+        fetch("/api/v1/admin/legal-holds?include_released=true"),
+        fetch("/api/v1/admin/anomalies"),
       ]);
       if (pRes.ok) setPulse((await pRes.json()).data);
       if (rRes.ok) setReviewerApps((await rRes.json()).data);
       if (oRes.ok) setPartnerOrgs((await oRes.json()).data);
       if (kRes.ok) setApiKeys((await kRes.json()).data);
       if (aRes.ok) setAuditEvents((await aRes.json()).data);
+      if (anRes.ok) setOnboardingAnalytics((await anRes.json()).data);
+      if (uRes.ok) setUsersDirectory((await uRes.json()).data);
+      if (tRes.ok) setSupportTickets((await tRes.json()).data);
+      if (eRes.ok) setEmailLogs((await eRes.json()).data);
+      if (bRes.ok) setAnnouncements((await bRes.json()).data);
+      if (sRes.ok) setPlatformSettings((await sRes.json()).data);
+      if (apRes.ok) setGovernanceApprovals((await apRes.json()).data);
+      if (lhRes.ok) setLegalHolds((await lhRes.json()).data ?? []);
+      if (anomRes.ok) setAnomalies((await anomRes.json()).data);
     } finally {
       setRefreshing(false);
+    }
+  }
+
+  function handleExportExecutiveDigest() {
+    const digest = {
+      generatedAt: new Date().toISOString(),
+      platformHealth: pulse.telemetry.evaluation,
+      onboardingSummary: {
+        totalUsers: onboardingAnalytics.totalUsers,
+        signups24h: onboardingAnalytics.signups24h,
+        signups7d: onboardingAnalytics.signups7d,
+        savedPuCompletionPct: onboardingAnalytics.savedPuCompletionPct,
+        byRole: onboardingAnalytics.byRole,
+      },
+      governanceCounts: pulse.governanceCounts,
+      openTickets: supportTickets.filter((t) => t.status === "OPEN").length,
+      activeLegalHolds: legalHolds.filter((h) => !h.releasedAt).length,
+      circuitBreakers: {
+        submissionsPaused: platformSettings.submissionsPaused,
+        registrationsPaused: platformSettings.registrationsPaused,
+        requireDualAdminApproval: platformSettings.requireDualAdminApproval,
+      },
+      latestCheckpointCode: pulse.telemetry.snapshot.latestCheckpointCode,
+    };
+    const blob = new Blob([JSON.stringify(digest, null, 2)], {
+      type: "application/json",
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `votetrace-executive-digest-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  async function handleRunSweeperNow() {
+    setErrorMsg(null);
+    setStatusMsg(null);
+    const res = await fetch("/api/v1/ops/sweep", { method: "POST" });
+    if (res.ok) {
+      setStatusMsg("Recovery sweeper & maintenance job executed cleanly.");
+      await refreshAll();
+    } else {
+      setErrorMsg("Sweeper execution failed.");
     }
   }
 
@@ -253,26 +391,27 @@ export function AdminControlRoomClient({
 
   return (
     <div className="space-y-6">
-      {!pulse.migration0009Ready && (
+      {(!pulse.migration0009Ready || !platformSettings.migration0010Ready) && (
         <div className="rounded-feature border border-vt-orange bg-amber-50 p-4 text-sm text-amber-950">
           <div className="flex items-start gap-3">
             <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" />
             <div>
               <p className="font-mono text-xs font-bold uppercase tracking-[1.3px]">
-                Migration 0009 Pending on Live Database
+                Database Migration Pending
               </p>
               <p className="mt-1">
                 Run <code>pnpm db:migrate</code> with your OVHcloud Postgres tunnel
-                open to create the partner organization, API key, reviewer
-                application, and verifiable briefing tables.
+                open to activate all Super-Admin Suite tables (Migration 0010).
               </p>
             </div>
           </div>
         </div>
       )}
 
+      <AdminGlobalSearchBar />
+
       {/* Top KPI Strip */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
         <div className="rounded-feature border border-vt-frame bg-white p-4">
           <p className="vt-mono-label text-vt-secondary">System Health</p>
           <p className="mt-1 font-display text-2xl uppercase text-vt-green">
@@ -280,6 +419,24 @@ export function AdminControlRoomClient({
           </p>
           <p className="mt-1 text-xs text-vt-muted">
             Submissions (1h): {pulse.telemetry.snapshot.submissionsLast1h}
+          </p>
+        </div>
+        <div className="rounded-feature border border-vt-frame bg-white p-4">
+          <p className="vt-mono-label text-vt-secondary">Onboarded Users</p>
+          <p className="mt-1 font-display text-2xl tabular-nums text-vt-white">
+            {onboardingAnalytics.totalUsers.toLocaleString()}
+          </p>
+          <p className="mt-1 text-xs text-vt-green">
+            +{onboardingAnalytics.signups24h} in 24h ({onboardingAnalytics.savedPuCompletionPct}% PU)
+          </p>
+        </div>
+        <div className="rounded-feature border border-vt-frame bg-white p-4">
+          <p className="vt-mono-label text-vt-secondary">Open Inbox</p>
+          <p className="mt-1 font-display text-2xl tabular-nums text-vt-white">
+            {supportTickets.filter((t) => t.status === "OPEN").length}
+          </p>
+          <p className="mt-1 text-xs text-vt-muted">
+            Total tickets: {supportTickets.length}
           </p>
         </div>
         <div className="rounded-feature border border-vt-frame bg-white p-4">
@@ -295,43 +452,39 @@ export function AdminControlRoomClient({
             {pulse.governanceCounts.accreditedPartnersCount}
           </p>
           <p className="mt-1 text-xs text-vt-muted">
-            Pending review: {pulse.governanceCounts.pendingPartnersCount}
+            API keys: {pulse.governanceCounts.activeApiKeysCount}
           </p>
         </div>
         <div className="rounded-feature border border-vt-frame bg-white p-4">
-          <p className="vt-mono-label text-vt-secondary">Active API Keys</p>
-          <p className="mt-1 font-display text-2xl tabular-nums text-vt-white">
-            {pulse.governanceCounts.activeApiKeysCount}
-          </p>
-          <p className="mt-1 text-xs text-vt-muted">Scoped read-only feeds</p>
-        </div>
-        <div className="rounded-feature border border-vt-frame bg-white p-4">
-          <p className="vt-mono-label text-vt-secondary">Sealed Briefings</p>
-          <p className="mt-1 font-display text-2xl tabular-nums text-vt-white">
-            {pulse.governanceCounts.totalReportsGenerated}
+          <p className="vt-mono-label text-vt-secondary">Merkle Anchor</p>
+          <p className="mt-1 font-mono text-xs font-bold text-vt-white break-all">
+            {pulse.telemetry.snapshot.latestCheckpointCode ?? "NONE"}
           </p>
           <p className="mt-1 text-xs text-vt-muted">
-            Checkpoint: {pulse.telemetry.snapshot.latestCheckpointCode ?? "NONE"}
+            Briefings: {pulse.governanceCounts.totalReportsGenerated}
           </p>
         </div>
       </div>
 
-      {/* Tabs + Refresh */}
+      {/* Tabs + Executive Actions */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-vt-frame pb-3">
         <div className="flex flex-wrap gap-2">
           {(
             [
-              ["pulse", "Live Election-Day Pulse", Activity],
-              ["reviewers", `Reviewer Queue (${reviewerApps.length})`, UserCheck],
-              ["partners", `Partner Orgs (${partnerOrgs.length})`, Building2],
-              ["keys_audit", `API Keys & Audit (${apiKeys.length})`, KeyRound],
+              ["pulse", "Pulse & Ops", Activity],
+              ["users", `Users & Growth (${onboardingAnalytics.totalUsers})`, Users],
+              ["inbox", `Inbox (${supportTickets.filter((t) => t.status === "OPEN").length})`, Inbox],
+              ["reviewers", `Reviewers (${reviewerApps.length})`, UserCheck],
+              ["partners", `Partners (${partnerOrgs.length})`, Building2],
+              ["trust", "Trust & Safety", ShieldAlert],
+              ["broadcasts", "Broadcasts & Audit", Megaphone],
             ] as const
           ).map(([id, label, Icon]) => (
             <button
               key={id}
               type="button"
               onClick={() => setActiveTab(id)}
-              className={`inline-flex items-center gap-2 rounded-feature px-3.5 py-2 font-mono text-xs font-bold uppercase tracking-[1.2px] transition-colors ${
+              className={`inline-flex items-center gap-1.5 rounded-feature px-3 py-2 font-mono text-xs font-bold uppercase tracking-[1.1px] transition-colors ${
                 activeTab === id
                   ? "bg-vt-flag text-white"
                   : "border border-vt-frame bg-white text-vt-white hover:bg-vt-slate"
@@ -343,15 +496,34 @@ export function AdminControlRoomClient({
           ))}
         </div>
 
-        <button
-          type="button"
-          onClick={refreshAll}
-          disabled={refreshing}
-          className="vt-btn-outline inline-flex items-center gap-2 text-xs"
-        >
-          <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} />
-          REFRESH
-        </button>
+        <div className="flex flex-wrap gap-2">
+          {isAdmin && (
+            <button
+              type="button"
+              onClick={handleRunSweeperNow}
+              className="vt-btn-outline text-xs"
+            >
+              RUN SWEEPER
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={handleExportExecutiveDigest}
+            className="vt-btn-outline inline-flex items-center gap-1.5 text-xs"
+          >
+            <Download className="h-3.5 w-3.5" />
+            DIGEST JSON
+          </button>
+          <button
+            type="button"
+            onClick={refreshAll}
+            disabled={refreshing}
+            className="vt-btn-outline inline-flex items-center gap-1.5 text-xs"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} />
+            REFRESH
+          </button>
+        </div>
       </div>
 
       {statusMsg && (
@@ -797,9 +969,80 @@ export function AdminControlRoomClient({
         </div>
       )}
 
-      {/* TAB 4: API KEYS & AUDIT TRAIL */}
-      {activeTab === "keys_audit" && (
-        <div className="grid gap-6 lg:grid-cols-2">
+      {/* TAB 2: USERS & ONBOARDING GROWTH */}
+      {activeTab === "users" && (
+        <AdminUsersGrowthTab
+          isAdmin={isAdmin}
+          analytics={onboardingAnalytics}
+          users={usersDirectory}
+          onRefresh={refreshAll}
+          onMessage={(m) => {
+            setErrorMsg(null);
+            setStatusMsg(m);
+          }}
+          onError={(e) => {
+            setStatusMsg(null);
+            setErrorMsg(e);
+          }}
+        />
+      )}
+
+      {/* TAB 3: UNIFIED MESSAGES & EMAIL INBOX */}
+      {activeTab === "inbox" && (
+        <AdminInboxTab
+          isAdmin={isAdmin}
+          tickets={supportTickets}
+          emailLogs={emailLogs}
+          brevoConfigured={platformSettings.brevoApiConfigured}
+          onRefresh={refreshAll}
+          onMessage={(m) => {
+            setErrorMsg(null);
+            setStatusMsg(m);
+          }}
+          onError={(e) => {
+            setStatusMsg(null);
+            setErrorMsg(e);
+          }}
+        />
+      )}
+
+      {/* TAB 6: TRUST, SAFETY, CIRCUIT BREAKERS & LEGAL HOLDS */}
+      {activeTab === "trust" && (
+        <AdminTrustSafetyTab
+          isAdmin={isAdmin}
+          settings={platformSettings}
+          approvals={governanceApprovals}
+          legalHolds={legalHolds}
+          anomalies={anomalies}
+          onRefresh={refreshAll}
+          onMessage={(m) => {
+            setErrorMsg(null);
+            setStatusMsg(m);
+          }}
+          onError={(e) => {
+            setStatusMsg(null);
+            setErrorMsg(e);
+          }}
+        />
+      )}
+
+      {/* TAB 7: BROADCASTS, API KEYS & AUDIT TRAIL */}
+      {activeTab === "broadcasts" && (
+        <div className="space-y-6">
+          <AdminBroadcastsTab
+            isAdmin={isAdmin}
+            announcements={announcements}
+            onRefresh={refreshAll}
+            onMessage={(m) => {
+              setErrorMsg(null);
+              setStatusMsg(m);
+            }}
+            onError={(e) => {
+              setStatusMsg(null);
+              setErrorMsg(e);
+            }}
+          />
+          <div className="grid gap-6 lg:grid-cols-2">
           <section className="rounded-feature border border-vt-frame bg-white p-5 space-y-3">
             <h2 className="vt-mono-label text-vt-green">
               Partner API Keys (Emergency Kill-Switch)
@@ -866,6 +1109,7 @@ export function AdminControlRoomClient({
               ))}
             </div>
           </section>
+          </div>
         </div>
       )}
     </div>

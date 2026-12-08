@@ -19,6 +19,9 @@ export interface PortalStrings {
   partnersEyebrow: string;
   partnersTitle: string;
   partnersDesc: string;
+  contactEyebrow: string;
+  contactTitle: string;
+  contactDesc: string;
   privacyEyebrow: string;
   privacyTitle: string;
   privacySummaryTitle: string;
@@ -54,6 +57,10 @@ export const PORTAL_STRINGS: Record<SupportedLocale, PortalStrings> = {
     partnersTitle: "OBSERVERS, CSO & PARTY SITUATION ROOM",
     partnersDesc:
       "Equal-access zero-PII election data feeds, team delegation workspaces, and SHA-256 cryptographically verifiable briefings for international observer missions, domestic CSOs, media, and political parties.",
+    contactEyebrow: "GOVERNANCE SUPPORT DESK",
+    contactTitle: "CONTACT VOTETRACE NIGERIA",
+    contactDesc:
+      "Reach our team for citizen support, international observer accreditation, NDPA 2023 privacy requests, media inquiries, or legal-hold notices.",
     privacyEyebrow: "NDPA 2023 · PRIVACY & DATA PROTECTION",
     privacyTitle: "PRIVACY POLICY",
     privacySummaryTitle: "PLAIN-LANGUAGE CITIZEN PRIVACY SUMMARY",
@@ -90,6 +97,10 @@ export const PORTAL_STRINGS: Record<SupportedLocale, PortalStrings> = {
     partnersTitle: "ƊAKIN BAYANAN MASU SA IDO DA JAM'IYYU",
     partnersDesc:
       "Daidaitaccen damar samun bayanan zaɓe marasa sirrin mutum, daftarin rahoto mai hatimin SHA-256, da maɓallan API ga ƙungiyoyin duniya, CSOs, da jam'iyyun siyasa.",
+    contactEyebrow: "TEBURIN TAIMAKO DA GUDANARWA",
+    contactTitle: "TUNTUƁI VOTETRACE NIGERIA",
+    contactDesc:
+      "Tuntuɓi tawagarmu don taimakon ɗan ƙasa, sahihancin masu sa ido, buƙatun sirrin NDPA 2023, ko sanarwar riƙon shari'a.",
     privacyEyebrow: "DOKAR NDPA 2023 · KARE SIRRI",
     privacyTitle: "TSARIN KARE SIRRI",
     privacySummaryTitle: "TAƘAITACCEN BAYANIN KARE SIRRIN ƊAN ƘASA",
@@ -126,6 +137,10 @@ export const PORTAL_STRINGS: Record<SupportedLocale, PortalStrings> = {
     partnersTitle: "YÀRÁ ÌRÒYÌN OLÙṢỌ́ ÀTI ẸGBẸ́ ÒṢÈLÚ",
     partnersDesc:
       "Ìwọlé dọ́gba sí dátà ìdìbò láìsí àṣírí aráàlú, àwọn ìròyìn SHA-256 tí a lè fìdí múlẹ̀, àti bọ́tìnì API fún àwọn olùṣọ́ àgbáyé, CSOs, àti ẹgbẹ́ òṣèlú.",
+    contactEyebrow: "TÁBÌLÌ ÌRÀNWỌ́ ÀTI ÌṢÀKÓSO",
+    contactTitle: "KÀNSÍ VOTETRACE NIGERIA",
+    contactDesc:
+      "Kànsí ẹgbẹ́ wa fún ìrànwọ́ aráàlú, ìfọwọ́sí àwọn olùṣọ́ àgbáyé, ìbéèrè àṣírí NDPA 2023, tàbí ìfitónilétí òfin.",
     privacyEyebrow: "ÒFIN NDPA 2023 · ÀÀBÒ ÀṢÍRÍ",
     privacyTitle: "ÒFIN ÀṢÍRÍ",
     privacySummaryTitle: "ÀKÓPỌ̀ ÀÀBÒ ÀṢÍRÍ FÚN ARÁÀLÚ",
@@ -162,6 +177,10 @@ export const PORTAL_STRINGS: Record<SupportedLocale, PortalStrings> = {
     partnersTitle: "ỤLỌ AKỤKỌ NDỊ NLEKỌTA NA ÒTÙ",
     partnersDesc:
       "Ohere nhata maka data ntụli aka na-enweghị nzuzo onye ọ bụla, akụkọ SHA-256 a pụrụ ịnwale, na igodo API maka ndị nlekọta mba ụwa, CSOs, na òtù ndọrọ ndọrọ ọchịchị.",
+    contactEyebrow: "ỌFỊS ENYEMAKA NA NCHỊKWA",
+    contactTitle: "KPỌTỤRỤ VOTETRACE NIGERIA",
+    contactDesc:
+      "Kpọtụrụ ndị otu anyị maka enyemaka ụmụ amaala, nkwado ndị nlekọta mba ụwa, arịrịọ nzuzo NDPA 2023, ma ọ bụ ọkwa iwu.",
     privacyEyebrow: "IWU NDPA 2023 · NCHEBE NZUZO",
     privacyTitle: "IWU NZUZO",
     privacySummaryTitle: "NCHỊKỌTA NCHEBE NZUZO ONYE OBODO",
@@ -198,6 +217,10 @@ export const PORTAL_STRINGS: Record<SupportedLocale, PortalStrings> = {
     partnersTitle: "OBSERVERS, CSO & PARTY SITUATION ROOM",
     partnersDesc:
       "Equal zero-PII election data feeds, team spaces, and SHA-256 verifiable briefings for international observers, domestic CSOs, media, and political parties.",
+    contactEyebrow: "GOVERNANCE SUPPORT DESK",
+    contactTitle: "CONTACT VOTETRACE NIGERIA",
+    contactDesc:
+      "Message our team for citizen help, international observer accreditation, NDPA 2023 privacy requests, press inquiries, or legal-hold notices.",
     privacyEyebrow: "NDPA 2023 · PRIVACY PROTECTION",
     privacyTitle: "PRIVACY POLICY",
     privacySummaryTitle: "SIMPLE CITIZEN PRIVACY SUMMARY",

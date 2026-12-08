@@ -111,8 +111,8 @@ export function VoteTraceLogo({
     return (
       <span className={`inline-flex flex-col items-center gap-2 ${className}`}>
         <VoteTraceMark size={MARK_SIZE.lg} />
-        <span className="font-sans text-xl font-bold tracking-tight text-vt-white">
-          VOTETRACE
+        <span className="font-sans text-lg font-bold tracking-tight text-vt-white whitespace-nowrap">
+          VoteTrace Nigeria
         </span>
         {showBadge && (
           <span className="rounded-ledger border border-vt-flag bg-vt-flag px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[1.5px] text-white">
@@ -127,8 +127,8 @@ export function VoteTraceLogo({
     <span className={`inline-flex items-center gap-2.5 ${className}`}>
       <VoteTraceMark size={iconPx} className="shrink-0" />
       <span className="flex items-baseline gap-2">
-        <span className="font-sans text-xl font-bold tracking-tight text-vt-white group-hover:text-vt-hover">
-          VOTETRACE
+        <span className="font-sans text-base sm:text-lg font-bold tracking-tight text-vt-white group-hover:text-vt-hover whitespace-nowrap">
+          VoteTrace Nigeria
         </span>
         {showBadge && (
           <span className="rounded-ledger border border-vt-flag bg-vt-flag px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[1.5px] text-white">

@@ -142,6 +142,30 @@ export function LandingContent({
                 {t.heroDescription}
               </p>
 
+              <div className="mt-5 rounded-tile border border-vt-frame bg-vt-slate/45 px-4 py-3.5 text-sm leading-relaxed text-vt-white">
+                <p>
+                  <strong>VoteTrace Nigeria</strong> (<code>votetrace.ng</code>) is an
+                  independent, non-partisan, non-AI civic transparency web application for
+                  documenting Nigerian polling-unit Form EC8A election results, verifying
+                  SHA-256 and Merkle proofs, and comparing citizen evidence against official
+                  INEC collation records.
+                </p>
+                <p className="mt-2 text-xs text-vt-muted">
+                  <strong>No login required to explore:</strong> All public dashboards,
+                  maps, polling-unit directories, candidate registers, and discrepancy reports
+                  are freely accessible without an account. Optional Google Sign-In is used
+                  strictly to authenticate citizen reporters who choose to submit Form EC8A
+                  evidence.{" "}
+                  <Link href="/privacy" className="text-vt-green underline hover:text-vt-hover">
+                    Privacy Policy
+                  </Link>{" "}
+                  |{" "}
+                  <Link href="/terms" className="text-vt-green underline hover:text-vt-hover">
+                    Terms of Service
+                  </Link>
+                </p>
+              </div>
+
               <form
                 action="/polling-units"
                 method="GET"

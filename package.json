@@ -2,7 +2,7 @@
   "name": "votetrace-nigeria",
   "version": "0.1.0",
   "private": true,
-  "description": "VoteTrace Nigeria | AI-Powered Citizen Election Reporting, Result Verification & Transparency Platform",
+  "description": "VoteTrace Nigeria | Independent Citizen Election Reporting, Cryptographic Verification & Transparency Platform",
   "scripts": {
     "dev": "pnpm --filter @votetrace/web dev",
     "build": "pnpm --filter @votetrace/shared build && pnpm --filter @votetrace/web build",

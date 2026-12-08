@@ -17,7 +17,7 @@ export function LegalSummaryBanner({ kind }: { kind: "privacy" | "terms" }) {
           {isPrivacy ? t.privacyTitle : t.termsTitle}
         </h1>
         <p className="mt-3 font-mono text-xs uppercase tracking-[1.4px] text-vt-secondary">
-          EFFECTIVE DATE: DECEMBER 6, 2026 | PLATFORM: VOTETRACE NIGERIA (HTTPS://VOTETRACE.NG)
+          EFFECTIVE DATE: DECEMBER 8, 2026 | PLATFORM: VOTETRACE NIGERIA (HTTPS://VOTETRACE.NG)
         </p>
       </div>
 

@@ -50,7 +50,11 @@ export default async function LandingPage() {
       totalPollingUnits={meta.nationalSummary.totalPollingUnits}
       totalWards={meta.nationalSummary.totalWards}
       totalLocalGovernments={meta.nationalSummary.totalLocalGovernments}
-      registeredPoliticalParties={meta.nationalSummary.registeredPoliticalParties}
+      registeredPoliticalParties={
+        parties.length > 0
+          ? parties.length
+          : meta.nationalSummary.registeredPoliticalParties
+      }
       partyCount={parties.length}
       activeProvider={meta.activeProvider}
       categoryLabels={categoryLabels}

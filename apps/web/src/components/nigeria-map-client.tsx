@@ -71,6 +71,8 @@ export function NigeriaMapClient({ overview }: NigeriaMapClientProps) {
     const configuredStyleUrl = process.env.NEXT_PUBLIC_MAP_STYLE_URL?.trim();
     let fellBackToRaster = false;
 
+    maplibregl.setWorkerUrl("/maplibre-gl-worker.js");
+
     const map = new maplibregl.Map({
       container: containerRef.current,
       style: configuredStyleUrl || DEFAULT_RASTER_STYLE,

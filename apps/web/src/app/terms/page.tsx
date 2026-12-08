@@ -3,7 +3,7 @@ import Link from "next/link";
 import { LegalSummaryBanner } from "@/components/legal-summary-banner";
 
 export const metadata: Metadata = {
-  title: "Terms of Service | VoteTrace Nigeria",
+  title: "Terms of Service",
   description:
     "Terms of Service, strict political neutrality rules, evidence preservation policy, and acceptable use standards for VoteTrace Nigeria.",
 };

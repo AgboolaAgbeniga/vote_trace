@@ -24,7 +24,6 @@ export interface SendEmailResult {
 
 const DEFAULT_ALLOWED_SENDERS = [
   "admin@votetrace.ng",
-  "agboola@votetrace.ng",
   "no-reply@votetrace.ng",
 ];
 

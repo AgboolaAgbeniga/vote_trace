@@ -1286,6 +1286,275 @@ export const superAdminRepo = {
     return res;
   },
 
+  async composeAndSendAdminEmail(params: {
+    actorUserId: string;
+    actorRole: string;
+    toEmail: string;
+    toName?: string | null;
+    fromEmail?: string | null;
+    subject: string;
+    body: string;
+    trackAsThread?: boolean;
+  }) {
+    if (!canMutateGovernance(params.actorRole)) {
+      throw new Error("Forbidden: ADMIN role required.");
+    }
+    const cleanTo = params.toEmail.trim().toLowerCase();
+    if (!cleanTo.includes("@") || cleanTo.length > 254) {
+      throw new Error("Valid recipient email address is required.");
+    }
+    const cleanSubject = params.subject.trim().slice(0, 200);
+    if (cleanSubject.length < 2) {
+      throw new Error("Email subject must be at least 2 characters.");
+    }
+    const cleanBody = params.body.trim().slice(0, 5000);
+    if (cleanBody.length < 2) {
+      throw new Error("Email message body cannot be empty.");
+    }
+
+    const allowedSenders = getAllowedBrevoSenders();
+    const requestedFrom = params.fromEmail?.trim().toLowerCase();
+    const resolvedFrom =
+      requestedFrom && allowedSenders.includes(requestedFrom)
+        ? requestedFrom
+        : allowedSenders[0] || "admin@votetrace.ng";
+
+    const cleanToName = params.toName?.trim().slice(0, 140) || cleanTo;
+    const shouldTrack = params.trackAsThread !== false;
+    let ticketId: string | null = null;
+    let ticketCode: string | null = null;
+
+    if (shouldTrack && isSupabaseServiceRoleConfigured()) {
+      const admin = createSupabaseAdminClient();
+      const candidateCode = generateTicketCode();
+      const { data: ticketRow, error: tErr } = await admin
+        .from("support_tickets")
+        .insert({
+          ticket_code: candidateCode,
+          category: "GENERAL_SUPPORT",
+          sender_name: cleanToName,
+          sender_email: cleanTo,
+          organization_name: `Outbound via ${resolvedFrom}`,
+          subject: cleanSubject,
+          message_body: `[OUTBOUND EMAIL | From: ${resolvedFrom} -> To: ${cleanTo}]\n\n${cleanBody}`.slice(
+            0,
+            5000
+          ),
+          status: "WAITING_ON_SENDER",
+          priority: "NORMAL",
+          assigned_admin_id: params.actorUserId,
+        })
+        .select("id, ticket_code")
+        .single();
+
+      if (!tErr && ticketRow) {
+        ticketId = String(ticketRow.id);
+        ticketCode = String(ticketRow.ticket_code);
+      }
+    }
+
+    const subjectWithRef = ticketCode
+      ? `[${ticketCode}] ${cleanSubject}`.slice(0, 240)
+      : cleanSubject;
+
+    const emailResult = await sendTransactionalEmail({
+      toEmail: cleanTo,
+      toName: cleanToName,
+      fromEmail: resolvedFrom,
+      replyToEmail:
+        resolvedFrom === "no-reply@votetrace.ng"
+          ? "admin@votetrace.ng"
+          : resolvedFrom,
+      subject: subjectWithRef,
+      textContent: cleanBody,
+      templateCategory: "ADMIN_OUTBOUND_COMPOSE",
+      relatedEntityId: ticketId,
+      actorUserId: params.actorUserId,
+    });
+
+    if (ticketId && isSupabaseServiceRoleConfigured()) {
+      const admin = createSupabaseAdminClient();
+      await admin.from("support_replies").insert({
+        ticket_id: ticketId,
+        author_user_id: params.actorUserId,
+        is_internal_note: false,
+        body: `[Sent from ${resolvedFrom} to ${cleanTo}]\n\n${cleanBody}`,
+        delivery_status: emailResult.status,
+        brevo_message_id: emailResult.providerMessageId,
+      });
+    }
+
+    await appendAudit({
+      actorUserId: params.actorUserId,
+      actorType: params.actorRole,
+      entityTable: "email_delivery_logs",
+      entityId: emailResult.logId ?? ticketId ?? cleanTo,
+      action: "ADMIN_EMAIL_COMPOSED",
+      newState: {
+        fromEmail: resolvedFrom,
+        recipientDomain: cleanTo.split("@")[1] ?? "unknown",
+        deliveryStatus: emailResult.status,
+        ticketCode,
+      },
+    });
+
+    return {
+      ticketId,
+      ticketCode,
+      fromEmail: resolvedFrom,
+      emailResult,
+    };
+  },
+
+  async ingestInboundEmail(params: {
+    fromEmail: string;
+    fromName?: string | null;
+    toEmail: string;
+    subject: string;
+    textBody: string;
+  }): Promise<{
+    action: "CREATED" | "APPENDED";
+    ticketId: string;
+    ticketCode: string;
+  }> {
+    if (!isSupabaseServiceRoleConfigured()) {
+      throw new Error("Live database unavailable for inbound email ingestion.");
+    }
+    const cleanFrom = params.fromEmail.trim().toLowerCase().slice(0, 254);
+    const cleanTo = params.toEmail.trim().toLowerCase().slice(0, 254);
+    if (!cleanFrom.includes("@") || !cleanTo.includes("@")) {
+      throw new Error("Valid fromEmail and toEmail are required.");
+    }
+
+    const cleanFromName =
+      params.fromName?.trim().slice(0, 140) || cleanFrom.split("@")[0] || cleanFrom;
+    const cleanSubject = (params.subject.trim() || "(No subject)").slice(0, 200);
+    const cleanBody = (params.textBody.trim() || "(Empty email body)").slice(0, 5000);
+
+    const lowerSubj = cleanSubject.toLowerCase();
+    let category: SupportTicketCategory = "GENERAL_SUPPORT";
+    if (lowerSubj.includes("[security]") || lowerSubj.includes("vulnerability")) {
+      category = "SECURITY_DISCLOSURE";
+    } else if (
+      lowerSubj.includes("legal hold") ||
+      lowerSubj.includes("subpoena") ||
+      lowerSubj.includes("tribunal")
+    ) {
+      category = "LEGAL_HOLD_NOTICE";
+    } else if (
+      lowerSubj.includes("privacy") ||
+      lowerSubj.includes("ndpa") ||
+      lowerSubj.includes("delete my")
+    ) {
+      category = "NDPA_PRIVACY_DELETION";
+    } else if (
+      lowerSubj.includes("press") ||
+      lowerSubj.includes("media") ||
+      lowerSubj.includes("journalist")
+    ) {
+      category = "MEDIA_PRESS";
+    } else if (
+      lowerSubj.includes("partner") ||
+      lowerSubj.includes("observer") ||
+      lowerSubj.includes("grant") ||
+      lowerSubj.includes("fellowship") ||
+      lowerSubj.includes("cso")
+    ) {
+      category = "OBSERVER_PARTNER_INQUIRY";
+    }
+
+    const admin = createSupabaseAdminClient();
+    const codeMatch = cleanSubject.match(/\b(TKT-2027-[A-Z0-9]+|VTR-SUP-[A-Z0-9-]+)\b/i);
+    let existingTicket: { id: string; ticket_code: string; message_body: string } | null = null;
+
+    if (codeMatch?.[1]) {
+      const { data } = await admin
+        .from("support_tickets")
+        .select("id, ticket_code, message_body")
+        .eq("ticket_code", codeMatch[1].toUpperCase())
+        .maybeSingle();
+      if (data) {
+        existingTicket = {
+          id: String(data.id),
+          ticket_code: String(data.ticket_code),
+          message_body: String(data.message_body ?? ""),
+        };
+      }
+    }
+
+    if (!existingTicket) {
+      const baseSubject = cleanSubject.replace(/^(re|fwd|fw):\s*/gi, "").trim();
+      if (baseSubject.length >= 3) {
+        const { data } = await admin
+          .from("support_tickets")
+          .select("id, ticket_code, message_body")
+          .eq("sender_email", cleanFrom)
+          .neq("status", "SPAM")
+          .ilike("subject", `%${baseSubject}%`)
+          .order("created_at", { ascending: false })
+          .limit(1)
+          .maybeSingle();
+        if (data) {
+          existingTicket = {
+            id: String(data.id),
+            ticket_code: String(data.ticket_code),
+            message_body: String(data.message_body ?? ""),
+          };
+        }
+      }
+    }
+
+    if (existingTicket) {
+      const stamp = new Date().toISOString();
+      const updatedBody = `${existingTicket.message_body}\n\n--- INBOUND EMAIL (${stamp} | From: ${cleanFrom} -> To: ${cleanTo}) ---\n${cleanBody}`.slice(
+        0,
+        12000
+      );
+      const { error: updErr } = await admin
+        .from("support_tickets")
+        .update({
+          message_body: updatedBody,
+          status: "OPEN",
+          updated_at: stamp,
+        })
+        .eq("id", existingTicket.id);
+      if (updErr) throw new Error(updErr.message);
+
+      return {
+        action: "APPENDED",
+        ticketId: existingTicket.id,
+        ticketCode: existingTicket.ticket_code,
+      };
+    }
+
+    const ticketCode = generateTicketCode();
+    const { data: created, error: insErr } = await admin
+      .from("support_tickets")
+      .insert({
+        ticket_code: ticketCode,
+        category,
+        sender_name: cleanFromName,
+        sender_email: cleanFrom,
+        organization_name: `Inbound -> ${cleanTo}`,
+        subject: cleanSubject,
+        message_body: cleanBody,
+        status: "OPEN",
+        priority: deriveDefaultTicketPriority(category),
+      })
+      .select("id, ticket_code")
+      .single();
+
+    if (insErr || !created) {
+      throw new Error(insErr?.message ?? "Failed storing inbound email.");
+    }
+
+    return {
+      action: "CREATED",
+      ticketId: String(created.id),
+      ticketCode: String(created.ticket_code),
+    };
+  },
+
   async listActiveAnnouncements(): Promise<SiteAnnouncementRecord[]> {
     if (!isSupabaseServiceRoleConfigured()) return [];
     const admin = createSupabaseAdminClient();

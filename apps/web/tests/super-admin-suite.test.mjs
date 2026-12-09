@@ -96,8 +96,11 @@ test("Super-Admin Suite: all new routes, components, and libraries exist with ze
     "apps/web/src/app/api/v1/admin/users/[id]/route.ts",
     "apps/web/src/app/api/v1/admin/staff-invitations/route.ts",
     "apps/web/src/app/api/v1/admin/tickets/route.ts",
+    "apps/web/src/app/api/v1/admin/emails/route.ts",
+    "apps/web/src/app/api/v1/webhooks/inbound-email/route.ts",
     "apps/web/src/app/api/v1/admin/settings/route.ts",
     "apps/web/src/app/api/v1/admin/search/route.ts",
+    "infra/cloudflare/inbound-email-worker.js",
   ];
   for (const rel of files) {
     const full = path.join(REPO_ROOT, rel);
@@ -105,4 +108,25 @@ test("Super-Admin Suite: all new routes, components, and libraries exist with ze
     const content = fs.readFileSync(full, "utf8");
     assert.equal(content.includes("\u2014"), false, `${rel} must contain zero em-dashes`);
   }
+
+  const emailsRoute = fs.readFileSync(
+    path.join(REPO_ROOT, "apps/web/src/app/api/v1/admin/emails/route.ts"),
+    "utf8"
+  );
+  assert.match(emailsRoute, /export async function GET/);
+  assert.match(emailsRoute, /export async function POST/);
+  assert.match(emailsRoute, /canMutateGovernance/);
+
+  const inboundWebhook = fs.readFileSync(
+    path.join(REPO_ROOT, "apps/web/src/app/api/v1/webhooks/inbound-email/route.ts"),
+    "utf8"
+  );
+  assert.match(inboundWebhook, /timingSafeEqual/);
+  assert.match(inboundWebhook, /ingestInboundEmail/);
+
+  const workerSrc = fs.readFileSync(
+    path.join(REPO_ROOT, "infra/cloudflare/inbound-email-worker.js"),
+    "utf8"
+  );
+  assert.match(workerSrc, /message\.forward/);
 });

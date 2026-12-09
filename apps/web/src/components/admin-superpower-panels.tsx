@@ -580,6 +580,50 @@ export function AdminInboxTab({
   );
   const [isInternalNote, setIsInternalNote] = useState(false);
   const [sending, setSending] = useState(false);
+  const [showCompose, setShowCompose] = useState(false);
+  const [composeFromEmail, setComposeFromEmail] = useState(
+    allowedSenders[0] || "admin@votetrace.ng"
+  );
+  const [composeToEmail, setComposeToEmail] = useState("");
+  const [composeToName, setComposeToName] = useState("");
+  const [composeSubject, setComposeSubject] = useState("");
+  const [composeBody, setComposeBody] = useState("");
+  const [composing, setComposing] = useState(false);
+
+  async function handleComposeSend(e: React.FormEvent) {
+    e.preventDefault();
+    if (!composeToEmail.trim() || !composeSubject.trim() || !composeBody.trim()) {
+      return;
+    }
+    setComposing(true);
+    const res = await fetch("/api/v1/admin/emails", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        fromEmail: composeFromEmail,
+        toEmail: composeToEmail,
+        toName: composeToName || null,
+        subject: composeSubject,
+        body: composeBody,
+        trackAsThread: true,
+      }),
+    });
+    const json = await res.json();
+    setComposing(false);
+    if (!res.ok) {
+      onError(json.error ?? "Failed sending outbound email.");
+      return;
+    }
+    const statusLabel = json.data?.emailResult?.status ?? "SENT";
+    const refLabel = json.data?.ticketCode ? ` | Thread ${json.data.ticketCode}` : "";
+    onMessage(`Outbound email processed via Brevo (status: ${statusLabel}${refLabel}).`);
+    setComposeToEmail("");
+    setComposeToName("");
+    setComposeSubject("");
+    setComposeBody("");
+    setShowCompose(false);
+    await onRefresh();
+  }
 
   useEffect(() => {
     if (!selectedTicket) {
@@ -651,6 +695,133 @@ export function AdminInboxTab({
           <code>admin@votetrace.ng</code>. Replies are still saved and can be retried
           in 1 click once the key is added.
         </div>
+      )}
+
+      {isAdmin && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-feature border border-vt-frame bg-white px-4 py-3">
+          <div className="text-xs text-vt-secondary">
+            <span className="font-mono font-bold uppercase text-vt-green">
+              Two-Way Mailroom
+            </span>{" "}
+            Send new outbound emails via Brevo or reply to incoming contact and forwarded @votetrace.ng threads.
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowCompose((prev) => !prev)}
+            className="vt-btn-primary inline-flex items-center gap-1.5 text-xs"
+          >
+            <Mail className="h-3.5 w-3.5" />
+            {showCompose ? "Close Composer" : "Compose New Email"}
+          </button>
+        </div>
+      )}
+
+      {isAdmin && showCompose && (
+        <form
+          onSubmit={handleComposeSend}
+          className="rounded-feature border border-vt-green/50 bg-white p-5 space-y-4 shadow-sm"
+        >
+          <div className="flex items-center justify-between border-b border-vt-frame pb-2.5">
+            <h3 className="vt-mono-label text-vt-green">
+              Compose New Outbound Email (Brevo)
+            </h3>
+            <span className="font-mono text-[11px] text-vt-secondary">
+              Logged &amp; threaded automatically in Inbox
+            </span>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-3">
+            <div>
+              <label htmlFor="compose-from" className="vt-mono-label text-vt-secondary">
+                Send From
+              </label>
+              <select
+                id="compose-from"
+                value={composeFromEmail}
+                onChange={(e) => setComposeFromEmail(e.target.value)}
+                className="vt-input vt-select mt-1 w-full text-xs"
+              >
+                {allowedSenders.map((addr) => (
+                  <option key={addr} value={addr}>
+                    {addr}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label htmlFor="compose-to-email" className="vt-mono-label text-vt-secondary">
+                To Email *
+              </label>
+              <input
+                id="compose-to-email"
+                type="email"
+                required
+                value={composeToEmail}
+                onChange={(e) => setComposeToEmail(e.target.value)}
+                placeholder="partner@organization.org"
+                className="vt-input mt-1 w-full text-xs"
+              />
+            </div>
+            <div>
+              <label htmlFor="compose-to-name" className="vt-mono-label text-vt-secondary">
+                Recipient Name
+              </label>
+              <input
+                id="compose-to-name"
+                type="text"
+                value={composeToName}
+                onChange={(e) => setComposeToName(e.target.value)}
+                placeholder="Programs Team (Optional)"
+                className="vt-input mt-1 w-full text-xs"
+              />
+            </div>
+          </div>
+          <div>
+            <label htmlFor="compose-subject" className="vt-mono-label text-vt-secondary">
+              Subject *
+            </label>
+            <input
+              id="compose-subject"
+              type="text"
+              required
+              minLength={2}
+              value={composeSubject}
+              onChange={(e) => setComposeSubject(e.target.value)}
+              placeholder="Nigeria 2027 Election Transparency Partnership"
+              className="vt-input mt-1 w-full text-xs"
+            />
+          </div>
+          <div>
+            <label htmlFor="compose-body" className="vt-mono-label text-vt-secondary">
+              Message Body *
+            </label>
+            <textarea
+              id="compose-body"
+              required
+              rows={5}
+              value={composeBody}
+              onChange={(e) => setComposeBody(e.target.value)}
+              placeholder="Write your official VoteTrace Nigeria email message..."
+              className="vt-input mt-1 w-full text-sm"
+            />
+          </div>
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setShowCompose(false)}
+              className="vt-btn-secondary text-xs"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={composing}
+              className="vt-btn-primary inline-flex items-center gap-1.5 text-xs"
+            >
+              <Send className="h-3.5 w-3.5" />
+              {composing ? "Sending..." : "Send Email"}
+            </button>
+          </div>
+        </form>
       )}
 
       <div className="grid gap-6 lg:grid-cols-12">

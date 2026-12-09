@@ -3,6 +3,12 @@
   "version": "0.1.0",
   "private": true,
   "description": "VoteTrace Nigeria | Independent Citizen Election Reporting, Cryptographic Verification & Transparency Platform",
+  "license": "Apache-2.0",
+  "homepage": "https://votetrace.ng",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/votetrace-ng/vote_trace.git"
+  },
   "scripts": {
     "dev": "pnpm --filter @votetrace/web dev",
     "build": "pnpm --filter @votetrace/shared build && pnpm --filter @votetrace/web build",

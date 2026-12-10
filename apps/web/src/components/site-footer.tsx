@@ -71,6 +71,16 @@ export function SiteFooter() {
                 </Link>
               </li>
               <li>
+                <Link href="/elections" className="vt-link">
+                  2027 Elections by State
+                </Link>
+              </li>
+              <li>
+                <Link href="/guides" className="vt-link">
+                  2027 Civic Guides
+                </Link>
+              </li>
+              <li>
                 <Link href="/partners" className="vt-link">
                   {t.navPartners}
                 </Link>

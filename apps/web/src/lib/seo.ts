@@ -21,6 +21,15 @@ export const CORE_SEO_KEYWORDS = [
   "Nigeria election discrepancies tracker",
   "Evidence Act Section 84 digital election proof",
   "NDPA 2023 citizen observer privacy",
+  "Nigeria 2027 election results live",
+  "how to check polling unit Nigeria",
+  "APC PDP LP NNPP 2027 candidates",
+  "sakamakon zaben Najeriya 2027",
+  "rumfar zabe INEC",
+  "esi idibo Naijiria 2027",
+  "ibudo idibo INEC",
+  "nsonaazu ntuli aka Naijiria 2027",
+  "ebe ntuli aka INEC",
 ];
 
 export function buildPageMetadata(input: {
@@ -130,5 +139,73 @@ export function buildDatasetJsonLd(input: {
       url: SITE_URL,
     },
     isBasedOn: "https://www.inecnigeria.org",
+  };
+}
+
+export function buildBreadcrumbJsonLd(
+  items: Array<{ name: string; path: string }>
+) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((item, idx) => ({
+      "@type": "ListItem",
+      position: idx + 1,
+      name: item.name,
+      item: `${SITE_URL}${item.path.startsWith("/") ? item.path : `/${item.path}`}`,
+    })),
+  };
+}
+
+export function buildFaqJsonLd(
+  faqs: Array<{ question: string; answer: string }>
+) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((faq) => ({
+      "@type": "Question",
+      name: faq.question,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: faq.answer,
+      },
+    })),
+  };
+}
+
+export function buildArticleJsonLd(input: {
+  headline: string;
+  description: string;
+  path: string;
+  datePublished: string;
+  dateModified: string;
+  keywords: string[];
+}) {
+  const canonicalPath = input.path.startsWith("/") ? input.path : `/${input.path}`;
+  return {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: input.headline,
+    description: input.description,
+    url: `${SITE_URL}${canonicalPath}`,
+    datePublished: input.datePublished,
+    dateModified: input.dateModified,
+    keywords: input.keywords,
+    inLanguage: "en-NG",
+    author: {
+      "@type": "Organization",
+      name: SITE_NAME,
+      url: SITE_URL,
+    },
+    publisher: {
+      "@type": "Organization",
+      name: SITE_NAME,
+      url: SITE_URL,
+      logo: {
+        "@type": "ImageObject",
+        url: `${SITE_URL}/icons/icon-512.png`,
+      },
+    },
   };
 }

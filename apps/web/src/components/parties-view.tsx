@@ -1,9 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import type { PoliticalParty } from "@votetrace/shared";
 import { PartyLogoBadge } from "@/components/party-logo-badge";
 import { StatusPill } from "@/components/status-pill";
 import { useLocale } from "@/lib/locale-context";
+import { slugifySegment } from "@/lib/seo-slugs";
 
 export function PartiesView({ parties }: { parties: PoliticalParty[] }) {
   const { t } = useLocale();
@@ -35,7 +37,12 @@ export function PartiesView({ parties }: { parties: PoliticalParty[] }) {
             </div>
 
             <h2 className="mt-4 font-sans text-xl font-bold leading-snug text-vt-white">
-              {party.name}
+              <Link
+                href={`/parties/${slugifySegment(party.acronym)}`}
+                className="hover:text-vt-green hover:underline"
+              >
+                {party.name}
+              </Link>
             </h2>
 
             {party.historicalNotes && (
@@ -45,13 +52,23 @@ export function PartiesView({ parties }: { parties: PoliticalParty[] }) {
             )}
           </div>
 
-          <div className="mt-5 flex items-center justify-between border-t border-vt-frame pt-4 font-mono text-[11px] uppercase tracking-[1.3px] text-vt-secondary tabular-nums">
-            <span>
-              {t.partiesEst} {party.foundedYear ?? "N/A"}
-            </span>
-            <span>
-              {t.partiesHq} {party.headquarters ?? "ABUJA"}
-            </span>
+          <div className="mt-5 space-y-2 border-t border-vt-frame pt-4 font-mono text-[11px] uppercase tracking-[1.3px] text-vt-secondary tabular-nums">
+            <div className="flex items-center justify-between">
+              <span>
+                {t.partiesEst} {party.foundedYear ?? "N/A"}
+              </span>
+              <span>
+                {t.partiesHq} {party.headquarters ?? "ABUJA"}
+              </span>
+            </div>
+            <div>
+              <Link
+                href={`/parties/${slugifySegment(party.acronym)}`}
+                className="font-bold text-vt-green hover:text-vt-hover hover:underline"
+              >
+                2027 Candidates &amp; Ballot Profile &rarr;
+              </Link>
+            </div>
           </div>
         </article>
       ))}

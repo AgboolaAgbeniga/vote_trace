@@ -1,5 +1,8 @@
 import type { MetadataRoute } from "next";
+import { CIVIC_GUIDES } from "@/data/civic-guides";
+import { electoralRepo } from "@/lib/electoral-repo";
 import { SITE_URL } from "@/lib/seo";
+import { getStateSlug, slugifySegment } from "@/lib/seo-slugs";
 import {
   createSupabaseAdminClient,
   isSupabaseServiceRoleConfigured,
@@ -12,9 +15,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: `${SITE_URL}/`, lastModified: now, changeFrequency: "hourly", priority: 1.0 },
+    { url: `${SITE_URL}/elections`, lastModified: now, changeFrequency: "hourly", priority: 0.95 },
     { url: `${SITE_URL}/dashboard`, lastModified: now, changeFrequency: "hourly", priority: 0.95 },
     { url: `${SITE_URL}/polling-units`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
     { url: `${SITE_URL}/candidates`, lastModified: now, changeFrequency: "daily", priority: 0.9 },
+    { url: `${SITE_URL}/guides`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
     { url: `${SITE_URL}/parties`, lastModified: now, changeFrequency: "weekly", priority: 0.85 },
     { url: `${SITE_URL}/map`, lastModified: now, changeFrequency: "hourly", priority: 0.85 },
     { url: `${SITE_URL}/discrepancies`, lastModified: now, changeFrequency: "hourly", priority: 0.85 },
@@ -26,13 +31,65 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/terms`, lastModified: now, changeFrequency: "monthly", priority: 0.3 },
   ];
 
+  // Evergreen 2027 Election & Evidence Civic Guides
+  const guideRoutes: MetadataRoute.Sitemap = CIVIC_GUIDES.map((guide) => ({
+    url: `${SITE_URL}/guides/${guide.slug}`,
+    lastModified: new Date(guide.updatedAt || now),
+    changeFrequency: "weekly",
+    priority: 0.85,
+  }));
+
   // All 36 States + FCT state dashboard views
-  const stateRoutes: MetadataRoute.Sitemap = Array.from({ length: 37 }, (_, i) => ({
+  const stateDashboardRoutes: MetadataRoute.Sitemap = Array.from({ length: 37 }, (_, i) => ({
     url: `${SITE_URL}/dashboard?state_id=${i + 1}`,
     lastModified: now,
     changeFrequency: "daily",
     priority: 0.75,
   }));
+
+  // Programmatic State, LGA (774), and Political Party (22) SEO pages
+  const programmaticRoutes: MetadataRoute.Sitemap = [];
+  try {
+    const [states, parties, lgas] = await Promise.all([
+      electoralRepo.getStatesLive(),
+      electoralRepo.getPoliticalPartiesLive(),
+      electoralRepo.getLocalGovernmentsLive(),
+    ]);
+
+    const stateSlugById = new Map<number, string>();
+    for (const s of states) {
+      const sSlug = getStateSlug(s.name);
+      stateSlugById.set(s.id, sSlug);
+      programmaticRoutes.push({
+        url: `${SITE_URL}/elections/${sSlug}`,
+        lastModified: now,
+        changeFrequency: "daily",
+        priority: 0.85,
+      });
+    }
+
+    for (const lga of lgas) {
+      const sSlug = stateSlugById.get(lga.stateId);
+      if (!sSlug) continue;
+      programmaticRoutes.push({
+        url: `${SITE_URL}/elections/${sSlug}/${slugifySegment(lga.name)}`,
+        lastModified: now,
+        changeFrequency: "weekly",
+        priority: 0.75,
+      });
+    }
+
+    for (const party of parties) {
+      programmaticRoutes.push({
+        url: `${SITE_URL}/parties/${slugifySegment(party.acronym)}`,
+        lastModified: now,
+        changeFrequency: "weekly",
+        priority: 0.85,
+      });
+    }
+  } catch {
+    // Gracefully keep static + guide routes during offline build
+  }
 
   const dynamicRoutes: MetadataRoute.Sitemap = [];
   if (isSupabaseServiceRoleConfigured()) {
@@ -53,9 +110,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         });
       }
     } catch {
-      // Gracefully keep static + state routes during offline build
+      // Gracefully keep static + programmatic routes during offline build
     }
   }
 
-  return [...staticRoutes, ...stateRoutes, ...dynamicRoutes];
+  return [
+    ...staticRoutes,
+    ...guideRoutes,
+    ...stateDashboardRoutes,
+    ...programmaticRoutes,
+    ...dynamicRoutes,
+  ];
 }

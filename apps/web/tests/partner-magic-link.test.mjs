@@ -4,6 +4,10 @@ import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import {
+  PARTNER_BRIEFING_TRACKS,
+  resolvePartnerBriefingSector,
+} from "../src/data/partner-briefing-tracks.ts";
+import {
   getEmailDomain,
   isEmailEligibleForPartnerInvite,
   isInstitutionalDomain,
@@ -86,4 +90,45 @@ test("Partner Magic Link: new route, client UI, login redirect, and governance c
 
   const loginSrc = fs.readFileSync(path.join(WEB_ROOT, "src/app/login/page.tsx"), "utf8");
   assert.match(loginSrc, /sanitizeRelativeNextPath/);
+});
+
+test("Partner Briefing Wizard: covers 5 sectors, async inquiry wiring, sitemap registration, and zero em-dashes", () => {
+  assert.equal(PARTNER_BRIEFING_TRACKS.length, 5);
+  assert.equal(resolvePartnerBriefingSector("international"), "international");
+  assert.equal(resolvePartnerBriefingSector("PARTY"), "party");
+  assert.equal(resolvePartnerBriefingSector("unknown-sector"), "cso");
+
+  for (const track of PARTNER_BRIEFING_TRACKS) {
+    assert.equal(track.keyDeliverables.length, 4, `${track.id} needs 4 deliverables`);
+    assert.equal(track.safeguards.length, 3, `${track.id} needs 3 safeguards`);
+    assert.ok(track.executiveSummaryBullets.length >= 4, `${track.id} needs >= 4 summary bullets`);
+    const blob = JSON.stringify(track);
+    assert.equal(blob.includes("\u2014"), false, `${track.id} must contain zero em-dashes`);
+    assert.equal(blob.includes("&mdash;"), false, `${track.id} must contain zero &mdash;`);
+  }
+
+  const wizardFiles = [
+    "src/data/partner-briefing-tracks.ts",
+    "src/components/partner-briefing-wizard.tsx",
+    "src/app/partners/briefing/page.tsx",
+    "src/app/partners/page.tsx",
+  ];
+
+  for (const rel of wizardFiles) {
+    const full = path.join(WEB_ROOT, rel);
+    assert.ok(fs.existsSync(full), `Missing briefing wizard file: ${rel}`);
+    const content = fs.readFileSync(full, "utf8");
+    assert.equal(content.includes("\u2014"), false, `${rel} must contain zero em-dashes`);
+    assert.equal(content.includes("&mdash;"), false, `${rel} must contain zero &mdash;`);
+  }
+
+  const wizardSrc = fs.readFileSync(
+    path.join(WEB_ROOT, "src/components/partner-briefing-wizard.tsx"),
+    "utf8"
+  );
+  assert.match(wizardSrc, /\/api\/v1\/contact/);
+  assert.match(wizardSrc, /OBSERVER_PARTNER_INQUIRY/);
+
+  const sitemapSrc = fs.readFileSync(path.join(WEB_ROOT, "src/app/sitemap.ts"), "utf8");
+  assert.match(sitemapSrc, /\/partners\/briefing/);
 });

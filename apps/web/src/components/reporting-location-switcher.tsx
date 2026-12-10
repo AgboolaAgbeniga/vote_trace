@@ -34,6 +34,7 @@ export interface SelectedReportingLocation {
 
 interface ReportingLocationSwitcherProps {
   primarySavedPu: HydratedSavedPollingUnit | null;
+  initialPollingUnit?: HydratedPollingUnit | null;
   states: NigerianState[];
   lgas: LocalGovernment[];
   wards: Ward[];
@@ -43,6 +44,7 @@ interface ReportingLocationSwitcherProps {
 
 export function ReportingLocationSwitcher({
   primarySavedPu,
+  initialPollingUnit = null,
   states,
   lgas,
   wards,
@@ -50,15 +52,30 @@ export function ReportingLocationSwitcher({
   onSelectionChange,
 }: ReportingLocationSwitcherProps) {
   const { t } = useLocale();
+  const initialMatchesSaved = Boolean(
+    initialPollingUnit && primarySavedPu?.pollingUnitId === initialPollingUnit.id
+  );
   const [mode, setMode] = useState<"SAVED" | "ALTERNATE">(
-    primarySavedPu ? "SAVED" : "ALTERNATE"
+    initialPollingUnit
+      ? initialMatchesSaved
+        ? "SAVED"
+        : "ALTERNATE"
+      : primarySavedPu
+        ? "SAVED"
+        : "ALTERNATE"
   );
   const [stateId, setStateId] = useState<number | "">(
-    primarySavedPu?.pollingUnit.stateId ?? ""
+    initialPollingUnit?.stateId ?? primarySavedPu?.pollingUnit.stateId ?? ""
   );
-  const [lgaId, setLgaId] = useState<number | "">("");
-  const [wardId, setWardId] = useState<number | "">("");
-  const [alternatePuId, setAlternatePuId] = useState<string>("");
+  const [lgaId, setLgaId] = useState<number | "">(
+    initialPollingUnit && !initialMatchesSaved ? initialPollingUnit.localGovernmentId : ""
+  );
+  const [wardId, setWardId] = useState<number | "">(
+    initialPollingUnit && !initialMatchesSaved ? initialPollingUnit.wardId : ""
+  );
+  const [alternatePuId, setAlternatePuId] = useState<string>(
+    initialPollingUnit && !initialMatchesSaved ? initialPollingUnit.id : ""
+  );
 
   const [locationStatus, setLocationStatus] =
     useState<LocationVerificationStatus>("PERMISSION_UNAVAILABLE");

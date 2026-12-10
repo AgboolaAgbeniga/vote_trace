@@ -6,6 +6,8 @@ import {
   ArrowLeft,
   ArrowRight,
   CheckCircle2,
+  MapPin,
+  MessageCircle,
   Play,
   Printer,
   Send,
@@ -15,6 +17,7 @@ import {
   PARTNER_BRIEFING_TRACKS,
   type PartnerBriefingSector,
 } from "@/data/partner-briefing-tracks";
+import { WHATSAPP_CHANNEL_URL } from "@/lib/seo";
 
 interface PartnerBriefingWizardProps {
   initialSector: PartnerBriefingSector;
@@ -315,7 +318,7 @@ export function PartnerBriefingWizard({
             <p className="mt-1.5 font-mono text-xs leading-relaxed text-vt-white">
               Browser WebCrypto SHA-256 -&gt; EXIF Strip -&gt; DCT pHash Cluster -&gt; Hourly RFC
               6962 Merkle Tree -&gt; FreeTSA RFC 3161 Timestamp -&gt; Offline Section 84 JSON
-              Bundle (/verify)
+              Bundle (/integrity)
             </p>
           </div>
 
@@ -419,7 +422,7 @@ export function PartnerBriefingWizard({
                   </td>
                   <td className="px-4 py-3">
                     Full public repository (votetrace-ng/vote_trace) plus independent client
-                    verification at /verify with zero black-box AI scoring.
+                    verification at /integrity with zero black-box AI scoring.
                   </td>
                 </tr>
               </tbody>
@@ -544,13 +547,31 @@ export function PartnerBriefingWizard({
                 invitation email. Click that link directly from your inbox (or forward it internally
                 to any verified colleague on the same domain) to activate immediately.
               </p>
-              <Link
-                href="/partners"
-                className="vt-btn-primary inline-flex items-center gap-2 text-xs"
-              >
-                <span>Open Partners &amp; Observers Portal</span>
-                <ArrowRight className="h-4 w-4" />
-              </Link>
+              <div className="flex flex-wrap gap-2.5 pt-1">
+                <Link
+                  href="/partners"
+                  className="vt-btn-primary inline-flex items-center gap-2 text-xs"
+                >
+                  <span>Open Partners &amp; Observers Portal</span>
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+                <Link
+                  href="/register"
+                  className="vt-btn-secondary inline-flex items-center gap-2 text-xs"
+                >
+                  <MapPin className="h-4 w-4" />
+                  <span>Adopt a Polling Unit</span>
+                </Link>
+                <a
+                  href={WHATSAPP_CHANNEL_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="vt-btn-outline inline-flex items-center gap-2 text-xs"
+                >
+                  <MessageCircle className="h-4 w-4" />
+                  <span>Official 2027 WhatsApp Channel</span>
+                </a>
+              </div>
             </section>
 
             <section className="rounded-feature border border-vt-frame bg-white p-6 shadow-sm lg:col-span-3">

@@ -47,7 +47,7 @@ function LoginFormInner() {
 
   return (
     <div className="rounded-feature border border-vt-white bg-vt-canvas p-6 lg:p-8">
-      <GoogleOAuthButton />
+      <GoogleOAuthButton nextPath={nextPath} />
 
       <div className="my-6 flex items-center gap-3">
         <div className="h-px flex-1 bg-vt-frame" />
@@ -115,7 +115,10 @@ function LoginFormInner() {
 
       <p className="mt-6 text-center font-sans text-xs text-vt-secondary">
         {t.loginNoAccount}{" "}
-        <Link href="/register" className="vt-link font-bold text-vt-green">
+        <Link
+          href={nextPath ? `/register?next=${encodeURIComponent(nextPath)}` : "/register"}
+          className="vt-link font-bold text-vt-green"
+        >
           {t.loginCreateLink}
         </Link>
       </p>

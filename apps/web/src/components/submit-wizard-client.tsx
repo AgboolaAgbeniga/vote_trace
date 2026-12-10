@@ -45,6 +45,7 @@ import {
 
 interface SubmitWizardClientProps {
   primarySavedPu: HydratedSavedPollingUnit | null;
+  initialPollingUnit?: HydratedPollingUnit | null;
   states: NigerianState[];
   lgas: LocalGovernment[];
   wards: Ward[];
@@ -62,6 +63,7 @@ function parseIntOrNull(val: string): number | null {
 
 export function SubmitWizardClient({
   primarySavedPu,
+  initialPollingUnit = null,
   states,
   lgas,
   wards,
@@ -72,12 +74,15 @@ export function SubmitWizardClient({
   const { t } = useLocale();
   const router = useRouter();
 
+  const resolvedInitialPu = initialPollingUnit ?? primarySavedPu?.pollingUnit ?? null;
+
   const [locationSelection, setLocationSelection] =
     useState<SelectedReportingLocation | null>(
-      primarySavedPu
+      resolvedInitialPu
         ? {
-            pollingUnit: primarySavedPu.pollingUnit,
-            usedSavedPollingUnit: true,
+            pollingUnit: resolvedInitialPu,
+            usedSavedPollingUnit:
+              primarySavedPu?.pollingUnitId === resolvedInitialPu.id,
             locationStatus: "PERMISSION_UNAVAILABLE",
             distanceToPuMeters: null,
             consentVersion: null,
@@ -108,9 +113,10 @@ export function SubmitWizardClient({
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
-  // Offline Outbox State
+  // Offline Outbox & Network State
   const [outboxItems, setOutboxItems] = useState<OfflineOutboxItem[]>([]);
   const [syncingOutbox, setSyncingOutbox] = useState(false);
+  const [isOnline, setIsOnline] = useState(true);
 
   const activeElection = elections.find((e) => e.id === selectedElectionId);
   const participatingParties = useMemo(
@@ -122,6 +128,42 @@ export function SubmitWizardClient({
     listOfflineOutbox()
       .then(setOutboxItems)
       .catch(() => setOutboxItems([]));
+
+    if (typeof navigator !== "undefined") {
+      setIsOnline(navigator.onLine);
+    }
+
+    const handleOnline = () => {
+      setIsOnline(true);
+      void listOfflineOutbox()
+        .then(async (pending) => {
+          if (pending.length === 0) return;
+          setSyncingOutbox(true);
+          for (const item of pending) {
+            try {
+              await transmitOutboxItem(item);
+              await removeFromOfflineOutbox(item.localId);
+            } catch {
+              // Keep queued safely for manual or next retry
+            }
+          }
+          const remaining = await listOfflineOutbox().catch(() => []);
+          setOutboxItems(remaining);
+          setSyncingOutbox(false);
+        })
+        .catch(() => setSyncingOutbox(false));
+    };
+
+    const handleOffline = () => {
+      setIsOnline(false);
+    };
+
+    window.addEventListener("online", handleOnline);
+    window.addEventListener("offline", handleOffline);
+    return () => {
+      window.removeEventListener("online", handleOnline);
+      window.removeEventListener("offline", handleOffline);
+    };
   }, []);
 
   const manualTally: ManualTallyInput | null = useMemo(() => {
@@ -363,6 +405,25 @@ export function SubmitWizardClient({
 
   return (
     <div className="space-y-8">
+      {/* Live Weak/Offline Network Banner for 2G Election-Day Field Use */}
+      {!isOnline && (
+        <div
+          role="status"
+          className="flex items-start gap-3 rounded-tile border border-vt-amber bg-vt-amber/10 p-4"
+        >
+          <WifiOff className="mt-0.5 h-5 w-5 shrink-0 text-vt-amber" />
+          <div>
+            <p className="font-mono text-xs font-bold uppercase tracking-[1.4px] text-vt-amber">
+              OFFLINE / WEAK SIGNAL DETECTED
+            </p>
+            <p className="mt-1 font-sans text-xs text-vt-white">
+              You can still complete your Form EC8A report now. It will be hashed with SHA-256 and
+              stored safely in your device IndexedDB outbox until network signal returns.
+            </p>
+          </div>
+        </div>
+      )}
+
       {/* Offline Outbox Recovery Banner */}
       {outboxItems.length > 0 && (
         <div className="flex flex-col justify-between gap-4 rounded-tile border border-vt-amber bg-vt-amber/10 p-5 sm:flex-row sm:items-center">
@@ -441,6 +502,7 @@ export function SubmitWizardClient({
         <div className="space-y-6">
           <ReportingLocationSwitcher
             primarySavedPu={primarySavedPu}
+            initialPollingUnit={initialPollingUnit}
             states={states}
             lgas={lgas}
             wards={wards}

@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { authRepo } from "@/lib/auth-repo";
+import { sanitizeRelativeNextPath } from "@/lib/partner-invite-utils";
+
+const OAUTH_NEXT_COOKIE = "vt_oauth_next";
 
 function resolvePublicOrigin(request: NextRequest): string {
   const configured = process.env.NEXT_PUBLIC_APP_URL?.trim().replace(/\/+$/, "");
@@ -18,10 +21,12 @@ function resolvePublicOrigin(request: NextRequest): string {
 export async function POST(request: NextRequest) {
   try {
     let devGoogleEmail: string | undefined;
+    let safeNextPath: string | null = null;
     const contentType = request.headers.get("content-type") ?? "";
     if (contentType.includes("application/json")) {
       const body = await request.json().catch(() => ({}));
       devGoogleEmail = body?.email;
+      safeNextPath = sanitizeRelativeNextPath(body?.next ?? null);
     }
 
     const origin = resolvePublicOrigin(request);
@@ -30,10 +35,24 @@ export async function POST(request: NextRequest) {
       devGoogleEmail
     );
 
-    return NextResponse.json({
+    const response = NextResponse.json({
       meta: { authMode: authRepo.getMode() },
       data: { redirectUrl },
     });
+
+    if (safeNextPath) {
+      response.cookies.set(OAUTH_NEXT_COOKIE, safeNextPath, {
+        httpOnly: true,
+        sameSite: "lax",
+        path: "/",
+        maxAge: 600,
+        secure: process.env.NODE_ENV === "production",
+      });
+    } else {
+      response.cookies.delete(OAUTH_NEXT_COOKIE);
+    }
+
+    return response;
   } catch (err) {
     const message =
       err instanceof Error ? err.message : "Unable to start Google sign-in.";

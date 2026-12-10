@@ -9,15 +9,27 @@ export const metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function SubmitPage() {
+export default async function SubmitPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ pu?: string }>;
+}) {
+  const sp = await searchParams;
+  const requestedPuId = sp.pu?.trim() || "";
   const citizen = await authRepo.getCurrentCitizen();
   if (!citizen) {
-    redirect("/login");
+    const nextUrl = requestedPuId
+      ? `/submit?pu=${encodeURIComponent(requestedPuId)}`
+      : "/submit";
+    redirect(`/login?next=${encodeURIComponent(nextUrl)}`);
   }
 
-  const [states, elections] = await Promise.all([
+  const [states, elections, requestedPu] = await Promise.all([
     electoralRepo.getStatesLive(),
     electoralRepo.getElectionsLive(),
+    requestedPuId
+      ? electoralRepo.getPollingUnitByIdOrCodeLive(requestedPuId)
+      : Promise.resolve(undefined),
   ]);
 
   const partiesByElection =
@@ -35,10 +47,11 @@ export default async function SubmitPage() {
 
       <SubmitWizardClient
         primarySavedPu={citizen.primaryPollingUnit}
+        initialPollingUnit={requestedPu ?? null}
         states={states}
         lgas={[]}
         wards={[]}
-        pollingUnits={[]}
+        pollingUnits={requestedPu ? [requestedPu] : []}
         elections={elections}
         partiesByElection={partiesByElection}
       />

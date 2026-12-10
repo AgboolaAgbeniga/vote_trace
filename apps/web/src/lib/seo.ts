@@ -5,6 +5,8 @@ export const SITE_URL = (
 ).replace(/\/+$/, "");
 
 export const SITE_NAME = "VoteTrace Nigeria";
+export const WHATSAPP_CHANNEL_URL =
+  "https://whatsapp.com/channel/0029Vb9VvfZKAwEc4T3ed30y";
 export const DEFAULT_OG_IMAGE = "/og/votetrace-default.jpg";
 
 export const CORE_SEO_KEYWORDS = [

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowRight, BarChart3, MapPin, ShieldCheck, Users } from "lucide-react";
+import { ArrowRight, BarChart3, MapPin, MessageCircle, ShieldCheck, Users } from "lucide-react";
 import { electoralRepo } from "@/lib/electoral-repo";
 import { resultsRepo } from "@/lib/results-repo";
 import { InecAttributionBanner } from "@/components/inec-attribution-banner";
@@ -11,6 +11,7 @@ import {
   buildDatasetJsonLd,
   buildFaqJsonLd,
   buildPageMetadata,
+  WHATSAPP_CHANNEL_URL,
 } from "@/lib/seo";
 import {
   findStateBySlug,
@@ -159,6 +160,15 @@ export default async function StateElectionHubPage({
           <Link href="/submit" className="vt-btn-outline inline-flex items-center gap-2">
             <span>Document Form EC8A Result</span>
           </Link>
+          <a
+            href={WHATSAPP_CHANNEL_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="vt-btn-outline inline-flex items-center gap-2"
+          >
+            <MessageCircle className="h-4 w-4" />
+            <span>Join 2027 WhatsApp Channel</span>
+          </a>
         </div>
 
         <div className="mt-5">

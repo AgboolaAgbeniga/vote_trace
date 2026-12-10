@@ -9,13 +9,27 @@ export const metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function OnboardingPage() {
+export default async function OnboardingPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ pu?: string; code?: string }>;
+}) {
+  const sp = await searchParams;
+  const requestedPu = sp.pu?.trim() || sp.code?.trim() || "";
   const citizen = await authRepo.getCurrentCitizen();
   if (!citizen) {
-    redirect("/login");
+    const nextUrl = requestedPu
+      ? `/onboarding?pu=${encodeURIComponent(requestedPu)}`
+      : "/onboarding";
+    redirect(`/login?next=${encodeURIComponent(nextUrl)}`);
   }
 
-  const states = await electoralRepo.getStatesLive();
+  const [states, preselectedPu] = await Promise.all([
+    electoralRepo.getStatesLive(),
+    requestedPu
+      ? electoralRepo.getPollingUnitByIdOrCodeLive(requestedPu)
+      : Promise.resolve(undefined),
+  ]);
 
   return (
     <div className="mx-auto max-w-[1280px] px-4 sm:px-6 py-12 lg:px-12">
@@ -28,11 +42,15 @@ export default async function OnboardingPage() {
 
         <OnboardingClient
           displayName={citizen.profile.displayName}
-          existingPuId={citizen.primaryPollingUnit?.pollingUnitId}
+          existingPuId={
+            preselectedPu?.id ?? citizen.primaryPollingUnit?.pollingUnitId
+          }
+          initialStateId={preselectedPu?.stateId}
+          preselectedPu={preselectedPu ?? null}
           states={states}
           lgas={[]}
           wards={[]}
-          pollingUnits={[]}
+          pollingUnits={preselectedPu ? [preselectedPu] : []}
         />
       </div>
     </div>

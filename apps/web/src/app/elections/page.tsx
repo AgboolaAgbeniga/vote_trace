@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Compass, MapPin, ShieldCheck } from "lucide-react";
+import { ArrowRight, Compass, MapPin, MessageCircle, ShieldCheck } from "lucide-react";
 import { electoralRepo } from "@/lib/electoral-repo";
 import { InecAttributionBanner } from "@/components/inec-attribution-banner";
 import { JsonLd } from "@/components/json-ld";
@@ -8,6 +8,7 @@ import {
   buildDatasetJsonLd,
   buildFaqJsonLd,
   buildPageMetadata,
+  WHATSAPP_CHANNEL_URL,
 } from "@/lib/seo";
 import { getStateDisplayName, getStateSlug } from "@/lib/seo-slugs";
 
@@ -113,6 +114,15 @@ export default async function ElectionsDirectoryPage() {
             <Compass className="h-4 w-4" />
             <span>Read 2027 Voter &amp; EC8A Guides</span>
           </Link>
+          <a
+            href={WHATSAPP_CHANNEL_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="vt-btn-outline inline-flex items-center gap-2"
+          >
+            <MessageCircle className="h-4 w-4" />
+            <span>Join 2027 WhatsApp Channel</span>
+          </a>
         </div>
 
         <div className="mt-5">

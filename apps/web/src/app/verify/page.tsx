@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { AlertCircle, CheckCircle2 } from "lucide-react";
 import { useLocale } from "@/lib/locale-context";
+import { sanitizeRelativeNextPath } from "@/lib/partner-invite-utils";
 
 function VerifyOtpInner() {
   const { t } = useLocale();
@@ -13,6 +14,7 @@ function VerifyOtpInner() {
   const devOtp = searchParams.get("dev_otp");
   const initialEmail = searchParams.get("email") ?? "";
   const initialPhone = searchParams.get("phone") ?? "";
+  const nextPath = sanitizeRelativeNextPath(searchParams.get("next"));
 
   const [email, setEmail] = useState(initialEmail);
   const [code, setCode] = useState(devOtp ?? "");
@@ -49,7 +51,10 @@ function VerifyOtpInner() {
       );
 
       setTimeout(() => {
-        router.push(hasSession ? "/onboarding" : "/login?verified=1");
+        const verifiedTarget = nextPath
+          ? `/login?verified=1&next=${encodeURIComponent(nextPath)}`
+          : "/login?verified=1";
+        router.push(hasSession ? (nextPath ?? "/onboarding") : verifiedTarget);
         router.refresh();
       }, 1200);
     } catch (err) {
@@ -144,7 +149,7 @@ function VerifyOtpInner() {
 
       <div className="mt-5 text-center">
         <Link
-          href="/login"
+          href={nextPath ? `/login?next=${encodeURIComponent(nextPath)}` : "/login"}
           className="vt-link font-mono text-[11px] uppercase tracking-[1.4px] text-vt-secondary"
         >
           {t.ctaSignIn} →

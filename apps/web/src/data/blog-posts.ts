@@ -198,7 +198,7 @@ export const BLOG_POSTS: BlogPost[] = [
         bullets: [
           "Open any verified polling unit record on VoteTrace to inspect its Evidence Hash and RFC 3161 TSA timestamp.",
           "Use the Section 84 Affidavit Wizard inside VoteTrace Evidence Bundles to review device and chain-of-custody metadata.",
-          "Verify any downloaded bundle offline using /verify without trusting our live servers.",
+          "Verify any downloaded bundle offline using /integrity without trusting our live servers.",
         ],
       },
     ],
@@ -220,7 +220,7 @@ export const BLOG_POSTS: BlogPost[] = [
       },
     ],
     relatedLinks: [
-      { label: "Offline Cryptographic Verifier", href: "/verify" },
+      { label: "Offline Cryptographic Verifier", href: "/integrity" },
       { label: "Evidence Act Section 84 Guide", href: "/guides/evidence-act-section-84-electronic-evidence-nigeria" },
       { label: "Read Methodology & Trust Model", href: "/methodology" },
     ],
@@ -425,7 +425,7 @@ export const BLOG_POSTS: BlogPost[] = [
       "Viral WhatsApp screenshots frequently recycle old 2019 or 2023 Form EC8A sheets with cropped dates, altered digits, or mismatched Polling Unit delimitation codes.",
       "Generative AI voice clones and edited videos often feature unnatural breathing pauses, missing ambient crowd noise, or lip-sync jitter at word edges.",
       "Before forwarding any dramatic result claim, verify the 9-digit Polling Unit Delimitation Code (State-LGA-Ward-PU) and run arithmetic checks across every party row.",
-      "Every authentic VoteTrace record links to an immutable SHA-256 digest and RFC 3161 timestamp verifiable offline at /verify.",
+      "Every authentic VoteTrace record links to an immutable SHA-256 digest and RFC 3161 timestamp verifiable offline at /integrity.",
     ],
     sections: [
       {
@@ -463,7 +463,7 @@ export const BLOG_POSTS: BlogPost[] = [
         ],
         bullets: [
           "When you upload a result on VoteTrace, your browser hashes the file locally (SHA-256) before sending.",
-          "Anyone can download a Polling Unit Verification Bundle and inspect its Merkle inclusion proof in /verify with zero internet dependency.",
+          "Anyone can download a Polling Unit Verification Bundle and inspect its Merkle inclusion proof in /integrity with zero internet dependency.",
         ],
       },
     ],
@@ -481,11 +481,11 @@ export const BLOG_POSTS: BlogPost[] = [
       {
         question: "Can I verify a downloaded VoteTrace JSON evidence bundle offline?",
         answer:
-          "Yes. Visit /verify and load any downloaded bundle to recompute SHA-256 leaf hashes and RFC 6962 Merkle proofs completely inside your browser.",
+          "Yes. Visit /integrity and load any downloaded bundle to recompute SHA-256 leaf hashes and RFC 6962 Merkle proofs completely inside your browser.",
       },
     ],
     relatedLinks: [
-      { label: "Run Offline Evidence Verifier", href: "/verify" },
+      { label: "Run Offline Evidence Verifier", href: "/integrity" },
       { label: "Search Official Polling Units", href: "/polling-units" },
       { label: "Track Misleading Claims in Real Time", href: "/dashboard" },
     ],
@@ -550,7 +550,7 @@ export const BLOG_POSTS: BlogPost[] = [
         bullets: [
           "Adopt Your Home Polling Unit: Use VoteTrace (/elections) to locate your hometown Ward and Polling Unit and track live EC8A submissions.",
           "Sponsor Fact-Checking Over Rumours: Share verified official guides instead of unverified WhatsApp chain messages.",
-          "Audit Cryptographic Bundles: Download public JSON evidence packages and run /verify from anywhere in the world.",
+          "Audit Cryptographic Bundles: Download public JSON evidence packages and run /integrity from anywhere in the world.",
           "Support Open Civic Infrastructure: Partner or explore VoteTrace's open-source methodology at /partners.",
         ],
       },
@@ -569,7 +569,7 @@ export const BLOG_POSTS: BlogPost[] = [
       {
         question: "How can Nigerians in the diaspora use VoteTrace?",
         answer:
-          "Diaspora citizens can monitor polling units in real time on /elections and /dashboard, verify cryptographic proof bundles at /verify, and share multi-language voter education guides.",
+          "Diaspora citizens can monitor polling units in real time on /elections and /dashboard, verify cryptographic proof bundles at /integrity, and share multi-language voter education guides.",
       },
     ],
     relatedLinks: [
@@ -727,7 +727,7 @@ export const BLOG_POSTS: BlogPost[] = [
         bullets: [
           "Immutable Hashing: Browser computes SHA-256 over image bytes + metadata.",
           "RFC 6962 Merkle Tree: Public append-only log proves no submitted record was silently deleted or edited.",
-          "Independent Public API & Verification: Any civic group, journalist, or citizen can audit state/LGA coverage via /elections, /dashboard, and /verify.",
+          "Independent Public API & Verification: Any civic group, journalist, or citizen can audit state/LGA coverage via /elections, /dashboard, and /integrity.",
         ],
       },
     ],
@@ -745,12 +745,12 @@ export const BLOG_POSTS: BlogPost[] = [
       {
         question: "Can anyone audit VoteTrace polling unit logs?",
         answer:
-          "Yes. VoteTrace publishes verifiable submission records, discrepancy flags, and offline verification bundles accessible via /dashboard and /verify.",
+          "Yes. VoteTrace publishes verifiable submission records, discrepancy flags, and offline verification bundles accessible via /dashboard and /integrity.",
       },
     ],
     relatedLinks: [
       { label: "Explore 37 States & 774 LGAs", href: "/elections" },
-      { label: "Verify Evidence Bundles Offline", href: "/verify" },
+      { label: "Verify Evidence Bundles Offline", href: "/integrity" },
       { label: "Read Methodology & Trust Charter", href: "/methodology" },
     ],
   },

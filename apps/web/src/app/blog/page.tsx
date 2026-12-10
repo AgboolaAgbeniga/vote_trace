@@ -1,10 +1,16 @@
 import Link from "next/link";
-import { ArrowRight, BookOpen, MapPin, Rss, ShieldCheck } from "lucide-react";
+import { ArrowRight, BookOpen, MapPin, MessageCircle, Rss, ShieldCheck } from "lucide-react";
 import { BLOG_POSTS } from "@/data/blog-posts";
 import { CIVIC_GUIDES } from "@/data/civic-guides";
 import { BlogIndexClient } from "@/components/blog-index-client";
 import { JsonLd } from "@/components/json-ld";
-import { buildBreadcrumbJsonLd, buildPageMetadata, SITE_NAME, SITE_URL } from "@/lib/seo";
+import {
+  buildBreadcrumbJsonLd,
+  buildPageMetadata,
+  SITE_NAME,
+  SITE_URL,
+  WHATSAPP_CHANNEL_URL,
+} from "@/lib/seo";
 
 export const metadata = buildPageMetadata({
   title: "VoteTrace Civic Blog: Nigeria 2027 Election Law, BVAS & Fact Checks",
@@ -97,10 +103,19 @@ export default function CivicBlogIndexPage() {
             <BookOpen className="h-4 w-4" />
             <span>View {CIVIC_GUIDES.length} Reference Guides</span>
           </Link>
-          <Link href="/verify" className="vt-btn-outline inline-flex items-center gap-2">
+          <Link href="/integrity" className="vt-btn-outline inline-flex items-center gap-2">
             <ShieldCheck className="h-4 w-4" />
             <span>Offline SHA-256 Verifier</span>
           </Link>
+          <a
+            href={WHATSAPP_CHANNEL_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="vt-btn-outline inline-flex items-center gap-2"
+          >
+            <MessageCircle className="h-4 w-4" />
+            <span>Join 2027 WhatsApp Channel</span>
+          </a>
         </div>
       </header>
 

@@ -1,7 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
-import { CheckCircle2, Mail, Send } from "lucide-react";
+import { CheckCircle2, Mail, MapPin, MessageCircle, Send } from "lucide-react";
+import { WHATSAPP_CHANNEL_URL } from "@/lib/seo";
 import {
   SUPPORT_CATEGORY_LABELS,
   SUPPORT_TICKET_CATEGORIES,
@@ -249,6 +251,24 @@ export function ContactFormClient({
             <strong className="text-vt-white">Legal Holds &amp; Security:</strong>{" "}
             Automatically flagged as URGENT priority.
           </p>
+        </div>
+        <div className="space-y-2.5 border-t border-vt-frame pt-4">
+          <a
+            href={WHATSAPP_CHANNEL_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="vt-btn-outline flex w-full items-center justify-center gap-2 text-xs"
+          >
+            <MessageCircle className="h-4 w-4" />
+            <span>Join 2027 WhatsApp Channel</span>
+          </a>
+          <Link
+            href="/onboarding"
+            className="vt-btn-primary flex w-full items-center justify-center gap-2 text-xs"
+          >
+            <MapPin className="h-4 w-4" />
+            <span>Adopt Your Polling Unit</span>
+          </Link>
         </div>
       </aside>
     </div>

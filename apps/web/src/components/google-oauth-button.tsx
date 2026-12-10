@@ -5,8 +5,10 @@ import { useLocale } from "@/lib/locale-context";
 
 export function GoogleOAuthButton({
   label,
+  nextPath,
 }: {
   label?: string;
+  nextPath?: string | null;
 }) {
   const { t } = useLocale();
   const [loading, setLoading] = useState(false);
@@ -19,7 +21,9 @@ export function GoogleOAuthButton({
       const res = await fetch("/api/v1/auth/oauth/google", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({}),
+        body: JSON.stringify({
+          next: nextPath ?? undefined,
+        }),
       });
       const json = await res.json();
       if (!res.ok || !json?.data?.redirectUrl) {

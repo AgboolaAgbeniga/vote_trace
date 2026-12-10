@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import {
   tf,
@@ -8,7 +9,7 @@ import {
   type NigerianState,
   type Ward,
 } from "@votetrace/shared";
-import { MapPin, Search, ShieldCheck, X } from "lucide-react";
+import { ArrowRight, Camera, MapPin, Search, ShieldCheck, X } from "lucide-react";
 import { useCascadingGeography } from "@/lib/use-cascading-geography";
 import { useLocale } from "@/lib/locale-context";
 
@@ -342,6 +343,23 @@ export function PuExplorerClient({
                         <span>{pu.historicalBoundaryNotes[0]}</span>
                       </p>
                     )}
+
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    <Link
+                      href={`/onboarding?pu=${encodeURIComponent(pu.id)}&code=${encodeURIComponent(pu.puCode)}`}
+                      className="vt-btn-primary inline-flex min-h-[38px] items-center gap-1.5 px-3.5 py-2 text-[11px]"
+                    >
+                      <span>Adopt This Polling Unit</span>
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </Link>
+                    <Link
+                      href={`/submit?pu=${encodeURIComponent(pu.id)}`}
+                      className="vt-btn-outline inline-flex min-h-[38px] items-center gap-1.5 px-3.5 py-2 text-[11px]"
+                    >
+                      <Camera className="h-3.5 w-3.5" />
+                      <span>Submit Form EC8A</span>
+                    </Link>
+                  </div>
                 </div>
               </article>
             ))}

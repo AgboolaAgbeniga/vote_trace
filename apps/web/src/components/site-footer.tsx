@@ -1,9 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { MessageCircle } from "lucide-react";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { VoteTraceLogo } from "@/components/votetrace-logo";
 import { useLocale } from "@/lib/locale-context";
+import { WHATSAPP_CHANNEL_URL } from "@/lib/seo";
 
 export function SiteFooter() {
   const { t } = useLocale();
@@ -56,6 +58,11 @@ export function SiteFooter() {
                 </Link>
               </li>
               <li>
+                <Link href="/onboarding" className="vt-link text-vt-green">
+                  Adopt Your Polling Unit
+                </Link>
+              </li>
+              <li>
                 <Link href="/parties" className="vt-link">
                   {t.navParties}
                 </Link>
@@ -105,6 +112,17 @@ export function SiteFooter() {
             <div className="mt-4 space-y-2 font-mono text-[11px] uppercase tracking-[1.3px] text-vt-secondary">
               <p className="text-vt-white">{t.footerSourceAuthority}</p>
               <p>{t.footerGeoStats}</p>
+              <div className="pt-2">
+                <a
+                  href={WHATSAPP_CHANNEL_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-ledger border border-vt-green/50 bg-white px-3 py-2 font-mono text-[11px] font-bold uppercase tracking-[1.3px] text-vt-green hover:border-vt-green hover:bg-vt-mint-tint/40"
+                >
+                  <MessageCircle className="h-3.5 w-3.5 shrink-0" />
+                  <span>Join 2027 WhatsApp Channel</span>
+                </a>
+              </div>
               <div className="pt-2">
                 <LanguageSwitcher />
               </div>

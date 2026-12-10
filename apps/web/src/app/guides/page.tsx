@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { ArrowRight, BookOpen, MapPin, ShieldCheck } from "lucide-react";
+import { ArrowRight, BookOpen, MapPin, MessageCircle, ShieldCheck } from "lucide-react";
 import { CIVIC_GUIDES } from "@/data/civic-guides";
 import { JsonLd } from "@/components/json-ld";
-import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
+import { buildBreadcrumbJsonLd, buildPageMetadata, WHATSAPP_CHANNEL_URL } from "@/lib/seo";
 
 export const metadata = buildPageMetadata({
   title: "2027 Nigeria Election Civic Guides, Polling Unit & Form EC8A Explainers",
@@ -52,13 +52,22 @@ export default function GuidesHubPage() {
           polling units.
         </p>
         <div className="mt-5 flex flex-wrap gap-3">
-          <Link href="/polling-units" className="vt-btn-primary inline-flex items-center gap-2">
+          <Link href="/onboarding" className="vt-btn-primary inline-flex items-center gap-2">
             <MapPin className="h-4 w-4" />
-            <span>Check &amp; Adopt Your Polling Unit</span>
+            <span>Adopt Your Polling Unit</span>
           </Link>
           <Link href="/elections" className="vt-btn-secondary inline-flex items-center gap-2">
             <span>Browse 36 States + FCT &amp; 774 LGAs</span>
           </Link>
+          <a
+            href={WHATSAPP_CHANNEL_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="vt-btn-outline inline-flex items-center gap-2"
+          >
+            <MessageCircle className="h-4 w-4" />
+            <span>Join 2027 WhatsApp Channel</span>
+          </a>
         </div>
       </header>
 
@@ -110,12 +119,22 @@ export default function GuidesHubPage() {
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
-            <Link href="/parties" className="vt-btn-secondary">
-              View 22 Parties
+            <Link href="/onboarding" className="vt-btn-primary inline-flex items-center gap-2">
+              <MapPin className="h-4 w-4" />
+              <span>Adopt Your Polling Unit</span>
             </Link>
-            <Link href="/integrity" className="vt-btn-primary">
+            <Link href="/integrity" className="vt-btn-secondary">
               Offline SHA-256 Verifier
             </Link>
+            <a
+              href={WHATSAPP_CHANNEL_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="vt-btn-outline inline-flex items-center gap-2"
+            >
+              <MessageCircle className="h-4 w-4" />
+              <span>Join 2027 WhatsApp Channel</span>
+            </a>
           </div>
         </div>
       </section>

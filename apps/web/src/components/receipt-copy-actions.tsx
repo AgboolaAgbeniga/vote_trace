@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Copy, Share2 } from "lucide-react";
+import { Check, Copy, MessageCircle, Share2 } from "lucide-react";
 import { useLocale } from "@/lib/locale-context";
 
 export function ReceiptCopyActions({
@@ -15,6 +15,11 @@ export function ReceiptCopyActions({
 }) {
   const { t } = useLocale();
   const [copied, setCopied] = useState<string | null>(null);
+
+  const shareUrl = `https://votetrace.ng/submissions/${encodeURIComponent(shareSlug)}`;
+  const whatsappShareUrl = `https://wa.me/?text=${encodeURIComponent(
+    `VoteTrace Nigeria Citizen Receipt ${referenceNo} (SHA-256 sealed Form EC8A proof): ${shareUrl}`
+  )}`;
 
   function copyValue(key: string, value: string) {
     navigator.clipboard.writeText(value).then(() => {
@@ -69,6 +74,16 @@ export function ReceiptCopyActions({
           <span>{copied === "hash" ? t.copySha256Done : t.copySha256}</span>
         </button>
       )}
+
+      <a
+        href={whatsappShareUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="vt-btn-outline inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-[1.3px]"
+      >
+        <MessageCircle className="h-4 w-4" />
+        <span>Share on WhatsApp</span>
+      </a>
     </div>
   );
 }

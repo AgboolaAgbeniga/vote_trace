@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   ListChecks,
   MapPin,
+  MessageCircle,
   Share2,
   ShieldCheck,
 } from "lucide-react";
@@ -17,6 +18,7 @@ import {
   buildFaqJsonLd,
   buildPageMetadata,
   SITE_URL,
+  WHATSAPP_CHANNEL_URL,
 } from "@/lib/seo";
 
 export function generateStaticParams() {
@@ -226,13 +228,24 @@ export default async function CivicBlogDetailPage({
                 and log incidents or Form EC8A sheets openly.
               </p>
             </div>
-            <Link
-              href="/polling-units"
-              className="vt-btn-primary inline-flex shrink-0 items-center gap-2"
-            >
-              <MapPin className="h-4 w-4" />
-              <span>Adopt Your Polling Unit</span>
-            </Link>
+            <div className="flex flex-wrap gap-2.5 shrink-0">
+              <Link
+                href="/polling-units"
+                className="vt-btn-primary inline-flex items-center gap-2"
+              >
+                <MapPin className="h-4 w-4" />
+                <span>Adopt Your Polling Unit</span>
+              </Link>
+              <a
+                href={WHATSAPP_CHANNEL_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="vt-btn-outline inline-flex items-center gap-2"
+              >
+                <MessageCircle className="h-4 w-4" />
+                <span>Join 2027 WhatsApp Channel</span>
+              </a>
+            </div>
           </div>
           <div className="mt-4 flex flex-wrap gap-2 border-t border-vt-green/20 pt-4">
             {post.relatedLinks.map((rl) => (

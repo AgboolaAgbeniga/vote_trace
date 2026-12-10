@@ -15,6 +15,8 @@ import { useLocale } from "@/lib/locale-context";
 interface OnboardingClientProps {
   displayName: string;
   existingPuId?: string;
+  initialStateId?: number;
+  preselectedPu?: HydratedPollingUnit | null;
   states: NigerianState[];
   lgas: LocalGovernment[];
   wards: Ward[];
@@ -24,6 +26,8 @@ interface OnboardingClientProps {
 export function OnboardingClient({
   displayName,
   existingPuId,
+  initialStateId,
+  preselectedPu = null,
   states,
   lgas,
   wards,
@@ -32,10 +36,12 @@ export function OnboardingClient({
   const { t } = useLocale();
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState("");
-  const [stateId, setStateId] = useState<number | "">("");
+  const [stateId, setStateId] = useState<number | "">(initialStateId ?? "");
   const [lgaId, setLgaId] = useState<number | "">("");
   const [wardId, setWardId] = useState<number | "">("");
-  const [selectedPuId, setSelectedPuId] = useState<string>(existingPuId ?? "");
+  const [selectedPuId, setSelectedPuId] = useState<string>(
+    preselectedPu?.id ?? existingPuId ?? ""
+  );
   const [label, setLabel] = useState("My Default Polling Unit");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -51,8 +57,14 @@ export function OnboardingClient({
       initialPollingUnits: pollingUnits,
     });
 
+  const displayedPus =
+    preselectedPu && !matchingPus.some((p) => p.id === preselectedPu.id)
+      ? [preselectedPu, ...matchingPus]
+      : matchingPus;
+
   const selectedPu =
-    matchingPus.find((p) => p.id === selectedPuId) ??
+    displayedPus.find((p) => p.id === selectedPuId) ??
+    (preselectedPu?.id === selectedPuId ? preselectedPu : null) ??
     pollingUnits.find((p) => p.id === selectedPuId) ??
     null;
 
@@ -111,6 +123,19 @@ export function OnboardingClient({
           >
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-vt-error" />
             <span>{error}</span>
+          </div>
+        )}
+
+        {preselectedPu && (
+          <div className="mt-5 flex items-start gap-2.5 rounded-ledger border border-vt-green bg-vt-mint-tint/50 p-3.5 font-sans text-xs text-vt-white">
+            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-vt-green" />
+            <span>
+              Pre-selected Polling Unit:{" "}
+              <strong>
+                PU {preselectedPu.puCode} ({preselectedPu.name})
+              </strong>
+              . Review below and click <strong>SAVE DEFAULT POLLING UNIT</strong> to adopt it.
+            </span>
           </div>
         )}
 
@@ -213,7 +238,7 @@ export function OnboardingClient({
 
         {/* Selectable Polling Unit List */}
         <div className="mt-6 max-h-[340px] space-y-2.5 overflow-y-auto pr-1">
-          {matchingPus.map((pu) => {
+          {displayedPus.map((pu) => {
             const active = pu.id === selectedPuId;
             return (
               <button

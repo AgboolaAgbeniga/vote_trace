@@ -40,7 +40,7 @@ export const PARTNER_BRIEFING_TRACKS: PartnerBriefingTrack[] = [
       {
         title: "Cryptographic SHA-256 + RFC 6962 Provenance",
         detail:
-          "Client devices compute SHA-256 hashes before upload, anchor hourly batches into public Merkle trees, and verify offline bundles at /verify.",
+          "Client devices compute SHA-256 hashes before upload, anchor hourly batches into public Merkle trees, and verify offline bundles at /integrity.",
       },
       {
         title: "Read-Only Scoped Partner API Keys & Bulk Exports",
@@ -67,7 +67,7 @@ export const PARTNER_BRIEFING_TRACKS: PartnerBriefingTrack[] = [
     ],
     recommendedLinks: [
       { label: "37-State Elections Directory", href: "/elections" },
-      { label: "Offline Evidence Verifier", href: "/verify" },
+      { label: "Offline Evidence Verifier", href: "/integrity" },
       { label: "Observers & Partners Portal", href: "/partners" },
     ],
     executiveSummaryBullets: [
@@ -239,12 +239,12 @@ export const PARTNER_BRIEFING_TRACKS: PartnerBriefingTrack[] = [
       {
         title: "Independent Legal Research Readiness",
         detail:
-          "Any lawyer, editor, or researcher can verify evidence bundles offline in /verify without trusting live servers.",
+          "Any lawyer, editor, or researcher can verify evidence bundles offline in /integrity without trusting live servers.",
       },
     ],
     recommendedLinks: [
       { label: "Election Tribunal & s.84 Guide", href: "/blog/nigeria-election-tribunal-process-electoral-act-deadlines-2027" },
-      { label: "Run Offline Verifier", href: "/verify" },
+      { label: "Run Offline Verifier", href: "/integrity" },
       { label: "Search All 15,128 Candidates", href: "/candidates" },
     ],
     executiveSummaryBullets: [

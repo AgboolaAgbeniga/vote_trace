@@ -294,9 +294,14 @@ export default async function SubmissionReceiptPage({
         )}
 
         <div className="flex flex-wrap justify-between gap-3 pt-2">
-          <Link href="/submit" className="vt-btn-primary">
-            SUBMIT ANOTHER RESULT
-          </Link>
+          <div className="flex flex-wrap gap-3">
+            <Link href="/submit" className="vt-btn-primary">
+              SUBMIT ANOTHER RESULT
+            </Link>
+            <Link href="/integrity" className="vt-btn-outline">
+              VERIFY OFFLINE (SHA-256 &amp; MERKLE)
+            </Link>
+          </div>
           <Link href="/profile" className="vt-btn-secondary">
             RETURN TO MY PROFILE
           </Link>

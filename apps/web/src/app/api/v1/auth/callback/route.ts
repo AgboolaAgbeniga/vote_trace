@@ -4,6 +4,9 @@ import {
   isSupabaseConfigured,
 } from "@/lib/supabase-server";
 import { authRepo } from "@/lib/auth-repo";
+import { sanitizeRelativeNextPath } from "@/lib/partner-invite-utils";
+
+const OAUTH_NEXT_COOKIE = "vt_oauth_next";
 
 function resolvePublicOrigin(request: NextRequest): string {
   const configured = process.env.NEXT_PUBLIC_APP_URL?.trim().replace(/\/+$/, "");
@@ -33,11 +36,21 @@ export async function GET(request: NextRequest) {
     }
   }
 
+  const safeNext = sanitizeRelativeNextPath(
+    request.cookies.get(OAUTH_NEXT_COOKIE)?.value ?? null
+  );
+
   const citizen = await authRepo.getCurrentCitizen();
   if (!citizen) {
-    return NextResponse.redirect(`${origin}/login`);
+    const loginUrl = safeNext
+      ? `${origin}/login?next=${encodeURIComponent(safeNext)}`
+      : `${origin}/login`;
+    return NextResponse.redirect(loginUrl);
   }
 
-  const destination = citizen.primaryPollingUnit ? "/profile" : "/onboarding";
-  return NextResponse.redirect(`${origin}${destination}`);
+  const destination =
+    safeNext ?? (citizen.primaryPollingUnit ? "/profile" : "/onboarding");
+  const response = NextResponse.redirect(`${origin}${destination}`);
+  response.cookies.delete(OAUTH_NEXT_COOKIE);
+  return response;
 }

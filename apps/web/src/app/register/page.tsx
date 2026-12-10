@@ -1,15 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useState } from "react";
 import { AlertCircle, Shield } from "lucide-react";
 import { GoogleOAuthButton } from "@/components/google-oauth-button";
 import { useLocale } from "@/lib/locale-context";
+import { sanitizeRelativeNextPath } from "@/lib/partner-invite-utils";
 
-export default function RegisterPage() {
+function RegisterFormInner() {
   const { t } = useLocale();
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const nextPath = sanitizeRelativeNextPath(searchParams.get("next"));
   const [displayName, setDisplayName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -37,6 +40,7 @@ export default function RegisterPage() {
       if (email.trim()) params.set("email", email.trim().toLowerCase());
       if (phone.trim()) params.set("phone", phone.trim());
       if (json?.meta?.devOtpHint) params.set("dev_otp", "123456");
+      if (nextPath) params.set("next", nextPath);
       const qs = params.toString();
       router.push(`/verify${qs ? `?${qs}` : ""}`);
       router.refresh();
@@ -47,37 +51,13 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="mx-auto max-w-[1280px] px-4 py-10 sm:px-6 lg:px-12 lg:py-16">
-      <div className="mx-auto grid max-w-4xl gap-8 lg:grid-cols-12">
-        <div className="lg:col-span-5">
-          <span className="vt-mono-label text-vt-green">
-            {t.registerEyebrow}
-          </span>
-          <h1 className="mt-2 font-display text-[38px] uppercase leading-[0.94] tracking-[1px] text-vt-white sm:text-[52px] lg:text-[60px]">
-            {t.registerTitle}
-          </h1>
-          <p className="mt-3 font-sans text-base leading-relaxed text-vt-muted">
-            {t.registerDesc}
-          </p>
-
-          <div className="mt-6 rounded-tile bg-vt-flag p-5 text-white">
-            <div className="flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[1.5px] text-emerald-100">
-              <Shield className="h-4 w-4" />
-              <span>{t.registerPrivacyTitle}</span>
-            </div>
-            <p className="mt-2 font-sans text-xs leading-relaxed text-white/95">
-              {t.registerPrivacyDesc}
-            </p>
-          </div>
-        </div>
-
-        <div className="rounded-feature border border-vt-frame bg-white p-5 shadow-sm sm:p-6 lg:col-span-7 lg:p-8">
-          <span className="vt-mono-label text-vt-green">
-            FASTEST ONBOARDING
-          </span>
-          <div className="mt-3">
-            <GoogleOAuthButton />
-          </div>
+    <div className="rounded-feature border border-vt-frame bg-white p-5 shadow-sm sm:p-6 lg:col-span-7 lg:p-8">
+      <span className="vt-mono-label text-vt-green">
+        FASTEST ONBOARDING
+      </span>
+      <div className="mt-3">
+        <GoogleOAuthButton nextPath={nextPath} />
+      </div>
 
           <div className="my-6 flex items-center gap-3">
             <div className="h-px flex-1 bg-vt-frame" />
@@ -190,11 +170,53 @@ export default function RegisterPage() {
 
           <p className="mt-6 text-center font-sans text-xs text-vt-secondary">
             {t.registerHaveAccount}{" "}
-            <Link href="/login" className="vt-link font-bold text-vt-green">
+            <Link
+              href={nextPath ? `/login?next=${encodeURIComponent(nextPath)}` : "/login"}
+              className="vt-link font-bold text-vt-green"
+            >
               {t.registerSignInLink}
             </Link>
           </p>
         </div>
+  );
+}
+
+export default function RegisterPage() {
+  const { t } = useLocale();
+  return (
+    <div className="mx-auto max-w-[1280px] px-4 py-10 sm:px-6 lg:px-12 lg:py-16">
+      <div className="mx-auto grid max-w-4xl gap-8 lg:grid-cols-12">
+        <div className="lg:col-span-5">
+          <span className="vt-mono-label text-vt-green">
+            {t.registerEyebrow}
+          </span>
+          <h1 className="mt-2 font-display text-[38px] uppercase leading-[0.94] tracking-[1px] text-vt-white sm:text-[52px] lg:text-[60px]">
+            {t.registerTitle}
+          </h1>
+          <p className="mt-3 font-sans text-base leading-relaxed text-vt-muted">
+            {t.registerDesc}
+          </p>
+
+          <div className="mt-6 rounded-tile bg-vt-flag p-5 text-white">
+            <div className="flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[1.5px] text-emerald-100">
+              <Shield className="h-4 w-4" />
+              <span>{t.registerPrivacyTitle}</span>
+            </div>
+            <p className="mt-2 font-sans text-xs leading-relaxed text-white/95">
+              {t.registerPrivacyDesc}
+            </p>
+          </div>
+        </div>
+
+        <Suspense
+          fallback={
+            <div className="rounded-feature border border-vt-frame bg-vt-slate p-8 text-center font-mono text-xs uppercase tracking-[1.5px] text-vt-secondary lg:col-span-7">
+              LOADING REGISTRATION...
+            </div>
+          }
+        >
+          <RegisterFormInner />
+        </Suspense>
       </div>
     </div>
   );

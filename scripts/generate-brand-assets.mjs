@@ -88,78 +88,97 @@ function buildIcoBuffer(entries) {
 
 function buildDefaultOgSvg() {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" fill="none">
-    <defs>
-      <linearGradient id="bgGrad" x1="0" y1="0" x2="1200" y2="630" gradientUnits="userSpaceOnUse">
-        <stop offset="0%" stop-color="#0E1512" />
-        <stop offset="55%" stop-color="#131313" />
-        <stop offset="100%" stop-color="#0B2218" />
-      </linearGradient>
-      <linearGradient id="fpGrad" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
-        <stop offset="0%" stop-color="#9CF5C8" />
-        <stop offset="45%" stop-color="#2ED47A" />
-        <stop offset="100%" stop-color="#008751" />
-      </linearGradient>
-    </defs>
-
-    <!-- Editorial Dark Canvas -->
-    <rect width="1200" height="630" fill="url(#bgGrad)" />
+    <!-- Warm Archival Paper Canvas -->
+    <rect width="1200" height="630" fill="#FAFAF8" />
 
     <!-- Top 3-Band Nigerian Flag Hairline -->
-    <rect x="0" y="0" width="400" height="8" fill="#008751" />
-    <rect x="400" y="0" width="400" height="8" fill="#FFFFFF" />
-    <rect x="800" y="0" width="400" height="8" fill="#008751" />
+    <rect x="0" y="0" width="400" height="6" fill="#008751" />
+    <rect x="400" y="0" width="400" height="6" fill="#FFFFFF" />
+    <rect x="400" y="5.5" width="400" height="1" fill="#E5E7EB" />
+    <rect x="800" y="0" width="400" height="6" fill="#008751" />
 
-    <!-- Subtle Decorative Right-Side Watermark Fingerprint -->
-    <g transform="translate(830, 88) scale(5.4)" opacity="0.14">
-      <path d="M16 33C16 21.5 23.2 13 32 13C40.8 13 48 21.5 48 33C48 40.5 46.5 46.2 44.2 50" stroke="#2ED47A" stroke-width="2.4" stroke-linecap="round" />
-      <path d="M21.5 48.5C20.2 44.2 20.5 38.4 20.8 33C21.2 24.4 25.8 18.5 32 18.5C38.2 18.5 42.8 24.4 42.8 33C42.8 39.2 41.2 44.8 38.4 49.5" stroke="#2ED47A" stroke-width="2.4" stroke-linecap="round" />
-      <path d="M26.8 50.5C25.6 46 25.5 39.6 25.8 33.4C26.1 27.6 28.6 24 32 24C35.4 24 37.8 27.6 37.8 33.4C37.8 37.5 37 41.5 35.2 45.2" stroke="#9CF5C8" stroke-width="2.4" stroke-linecap="round" />
-      <path d="M32 29.5C30.4 29.5 30 31.2 30 33.8C30 39.2 30.6 44.8 32.5 50.8" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" />
+    <!-- Editorial Masthead Row -->
+    <g transform="translate(64, 38) scale(0.95)">
+      <path d="M16 33C16 21.5 23.2 13 32 13C40.8 13 48 21.5 48 33C48 40.5 46.5 46.2 44.2 50" stroke="#008751" stroke-width="3.4" stroke-linecap="round" />
+      <path d="M17.2 42.5C16.4 39.6 16 36.4 16 33" stroke="#008751" stroke-width="3.4" stroke-linecap="round" />
+      <path d="M21.5 48.5C20.2 44.2 20.5 38.4 20.8 33C21.2 24.4 25.8 18.5 32 18.5C38.2 18.5 42.8 24.4 42.8 33C42.8 39.2 41.2 44.8 38.4 49.5" stroke="#008751" stroke-width="3.4" stroke-linecap="round" />
+      <path d="M26.8 50.5C25.6 46 25.5 39.6 25.8 33.4C26.1 27.6 28.6 24 32 24C35.4 24 37.8 27.6 37.8 33.4C37.8 37.5 37 41.5 35.2 45.2" stroke="#065F46" stroke-width="3.4" stroke-linecap="round" />
+      <path d="M32 29.5C30.4 29.5 30 31.2 30 33.8C30 39.2 30.6 44.8 32.5 50.8" stroke="#111827" stroke-width="3.4" stroke-linecap="round" />
+      <circle cx="44" cy="48.5" r="3.2" fill="#008751" />
     </g>
 
-    <!-- Main Brand Header Lockup -->
-    <g transform="translate(64, 56) scale(1.45)">
-      <path d="M16 33C16 21.5 23.2 13 32 13C40.8 13 48 21.5 48 33C48 40.5 46.5 46.2 44.2 50" stroke="url(#fpGrad)" stroke-width="3" stroke-linecap="round" />
-      <path d="M21.5 48.5C20.2 44.2 20.5 38.4 20.8 33C21.2 24.4 25.8 18.5 32 18.5C38.2 18.5 42.8 24.4 42.8 33C42.8 39.2 41.2 44.8 38.4 49.5" stroke="url(#fpGrad)" stroke-width="3" stroke-linecap="round" />
-      <path d="M26.8 50.5C25.6 46 25.5 39.6 25.8 33.4C26.1 27.6 28.6 24 32 24C35.4 24 37.8 27.6 37.8 33.4C37.8 37.5 37 41.5 35.2 45.2" stroke="#9CF5C8" stroke-width="3" stroke-linecap="round" />
-      <path d="M32 29.5C30.4 29.5 30 31.2 30 33.8C30 39.2 30.6 44.8 32.5 50.8" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" />
-      <circle cx="44" cy="48.5" r="3" fill="#2ED47A" />
-    </g>
+    <text x="122" y="75" fill="#111827" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="25" font-weight="700" letter-spacing="-0.2">VoteTrace Nigeria</text>
+    <line x1="358" y1="54" x2="358" y2="82" stroke="#D1D5DB" stroke-width="1.5" />
+    <text x="376" y="73" fill="#006B3F" font-family="Consolas, Courier New, monospace" font-size="13" font-weight="700" letter-spacing="1.2">2027 CITIZEN EVIDENCE ARCHIVE</text>
 
-    <text x="172" y="102" fill="#FFFFFF" font-family="Arial, Helvetica, sans-serif" font-size="36" font-weight="800" letter-spacing="1">VOTETRACE NIGERIA</text>
-    <rect x="572" y="72" width="132" height="36" rx="8" fill="#008751" />
-    <text x="638" y="96" fill="#FFFFFF" font-family="Courier New, monospace" font-size="16" font-weight="700" text-anchor="middle" letter-spacing="2">NG · 2027</text>
+    <text x="1136" y="73" fill="#4B5563" font-family="Consolas, Courier New, monospace" font-size="13" font-weight="700" text-anchor="end" letter-spacing="1.2">VOTETRACE.NG  &#183;  JAN 16 &amp; FEB 6, 2027</text>
 
-    <text x="172" y="134" fill="#2ED47A" font-family="Courier New, monospace" font-size="16" font-weight="700" letter-spacing="2">CITIZEN ELECTION EVIDENCE &amp; TRANSPARENCY LEDGER</text>
+    <!-- Masthead Bottom Structural Rule -->
+    <line x1="64" y1="108" x2="1136" y2="108" stroke="#111827" stroke-width="2" />
 
-    <!-- Primary Editorial Headline -->
-    <text x="72" y="246" fill="#FFFFFF" font-family="Arial Black, Impact, sans-serif" font-size="60" font-weight="900" letter-spacing="1">EVERY POLLING UNIT.</text>
-    <text x="72" y="316" fill="#2ED47A" font-family="Arial Black, Impact, sans-serif" font-size="60" font-weight="900" letter-spacing="1">EVERY RESULT. EVERY RECORD.</text>
+    <!-- Left Editorial Column -->
+    <text x="64" y="156" fill="#006B3F" font-family="Consolas, Courier New, monospace" font-size="14" font-weight="700" letter-spacing="2">NIGERIA 2027 GENERAL ELECTIONS</text>
 
-    <text x="72" y="374" fill="#D4D4D4" font-family="Arial, Helvetica, sans-serif" font-size="24">Document Form EC8A sheets, verify SHA-256 &amp; Merkle proofs,</text>
-    <text x="72" y="408" fill="#D4D4D4" font-family="Arial, Helvetica, sans-serif" font-size="24">and compare citizen evidence against official INEC collation.</text>
+    <text x="64" y="228" fill="#111827" font-family="Georgia, Times New Roman, serif" font-size="54" font-weight="700" letter-spacing="-0.5">Adopt Your Polling Unit.</text>
+    <text x="64" y="294" fill="#008751" font-family="Georgia, Times New Roman, serif" font-size="54" font-weight="700" letter-spacing="-0.5">Verify 2027 Results.</text>
 
-    <!-- National Scale Telemetry Pills -->
-    <rect x="72" y="448" width="232" height="62" rx="12" fill="#1B2A23" stroke="#2ED47A" stroke-width="1.5" />
-    <text x="92" y="476" fill="#9CF5C8" font-family="Courier New, monospace" font-size="13" font-weight="700" letter-spacing="1.5">POLLING UNITS</text>
-    <text x="92" y="500" fill="#FFFFFF" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="800">176,846</text>
+    <text x="64" y="348" fill="#374151" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="21">Document posted Form EC8A sheets across all 176,846</text>
+    <text x="64" y="378" fill="#374151" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="21">Nigerian polling units with tamper-evident SHA-256 proofs.</text>
 
-    <rect x="322" y="448" width="218" height="62" rx="12" fill="#1A1A1A" stroke="#3F3F46" stroke-width="1.5" />
-    <text x="342" y="476" fill="#9CF5C8" font-family="Courier New, monospace" font-size="13" font-weight="700" letter-spacing="1.5">FEDERATION</text>
-    <text x="342" y="500" fill="#FFFFFF" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="800">36 STATES + FCT</text>
+    <!-- Editorial Data Ledger Strip -->
+    <line x1="64" y1="422" x2="736" y2="422" stroke="#D1D5DB" stroke-width="1" />
+    <line x1="64" y1="510" x2="736" y2="510" stroke="#D1D5DB" stroke-width="1" />
+    <line x1="268" y1="436" x2="268" y2="496" stroke="#E5E7EB" stroke-width="1" />
+    <line x1="516" y1="436" x2="516" y2="496" stroke="#E5E7EB" stroke-width="1" />
 
-    <rect x="558" y="448" width="210" height="62" rx="12" fill="#1A1A1A" stroke="#3F3F46" stroke-width="1.5" />
-    <text x="578" y="476" fill="#9CF5C8" font-family="Courier New, monospace" font-size="13" font-weight="700" letter-spacing="1.5">LGAS / WARDS</text>
-    <text x="578" y="500" fill="#FFFFFF" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="800">774 / 8,809</text>
+    <text x="64" y="468" fill="#111827" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="30" font-weight="700">176,846</text>
+    <text x="64" y="492" fill="#4B5563" font-family="Consolas, Courier New, monospace" font-size="12" font-weight="700" letter-spacing="1.2">POLLING UNITS</text>
 
-    <rect x="786" y="448" width="342" height="62" rx="12" fill="#0B6E45" />
-    <text x="806" y="476" fill="#9CF5C8" font-family="Courier New, monospace" font-size="13" font-weight="700" letter-spacing="1.5">CRYPTOGRAPHIC INTEGRITY</text>
-    <text x="806" y="500" fill="#FFFFFF" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="800">SHA-256 · MERKLE · RFC 3161</text>
+    <text x="292" y="468" fill="#111827" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="30" font-weight="700">36 + FCT</text>
+    <text x="292" y="492" fill="#4B5563" font-family="Consolas, Courier New, monospace" font-size="12" font-weight="700" letter-spacing="1.2">STATES &#183; 774 LGAS</text>
+
+    <text x="540" y="468" fill="#008751" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="30" font-weight="700">5</text>
+    <text x="540" y="492" fill="#4B5563" font-family="Consolas, Courier New, monospace" font-size="12" font-weight="700" letter-spacing="1.2">LANGUAGES</text>
+
+    <!-- Right Column: Editorial Verification Ledger Card -->
+    <rect x="800" y="146" width="340" height="368" rx="2" fill="#E5E7EB" />
+    <rect x="796" y="142" width="340" height="368" rx="2" fill="#FFFFFF" stroke="#111827" stroke-width="1.5" />
+
+    <!-- Header Bar -->
+    <rect x="796" y="142" width="340" height="44" rx="2" fill="#111827" />
+    <rect x="796" y="178" width="340" height="8" fill="#111827" />
+    <text x="816" y="169" fill="#FFFFFF" font-family="Consolas, Courier New, monospace" font-size="12" font-weight="700" letter-spacing="1.2">FORM EC8A  &#183;  VERIFICATION SPEC</text>
+
+    <!-- Five Structured Ledger Rows -->
+    <text x="816" y="220" fill="#6B7280" font-family="Consolas, Courier New, monospace" font-size="11" font-weight="700" letter-spacing="1">SCOPE</text>
+    <text x="1116" y="220" fill="#111827" font-family="Consolas, Courier New, monospace" font-size="13" font-weight="700" text-anchor="end">8,809 WARDS</text>
+    <line x1="816" y1="238" x2="1116" y2="238" stroke="#E5E7EB" stroke-width="1" />
+
+    <text x="816" y="272" fill="#6B7280" font-family="Consolas, Courier New, monospace" font-size="11" font-weight="700" letter-spacing="1">POLLING DATES</text>
+    <text x="1116" y="272" fill="#111827" font-family="Consolas, Courier New, monospace" font-size="13" font-weight="700" text-anchor="end">JAN 16 &amp; FEB 6</text>
+    <line x1="816" y1="290" x2="1116" y2="290" stroke="#E5E7EB" stroke-width="1" />
+
+    <text x="816" y="324" fill="#6B7280" font-family="Consolas, Courier New, monospace" font-size="11" font-weight="700" letter-spacing="1">INTEGRITY</text>
+    <text x="1116" y="324" fill="#111827" font-family="Consolas, Courier New, monospace" font-size="13" font-weight="700" text-anchor="end">SHA-256 + MERKLE</text>
+    <line x1="816" y1="342" x2="1116" y2="342" stroke="#E5E7EB" stroke-width="1" />
+
+    <text x="816" y="376" fill="#6B7280" font-family="Consolas, Courier New, monospace" font-size="11" font-weight="700" letter-spacing="1">TIMESTAMP</text>
+    <text x="1116" y="376" fill="#111827" font-family="Consolas, Courier New, monospace" font-size="13" font-weight="700" text-anchor="end">RFC 3161 TSA</text>
+    <line x1="816" y1="394" x2="1116" y2="394" stroke="#E5E7EB" stroke-width="1" />
+
+    <text x="816" y="428" fill="#6B7280" font-family="Consolas, Courier New, monospace" font-size="11" font-weight="700" letter-spacing="1">LANGUAGES</text>
+    <text x="1116" y="428" fill="#006B3F" font-family="Consolas, Courier New, monospace" font-size="13" font-weight="700" text-anchor="end">EN &#183; HA &#183; YO &#183; IG &#183; PCM</text>
+
+    <!-- Bottom Open-Source Stamp Strip Inside Card -->
+    <rect x="797.5" y="454" width="337" height="54.5" fill="#F0F7F3" />
+    <line x1="797" y1="454" x2="1135" y2="454" stroke="#008751" stroke-width="1" />
+    <path d="M816 481L821 486L830 475" stroke="#006B3F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+    <text x="840" y="486" fill="#006B3F" font-family="Consolas, Courier New, monospace" font-size="12" font-weight="700" letter-spacing="1">OPEN SOURCE  &#183;  APACHE-2.0</text>
 
     <!-- Bottom Neutrality Charter Strip -->
-    <line x1="72" y1="546" x2="1128" y2="546" stroke="#27272A" stroke-width="1.5" />
-    <text x="72" y="584" fill="#A1A1AA" font-family="Courier New, monospace" font-size="15" font-weight="700" letter-spacing="1.4">INDEPENDENT OF INEC · NEVER PROJECTS WINNERS · ZERO REPORTER PII</text>
-    <text x="1128" y="584" fill="#2ED47A" font-family="Courier New, monospace" font-size="17" font-weight="700" text-anchor="end" letter-spacing="1.5">VOTETRACE.NG</text>
+    <line x1="64" y1="554" x2="1136" y2="554" stroke="#D1D5DB" stroke-width="1" />
+    <text x="64" y="588" fill="#4B5563" font-family="Consolas, Courier New, monospace" font-size="13" font-weight="700" letter-spacing="1">INDEPENDENT OF INEC  &#183;  STRICTLY NON-PARTISAN  &#183;  NEVER DECLARES WINNERS</text>
+    <text x="1136" y="588" fill="#006B3F" font-family="Consolas, Courier New, monospace" font-size="15" font-weight="700" text-anchor="end" letter-spacing="0.8">votetrace.ng/polling-units</text>
   </svg>`;
 }
 

@@ -50,8 +50,8 @@ test("Programmatic SEO: slugification and state/LGA/party resolution handle spec
   assert.equal(findPartyBySlug(sampleParties, "YPP")?.id, 2);
 });
 
-test("Programmatic SEO: all 5 evergreen 2027 civic guides have FAQs, sections, and zero em-dashes", () => {
-  assert.equal(CIVIC_GUIDES.length, 5);
+test("Programmatic SEO: all 9 evergreen 2027 civic guides have FAQs, sections, and zero em-dashes", () => {
+  assert.equal(CIVIC_GUIDES.length, 9);
   const seen = new Set();
 
   for (const guide of CIVIC_GUIDES) {
@@ -65,6 +65,15 @@ test("Programmatic SEO: all 5 evergreen 2027 civic guides have FAQs, sections, a
     const blob = JSON.stringify(guide);
     assert.equal(blob.includes("\u2014"), false, `Guide ${guide.slug} must contain zero em-dashes`);
     assert.equal(blob.includes("&mdash;"), false, `Guide ${guide.slug} must contain zero &mdash;`);
+  }
+
+  for (const slug of [
+    "nigeria-2027-election-dates-timetable-voting-hours",
+    "pvc-collection-bvas-accreditation-nigeria-2027",
+    "nigeria-2027-election-tracking-platforms-compared",
+    "nigeria-2027-election-guide-hausa-yoruba-igbo-pidgin",
+  ]) {
+    assert.ok(getCivicGuideBySlug(slug), `Missing required 2027 keyword guide: ${slug}`);
   }
 
   assert.ok(CORE_SEO_KEYWORDS.some((k) => k.includes("sakamakon zaben Najeriya 2027")));

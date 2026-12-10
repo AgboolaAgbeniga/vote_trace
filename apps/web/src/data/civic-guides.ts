@@ -243,8 +243,9 @@ export const CIVIC_GUIDES: CivicGuide[] = [
     ],
     sections: [
       {
-        heading: "Five Statutory Election Categories Across the Federation",
+        heading: "Five Statutory Election Categories & Official 2027 Dates",
         paragraphs: [
+          "Under INEC's 2027 General Elections schedule, Presidential and National Assembly polls hold on Saturday, January 16, 2027, followed by Governorship and State Houses of Assembly polls on Saturday, February 6, 2027 (with simultaneous BVAS accreditation and voting from 8:30 AM to 2:30 PM WAT).",
           "Nigeria's general election cycle spans federal and state executive and legislative seats mapped directly to INEC's constituency delimitation database.",
         ],
         bullets: [
@@ -343,6 +344,262 @@ export const CIVIC_GUIDES: CivicGuide[] = [
       { label: "Open Offline Bundle Verifier", href: "/integrity" },
       { label: "Read NDPA Privacy Policy", href: "/privacy" },
       { label: "View Discrepancy Records", href: "/discrepancies" },
+    ],
+  },
+  {
+    slug: "nigeria-2027-election-dates-timetable-voting-hours",
+    title: "Nigeria 2027 Election Dates, INEC Timetable & Official Voting Hours",
+    shortTitle: "2027 Election Dates & Timetable",
+    description:
+      "Official dates for Nigeria's 2027 General Elections: Presidential & National Assembly on January 16, 2027, Governorship & State Assembly on February 6, 2027, voting hours (8:30 AM to 2:30 PM), and polling-unit verification checklist.",
+    category: "2027 TIMETABLE",
+    publishedAt: "2026-12-10",
+    updatedAt: "2026-12-10",
+    readMinutes: 4,
+    keywords: [
+      "Nigeria 2027 election date",
+      "countdown to 2027 election Nigeria",
+      "January 16 2027 election Nigeria",
+      "February 6 2027 governorship election",
+      "INEC voting hours 8:30 AM to 2:30 PM",
+    ],
+    sections: [
+      {
+        heading: "Official 2027 General Election Schedule & Key Polling Windows",
+        paragraphs: [
+          "The Independent National Electoral Commission (INEC) scheduled the 2027 Nigerian General Elections across two national Saturdays at the start of 2027.",
+        ],
+        bullets: [
+          "Saturday, January 16, 2027: Presidential and National Assembly Elections (109 Senatorial Districts and 360 House of Representatives Constituencies).",
+          "Saturday, February 6, 2027: Governorship and State Houses of Assembly Elections across participating states.",
+          "Official Voting & Accreditation Window: Simultaneous BVAS accreditation and voting runs from 8:30 AM to 2:30 PM WAT (voters already in the queue at 2:30 PM are allowed to vote).",
+        ],
+      },
+      {
+        heading: "Election-Day Citizen Documentation Timeline (8:30 AM Through Form EC8A)",
+        paragraphs: [
+          "Immediately after polls close and votes are sorted and counted aloud in public view, the Presiding Officer announces the scores and displays Form EC8A. Citizens using VoteTrace can capture and SHA-256 seal that announcement straight from their phone before collation centers open.",
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: "When is the 2027 Nigerian Presidential Election?",
+        answer:
+          "INEC scheduled the Presidential and National Assembly elections for Saturday, January 16, 2027.",
+      },
+      {
+        question: "When are the 2027 Governorship and State House of Assembly elections in Nigeria?",
+        answer:
+          "Governorship and State Houses of Assembly elections are scheduled for Saturday, February 6, 2027.",
+      },
+      {
+        question: "What time do polling units open and close on Election Day in Nigeria?",
+        answer:
+          "Accreditation via BVAS and voting run simultaneously from 8:30 AM to 2:30 PM WAT, after which public counting and Form EC8A announcement begin at the polling unit.",
+      },
+    ],
+    relatedLinks: [
+      { label: "Check Your Polling Unit Now", href: "/polling-units" },
+      { label: "Browse All 36 States + FCT & 774 LGAs", href: "/elections" },
+      { label: "Search 2027 Candidates", href: "/candidates" },
+    ],
+  },
+  {
+    slug: "pvc-collection-bvas-accreditation-nigeria-2027",
+    title: "PVC Collection, CVR Voter Status Check & BVAS Accreditation Guide (2027)",
+    shortTitle: "PVC Collection & BVAS Guide",
+    description:
+      "How Permanent Voter Card (PVC) collection works at Ward and LGA INEC offices, checking your VIN status, how BVAS accreditation works on Election Day, and locating your exact polling unit.",
+    category: "VOTER READINESS",
+    publishedAt: "2026-12-10",
+    updatedAt: "2026-12-10",
+    readMinutes: 5,
+    keywords: [
+      "PVC collection Nigeria 2027",
+      "CVR voter registration check Nigeria",
+      "VIN check INEC polling unit locator",
+      "how BVAS accreditation works Nigeria",
+      "myINEC app voter status check",
+    ],
+    sections: [
+      {
+        heading: "Checking Your Voter Registration (VIN) & PVC Collection Rules",
+        paragraphs: [
+          "To vote in the 2027 Nigerian General Elections, voters verify their registration status and Voter Identification Number (VIN) through official INEC Voter Services portals (inecnigeria.org) and collect their physical Permanent Voter Card (PVC) in person.",
+        ],
+        bullets: [
+          "No Proxy Collection: INEC rules prohibit collecting a PVC on behalf of another person; physical appearance is mandatory.",
+          "Decentralized Pickup: INEC schedules collection first at Registration Area (Ward) centers and then at INEC Local Government Area (LGA) and FCT Area Council offices.",
+          "Verify Your Delimitation Code Early: Confirm your State, LGA, Ward, and Polling Unit code on VoteTrace (/polling-units) so you know exactly where to vote and document Form EC8A on Election Day.",
+        ],
+      },
+      {
+        heading: "How BVAS Accreditation Links to Form EC8A Counts",
+        paragraphs: [
+          "On Election Day, the Bimodal Voter Accreditation System (BVAS) verifies each voter's PVC via fingerprint or facial biometrics before issuing a ballot. Under the Electoral Act, total votes cast recorded on Form EC8A must not exceed the total number of accredited voters recorded on BVAS.",
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: "Can someone else collect my PVC at the INEC office for me?",
+        answer:
+          "No. INEC strictly requires in-person collection of Permanent Voter Cards (PVCs); proxy collection is not permitted.",
+      },
+      {
+        question: "Can I check my polling unit location on VoteTrace Nigeria?",
+        answer:
+          "Yes. VoteTrace indexes all 176,846 official INEC polling units across 8,809 wards and 774 LGAs at /polling-units and /elections. For personal VIN registration verification or CVR status, always use INEC's official voter portal at inecnigeria.org.",
+      },
+      {
+        question: "Why does BVAS accredited-voter count matter for Form EC8A transparency?",
+        answer:
+          "VoteTrace's deterministic Electoral Act checks flag any reported polling-unit sheet where total votes cast exceed accredited voters without deleting citizen submissions.",
+      },
+    ],
+    relatedLinks: [
+      { label: "Find & Adopt Your Polling Unit", href: "/polling-units" },
+      { label: "How Form EC8A Reconciliation Works", href: "/guides/inec-form-ec8a-explained" },
+      { label: "Explore 774 LGA Directories", href: "/elections" },
+    ],
+  },
+  {
+    slug: "nigeria-2027-election-tracking-platforms-compared",
+    title: "Nigeria 2027 Election Tracking Platforms Compared: IReV, Civic Tools & VoteTrace",
+    shortTitle: "Election Platforms Compared",
+    description:
+      "Objective guide comparing INEC IReV, Yiaga Watching The Vote, Stears Elections, CivicHive, Revoda, ShineYourEye, and VoteTrace Nigeria for 2027 election transparency.",
+    category: "ECOSYSTEM OVERVIEW",
+    publishedAt: "2026-12-10",
+    updatedAt: "2026-12-10",
+    readMinutes: 5,
+    keywords: [
+      "Nigeria election tracking apps 2027",
+      "INEC IReV vs VoteTrace",
+      "Yiaga Watching The Vote VoteWatch",
+      "Stears Elections CivicHive Revoda",
+      "best Nigeria election results app 2027",
+    ],
+    sections: [
+      {
+        heading: "How Nigeria's Civic-Tech & Official Portals Work Together",
+        paragraphs: [
+          "Citizens, journalists, and observers rely on complementary official and civic-technology platforms ahead of the 2027 General Elections, each serving a distinct public function.",
+        ],
+        bullets: [
+          "INEC IReV & myINEC: Official commission portal hosting INEC-uploaded scanned Form EC8A sheets and voter locator services.",
+          "Yiaga Africa (Watching The Vote / VoteWatch): Deployed accredited CSO observers conducting Parallel Vote Tabulation (PVT) and BVAS observation.",
+          "Stears Elections & CivicHive Live Results: Data journalism and BudgIT civic visualization dashboards analyzing historical turnout and official constituency results.",
+          "Revoda & ShineYourEye: Accredited observer mobile incident tracking (CODE coalitions) and elected-official legislative accountability (EiE Nigeria).",
+          "VoteTrace Nigeria: Open self-service citizen evidence infrastructure uniting all 176,846 polling units, client-side SHA-256 sealing, hourly RFC 6962 Merkle proofs, FreeTSA RFC 3161 timestamps, Evidence Act Section 84 offline bundles, zero-AI verification, and 5 Nigerian languages.",
+        ],
+      },
+      {
+        heading: "What Makes VoteTrace Nigeria Distinct for Citizen Monitors & CSOs",
+        paragraphs: [
+          "VoteTrace Nigeria never declares election winners, never relies on generative AI, and never locks civic tools behind paywalls. Accredited observers, newsrooms, and all 22 political parties share equal API access on /partners while citizens verify every bundle offline on /integrity.",
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: "Does VoteTrace Nigeria replace INEC IReV?",
+        answer:
+          "No. VoteTrace complements IReV by creating an independent, SHA-256 and Merkle-anchored citizen baseline captured at polling-unit announcements so discrepancies against subsequent IReV uploads can be audited neutrally.",
+      },
+      {
+        question: "Can Yiaga, CODE, BudgIT, or newsrooms integrate with VoteTrace data?",
+        answer:
+          "Yes. Accredited CSOs, international observer missions, journalists, and all 22 political parties receive structured, zero-PII partner feeds through /partners and open /api/v1 endpoints.",
+      },
+      {
+        question: "Is VoteTrace Nigeria free to use on Election Day?",
+        answer:
+          "Yes. Searching polling units, viewing results, verifying Evidence Act Section 84 bundles, and submitting citizen Form EC8A evidence are completely free.",
+      },
+    ],
+    relatedLinks: [
+      { label: "Observer, CSO & Party Situation Room", href: "/partners" },
+      { label: "Verify Cryptographic Integrity Offline", href: "/integrity" },
+      { label: "Browse National Coverage Dashboard", href: "/dashboard" },
+    ],
+  },
+  {
+    slug: "nigeria-2027-election-guide-hausa-yoruba-igbo-pidgin",
+    title: "2027 Nigeria Election Guide in Hausa, Yorùbá, Igbo & Nigerian Pidgin",
+    shortTitle: "Hausa, Yorùbá, Igbo & Pidgin Guide",
+    description:
+      "Search and read 2027 Nigeria polling-unit lookup, Form EC8A result verification, and PVC tips in Hausa (Zaben Nigeria 2027), Yorùbá (Eto Idibo Naijiria 2027), Igbo (Ntuli Aka Naijiria 2027), and Nigerian Pidgin.",
+    category: "MULTILINGUAL ACCESS (5 LANGUAGES)",
+    publishedAt: "2026-12-10",
+    updatedAt: "2026-12-10",
+    readMinutes: 5,
+    keywords: [
+      "Zaben Nigeria 2027 sakamakon zabe INEC",
+      "Yadda zan duba rumfar zabe PVC",
+      "Eto idibo Naijiria 2027 esi idibo INEC",
+      "Bawo ni mo se le wa ile idibo mi",
+      "Ntuli aka Naijiria 2027 ebe ntuli aka",
+      "Nsonaazu ntuli aka INEC Nigeria",
+      "How to find my polling unit Nigeria Pidgin",
+    ],
+    sections: [
+      {
+        heading: "Hausa: Zaben Najeriya 2027, Rumfar Zabe (Polling Unit) da Sakamakon INEC",
+        paragraphs: [
+          "A ranar zaben 2027 (Asabar 16 ga Janairu da 6 ga Fabrairu, 2027), Hukumar Zabe (INEC) za ta gudanar da tantancewa da jefa kuri'a tare da katin zabe (PVC) da na'urar BVAS daga karfe 8:30 na safe zuwa 2:30 na rana.",
+          "Kuna iya duba lambar rumfar zabenku (Polling Unit) cikin rumfuna 176,846 a Najeriya a shafin /polling-units, sannan ku adana hoton Form EC8A da lambar tsaro ta SHA-256 ba tare da AI ba.",
+        ],
+        bullets: [
+          "Hukumar Zabe (INEC) & Rumfar Zabe: Nemi sunan gari ko lambar rumfar zabe a /polling-units.",
+          "Sakamakon Zabe & Form EC8A: Adana shaida mai inganci ta SHA-256 a /submit.",
+          "'Yan Takara & Jam'iyyu 22: Duba jerin dukkan jam'iyyu a /parties.",
+        ],
+      },
+      {
+        heading: "Yorùbá: Ètò Ìdìbò Nàìjíríà 2027, Ìbùdó Ìdìbò àti Èsì INEC",
+        paragraphs: [
+          "Ní ọjọ́ ìdìbò 2027 (Sátidé Oṣù Ṣẹẹrẹ 16 àti Oṣù Èrèlé 6, 2027), Àjọ Elétò Ìdìbò (INEC) yóò ṣe ìdánimọ̀ pẹ̀lú káàdì ìdìbò (PVC) àti BVAS láti agogo 8:30 àárọ̀ sí 2:30 ọ̀sán.",
+          "Lọ sí /polling-units láti wá ìbùdó ìdìbò rẹ nínú 176,846 ní Nàìjíríà, kí o sì tọ́jú àwòrán Form EC8A pẹ̀lú ìdánilójú SHA-256 ní /submit.",
+        ],
+      },
+      {
+        heading: "Igbo: Ntụli Aka Naịjirịa 2027, Ebe Ntụli Aka na Nsonaazụ INEC",
+        paragraphs: [
+          "N'ụbọchị ntụli aka 2027 (Satọdee 16 Jenụwarị na 6 Febụwarị, 2027), INEC ga-eme nyocha kaadị vootu (PVC) na BVAS site n'elekere 8:30 nke ụtụtụ ruo 2:30 nke ehihie.",
+          "Chọọ ebe ntụli aka gị n'ime ebe 176,846 na /polling-units, ma chekwaa foto Form EC8A nwere akara nchebe SHA-256 na /submit.",
+        ],
+      },
+      {
+        heading: "Nigerian Pidgin: How to Find Your Polling Unit & Lock Election Result (2027)",
+        paragraphs: [
+          "For 2027 Nigeria General Elections (Saturday January 16 and February 6, 2027), bring your original PVC come polling unit between 8:30 AM and 2:30 PM for BVAS verification.",
+          "Once Presiding Officer count vote and paste Form EC8A, open VoteTrace on your phone (/polling-units or /submit) make you snap and lock original evidence with SHA-256 proof in any of Nigeria 5 languages.",
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: "How do I switch the entire VoteTrace platform to Hausa, Yorùbá, Igbo, or Pidgin?",
+        answer:
+          "Use the Language Switcher button in the top navigation bar or footer on any page to switch all menus, headers, forms, and SDG sections into English, Hausa, Yorùbá, Igbo, or Nigerian Pidgin.",
+      },
+      {
+        question: "Does switching languages work on basic Android phones and 2G connections?",
+        answer:
+          "Yes. VoteTrace self-hosts Latin-Ext WOFF2 fonts cleanly for pure diacritics and queues uploads offline in IndexedDB when networks slow down.",
+      },
+      {
+        question: "Are all 36 States, FCT, and 176,846 polling units searchable in every language?",
+        answer:
+          "Yes. Your language preference applies across all polling-unit lookups, state dashboards, political party directories, and evidence submissions.",
+      },
+    ],
+    relatedLinks: [
+      { label: "Search Polling Units (176,846)", href: "/polling-units" },
+      { label: "Browse All 36 States + FCT", href: "/elections" },
+      { label: "View All 22 Political Parties", href: "/parties" },
     ],
   },
 ];

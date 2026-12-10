@@ -30,6 +30,18 @@ export const CORE_SEO_KEYWORDS = [
   "ibudo idibo INEC",
   "nsonaazu ntuli aka Naijiria 2027",
   "ebe ntuli aka INEC",
+  "Nigeria 2027 election date January 16 February 6",
+  "INEC IReV result viewing portal 2027",
+  "BVAS accreditation and PVC collection Nigeria",
+  "INEC polling unit locator and VIN check",
+  "Nigeria election results tracker live",
+  "Zaben Nigeria 2027 sakamakon zabe",
+  "Katin zabe PVC da wurin zabe",
+  "Eto idibo Naijiria 2027 esi idibo",
+  "Bawo ni mo se le wa ile idibo mi",
+  "Ntuli aka Naijiria 2027 nsonaazu",
+  "Otu esi acho ebe vootu gi",
+  "How to find my polling unit Nigeria Pidgin",
 ];
 
 export function buildPageMetadata(input: {

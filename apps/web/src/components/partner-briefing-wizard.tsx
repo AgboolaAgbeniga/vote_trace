@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
   CheckCircle2,
+  Play,
   Printer,
   Send,
   ShieldCheck,
@@ -19,11 +20,27 @@ interface PartnerBriefingWizardProps {
   initialSector: PartnerBriefingSector;
 }
 
+const WALKTHROUGH_CHAPTERS = [
+  { label: "01. Overview & SDGs", seconds: 0 },
+  { label: "02. Polling Units", seconds: 16 },
+  { label: "03. 37 States Hub", seconds: 28 },
+  { label: "04. Live Ledger", seconds: 42 },
+  { label: "05. SHA-256 Verifier", seconds: 52 },
+  { label: "06. Civic Guides & Blog", seconds: 62 },
+];
+
 export function PartnerBriefingWizard({
   initialSector,
 }: PartnerBriefingWizardProps) {
   const [sector, setSector] = useState<PartnerBriefingSector>(initialSector);
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+
+  function seekToChapter(seconds: number) {
+    if (!videoRef.current) return;
+    videoRef.current.currentTime = seconds;
+    void videoRef.current.play().catch(() => {});
+  }
 
   // Async inquiry form state (Step 4)
   const [senderName, setSenderName] = useState("");
@@ -191,7 +208,15 @@ export function PartnerBriefingWizard({
             })}
           </div>
 
-          <div className="flex justify-end border-t border-vt-frame pt-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-vt-frame pt-4">
+            <button
+              type="button"
+              onClick={() => setStep(2)}
+              className="vt-btn-secondary inline-flex items-center gap-2 font-mono text-xs uppercase"
+            >
+              <Play className="h-4 w-4" />
+              <span>Watch 78s Citizen App Walkthrough</span>
+            </button>
             <button
               type="button"
               onClick={() => setStep(2)}
@@ -235,6 +260,52 @@ export function PartnerBriefingWizard({
                 </div>
               </div>
             ))}
+          </div>
+
+          {/* Citizen App Walkthrough Video */}
+          <div className="space-y-3 rounded-tile border border-vt-frame bg-vt-slate/40 p-4 sm:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p className="vt-mono-label text-vt-green">
+                  CITIZEN PRODUCT WALKTHROUGH (78 SECONDS)
+                </p>
+                <p className="mt-0.5 font-sans text-xs text-vt-muted">
+                  Watch how citizens look up official polling units, browse all 37 state directories,
+                  verify SHA-256 Merkle proofs offline, and read 5-language 2027 election guides.
+                </p>
+              </div>
+              <span className="font-mono text-[11px] uppercase text-vt-secondary">
+                1280x720 MP4 (1.3 MB)
+              </span>
+            </div>
+
+            <div className="overflow-hidden rounded-ledger border border-vt-frame bg-white">
+              <video
+                ref={videoRef}
+                controls
+                playsInline
+                preload="metadata"
+                poster="/videos/votetrace-citizen-walkthrough-poster.jpg"
+                className="aspect-video w-full bg-white"
+              >
+                <source src="/videos/votetrace-citizen-walkthrough.mp4" type="video/mp4" />
+                Your browser does not support embedded MP4 playback.
+              </video>
+            </div>
+
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Video chapters">
+              {WALKTHROUGH_CHAPTERS.map((chapter) => (
+                <button
+                  key={chapter.label}
+                  type="button"
+                  onClick={() => seekToChapter(chapter.seconds)}
+                  className="inline-flex items-center gap-1.5 rounded-ledger border border-vt-frame bg-white px-2.5 py-1.5 font-mono text-[11px] font-bold uppercase text-vt-white transition-colors hover:border-vt-green hover:text-vt-green"
+                >
+                  <Play className="h-3 w-3 text-vt-green" />
+                  <span>{chapter.label}</span>
+                </button>
+              ))}
+            </div>
           </div>
 
           <div className="rounded-tile border border-vt-frame bg-vt-slate/50 p-4">
@@ -490,8 +561,9 @@ export function PartnerBriefingWizard({
                 Message Our Engineering &amp; Governance Desk Directly
               </h3>
               <p className="mt-1 font-sans text-xs text-vt-muted">
-                Questions sent here route straight into our verified team inbox (`agboola@votetrace.ng`)
-                for prompt written follow-up without needing a scheduled meeting.
+                Questions sent here route straight into our verified team inbox (
+                <strong>agboola@votetrace.ng</strong>) for prompt written follow-up without needing
+                a scheduled meeting.
               </p>
 
               {ticketCode ? (
@@ -500,13 +572,15 @@ export function PartnerBriefingWizard({
                     INQUIRY LOGGED: {ticketCode}
                   </p>
                   <p className="mt-1 font-sans text-sm text-vt-white">
-                    Thank you. Your institutional message has been queued for written response from
-                    `agboola@votetrace.ng`.
+                    Thank you. Your institutional message has been queued for written response
+                    from <strong>agboola@votetrace.ng</strong>.
                   </p>
                 </div>
               ) : (
                 <form onSubmit={handleAsyncSubmit} className="mt-4 space-y-3">
                   <input
+                    id="brief-website-hp"
+                    name="websiteHoneypot"
                     type="text"
                     tabIndex={-1}
                     autoComplete="off"

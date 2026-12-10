@@ -128,6 +128,20 @@ test("Partner Briefing Wizard: covers 5 sectors, async inquiry wiring, sitemap r
   );
   assert.match(wizardSrc, /\/api\/v1\/contact/);
   assert.match(wizardSrc, /OBSERVER_PARTNER_INQUIRY/);
+  assert.match(wizardSrc, /\/videos\/votetrace-citizen-walkthrough\.mp4/);
+  assert.match(wizardSrc, /\/videos\/votetrace-citizen-walkthrough-poster\.jpg/);
+  assert.match(wizardSrc, /id="brief-website-hp"/);
+  assert.equal(wizardSrc.includes("`agboola@votetrace.ng`"), false);
+
+  const mp4Path = path.join(WEB_ROOT, "public/videos/votetrace-citizen-walkthrough.mp4");
+  const posterPath = path.join(
+    WEB_ROOT,
+    "public/videos/votetrace-citizen-walkthrough-poster.jpg"
+  );
+  assert.ok(fs.existsSync(mp4Path), "Missing citizen walkthrough MP4 video");
+  assert.ok(fs.existsSync(posterPath), "Missing citizen walkthrough poster JPEG");
+  assert.ok(fs.statSync(mp4Path).size > 50_000, "Walkthrough MP4 unexpectedly small");
+  assert.ok(fs.statSync(posterPath).size > 10_000, "Walkthrough poster unexpectedly small");
 
   const sitemapSrc = fs.readFileSync(path.join(WEB_ROOT, "src/app/sitemap.ts"), "utf8");
   assert.match(sitemapSrc, /\/partners\/briefing/);

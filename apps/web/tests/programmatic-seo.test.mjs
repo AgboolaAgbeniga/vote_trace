@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
+import { BLOG_CATEGORIES, BLOG_POSTS, getBlogPostBySlug } from "../src/data/blog-posts.ts";
 import { CIVIC_GUIDES, getCivicGuideBySlug } from "../src/data/civic-guides.ts";
 import { CORE_SEO_KEYWORDS } from "../src/lib/seo.ts";
 import {
@@ -92,9 +93,15 @@ test("Programmatic SEO: new hub routes, JSON-LD builders, and expanded sitemap e
     "src/app/parties/[acronym]/page.tsx",
     "src/app/guides/page.tsx",
     "src/app/guides/[slug]/page.tsx",
+    "src/data/blog-posts.ts",
+    "src/components/blog-index-client.tsx",
+    "src/app/blog/page.tsx",
+    "src/app/blog/[slug]/page.tsx",
+    "src/app/blog/rss.xml/route.ts",
     "src/app/sitemap.ts",
     "src/components/parties-view.tsx",
     "src/components/site-footer.tsx",
+    "src/components/site-header.tsx",
   ];
 
   for (const rel of requiredFiles) {
@@ -108,6 +115,42 @@ test("Programmatic SEO: new hub routes, JSON-LD builders, and expanded sitemap e
   const sitemapSrc = fs.readFileSync(path.join(WEB_ROOT, "src/app/sitemap.ts"), "utf8");
   assert.match(sitemapSrc, /\/elections/);
   assert.match(sitemapSrc, /\/guides/);
+  assert.match(sitemapSrc, /\/blog/);
   assert.match(sitemapSrc, /\/parties\//);
   assert.match(sitemapSrc, /getLocalGovernmentsLive/);
+});
+
+test("Civic Blog catalog covers 8 articles across all categories with zero em-dashes", () => {
+  assert.equal(BLOG_POSTS.length, 8);
+  const seenSlugs = new Set();
+  const categoriesCovered = new Set();
+
+  for (const post of BLOG_POSTS) {
+    assert.ok(!seenSlugs.has(post.slug), `Duplicate blog slug: ${post.slug}`);
+    seenSlugs.add(post.slug);
+    assert.equal(getBlogPostBySlug(post.slug)?.title, post.title);
+    assert.ok(post.keyTakeaways.length >= 3, `Post ${post.slug} needs >= 3 keyTakeaways`);
+    assert.ok(post.sections.length >= 3, `Post ${post.slug} needs >= 3 sections`);
+    for (const section of post.sections) {
+      assert.ok(section.id.length > 0, `Post ${post.slug} section needs an id anchor`);
+    }
+    assert.ok(post.faqs.length >= 3, `Post ${post.slug} needs >= 3 FAQs`);
+    assert.ok(post.keywords.length >= 5, `Post ${post.slug} needs >= 5 keywords`);
+    assert.ok(post.relatedLinks.length >= 2, `Post ${post.slug} needs >= 2 relatedLinks`);
+    categoriesCovered.add(post.category);
+
+    const blob = JSON.stringify(post);
+    assert.equal(blob.includes("\u2014"), false, `Post ${post.slug} must contain zero em-dashes`);
+    assert.equal(blob.includes("&mdash;"), false, `Post ${post.slug} must contain zero &mdash;`);
+  }
+
+  for (const cat of BLOG_CATEGORIES) {
+    assert.ok(categoriesCovered.has(cat), `Category ${cat} should have at least 1 article`);
+  }
+
+  const layoutSrc = fs.readFileSync(path.join(WEB_ROOT, "src/app/layout.tsx"), "utf8");
+  assert.match(layoutSrc, /\/blog\/rss\.xml/);
+
+  const seoSrc = fs.readFileSync(path.join(WEB_ROOT, "src/lib/seo.ts"), "utf8");
+  assert.match(seoSrc, /buildBlogPostingJsonLd/);
 });

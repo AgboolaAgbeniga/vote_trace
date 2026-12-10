@@ -14,7 +14,30 @@ const PRIMARY_NAV_ITEMS = [
   { href: "/discrepancies", key: "navDiscrepancies" as const },
 ];
 
-const EXPLORE_CIVIC_ITEMS = [
+type ExploreCivicItem = {
+  href: string;
+  key?: "navAssistant" | "navIntegrity" | "navPartners";
+  descKey?: "navAssistantDesc" | "navIntegrityDesc" | "navPartnersDesc";
+  label?: string;
+  desc?: string;
+};
+
+const EXPLORE_CIVIC_ITEMS: ExploreCivicItem[] = [
+  {
+    href: "/elections",
+    label: "2027 State Elections",
+    desc: "All 36 States + FCT & 774 LGA tracking portals",
+  },
+  {
+    href: "/guides",
+    label: "2027 Civic Guides",
+    desc: "INEC dates, PVC, BVAS & multi-language guides",
+  },
+  {
+    href: "/blog",
+    label: "2027 Civic Blog",
+    desc: "Constitutional rules, tribunals & fake EC8A checks",
+  },
   {
     href: "/assistant",
     key: "navAssistant" as const,
@@ -226,10 +249,10 @@ export function SiteHeader() {
                         }`}
                       >
                         <span className="block font-mono text-xs font-bold uppercase tracking-[1.3px]">
-                          {t[item.key]}
+                          {item.label ?? (item.key ? t[item.key] : "")}
                         </span>
                         <span className="mt-0.5 block font-sans text-xs text-vt-secondary">
-                          {t[item.descKey]}
+                          {item.desc ?? (item.descKey ? t[item.descKey] : "")}
                         </span>
                       </Link>
                     ))}
@@ -452,7 +475,11 @@ export function SiteHeader() {
                           : "text-vt-white hover:bg-vt-slate"
                       }`}
                     >
-                      {t[item.key]}
+                      {"label" in item && item.label
+                        ? item.label
+                        : item.key
+                          ? t[item.key]
+                          : ""}
                     </Link>
                   );
                 })}

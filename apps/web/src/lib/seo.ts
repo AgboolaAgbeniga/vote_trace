@@ -221,3 +221,47 @@ export function buildArticleJsonLd(input: {
     },
   };
 }
+
+export function buildBlogPostingJsonLd(input: {
+  headline: string;
+  description: string;
+  path: string;
+  datePublished: string;
+  dateModified: string;
+  authorName: string;
+  articleSection: string;
+  keywords: string[];
+}) {
+  const canonicalPath = input.path.startsWith("/") ? input.path : `/${input.path}`;
+  return {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: input.headline,
+    description: input.description,
+    url: `${SITE_URL}${canonicalPath}`,
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": `${SITE_URL}${canonicalPath}`,
+    },
+    image: DEFAULT_OG_IMAGE,
+    datePublished: input.datePublished,
+    dateModified: input.dateModified,
+    articleSection: input.articleSection,
+    keywords: input.keywords,
+    inLanguage: "en-NG",
+    author: {
+      "@type": "Organization",
+      name: input.authorName,
+      url: SITE_URL,
+    },
+    publisher: {
+      "@type": "Organization",
+      name: SITE_NAME,
+      url: SITE_URL,
+      logo: {
+        "@type": "ImageObject",
+        url: `${SITE_URL}/icons/icon-512.png`,
+      },
+    },
+  };
+}

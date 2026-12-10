@@ -38,6 +38,9 @@ export const metadata: Metadata = {
   publisher: SITE_NAME,
   alternates: {
     canonical: "/",
+    types: {
+      "application/rss+xml": "/blog/rss.xml",
+    },
   },
   icons: {
     icon: [

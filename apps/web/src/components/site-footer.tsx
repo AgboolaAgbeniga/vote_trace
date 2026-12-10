@@ -81,6 +81,11 @@ export function SiteFooter() {
                 </Link>
               </li>
               <li>
+                <Link href="/blog" className="vt-link">
+                  2027 Civic Blog
+                </Link>
+              </li>
+              <li>
                 <Link href="/partners" className="vt-link">
                   {t.navPartners}
                 </Link>

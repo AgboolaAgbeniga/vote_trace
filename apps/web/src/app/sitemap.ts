@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { BLOG_POSTS } from "@/data/blog-posts";
 import { CIVIC_GUIDES } from "@/data/civic-guides";
 import { electoralRepo } from "@/lib/electoral-repo";
 import { SITE_URL } from "@/lib/seo";
@@ -20,6 +21,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/polling-units`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
     { url: `${SITE_URL}/candidates`, lastModified: now, changeFrequency: "daily", priority: 0.9 },
     { url: `${SITE_URL}/guides`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${SITE_URL}/blog`, lastModified: now, changeFrequency: "daily", priority: 0.92 },
     { url: `${SITE_URL}/parties`, lastModified: now, changeFrequency: "weekly", priority: 0.85 },
     { url: `${SITE_URL}/map`, lastModified: now, changeFrequency: "hourly", priority: 0.85 },
     { url: `${SITE_URL}/discrepancies`, lastModified: now, changeFrequency: "hourly", priority: 0.85 },
@@ -37,6 +39,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     lastModified: new Date(guide.updatedAt || now),
     changeFrequency: "weekly",
     priority: 0.85,
+  }));
+
+  // Non-partisan 2027 Election Civic Blog briefings
+  const blogRoutes: MetadataRoute.Sitemap = BLOG_POSTS.map((post) => ({
+    url: `${SITE_URL}/blog/${post.slug}`,
+    lastModified: new Date(post.updatedAt || post.publishedAt || now),
+    changeFrequency: "weekly",
+    priority: 0.88,
   }));
 
   // All 36 States + FCT state dashboard views
@@ -117,6 +127,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     ...staticRoutes,
     ...guideRoutes,
+    ...blogRoutes,
     ...stateDashboardRoutes,
     ...programmaticRoutes,
     ...dynamicRoutes,

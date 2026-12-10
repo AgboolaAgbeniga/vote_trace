@@ -43,16 +43,7 @@ function parseDisplayName(fromHeader, fallbackEmail) {
 
 export default {
   async email(message, env, ctx) {
-    // 1. Read raw email stream FIRST before forwarding (ReadableStream is single-use)
-    let textBody = "(Unable to read email body)";
-    try {
-      const rawText = await new Response(message.raw).text();
-      textBody = extractPlainBody(rawText);
-    } catch (err) {
-      console.error("Failed reading raw email stream:", err);
-    }
-
-    // 2. Forward copy to founder's verified personal inbox
+    // 1. Forward FIRST while message.raw is unread and unlocked
     if (env.FORWARD_TO_EMAIL) {
       try {
         await message.forward(env.FORWARD_TO_EMAIL);
@@ -60,6 +51,15 @@ export default {
       } catch (err) {
         console.error("message.forward failed:", err);
       }
+    }
+
+    // 2. Read raw email stream SECOND directly inside email()
+    let textBody = "(Unable to read email body)";
+    try {
+      const rawText = await new Response(message.raw).text();
+      textBody = extractPlainBody(rawText);
+    } catch (err) {
+      console.error("Failed reading raw email stream:", err);
     }
 
     // 3. Push structured copy to VoteTrace /admin -> Inbox webhook

@@ -15,11 +15,13 @@ import { LogOut, MapPin, Settings, ShieldCheck } from "lucide-react";
 import { NON_PARTISAN_ATTESTATION_TEXT } from "@votetrace/shared";
 import { StatusPill } from "@/components/status-pill";
 import { ReportingLocationSwitcher } from "@/components/reporting-location-switcher";
+import { AdoptedPuBadgeCard } from "@/components/adopted-pu-badge-card";
 import { useLocale } from "@/lib/locale-context";
 
 interface ProfileClientProps {
   citizen: AuthenticatedCitizen;
   authMode: "SELF_HOSTED_SUPABASE" | "LOCAL_DEV_ADAPTER";
+  justAdopted?: boolean;
   submissions: SubmissionHistoryItem[];
   states: NigerianState[];
   lgas: LocalGovernment[];
@@ -30,6 +32,7 @@ interface ProfileClientProps {
 export function ProfileClient({
   citizen,
   authMode,
+  justAdopted = false,
   submissions,
   states,
   lgas,
@@ -226,6 +229,14 @@ export function ProfileClient({
           )}
         </div>
       </div>
+
+      {/* Shareable Zero-PII "I Adopted My Polling Unit" Badge */}
+      {primarySaved && (
+        <AdoptedPuBadgeCard
+          pollingUnit={primarySaved.pollingUnit}
+          showJustAdoptedBanner={justAdopted}
+        />
+      )}
 
       {/* Live Preview of Phase 2.3 & 2.4 Reporting Location Switcher + GPS Helper */}
       <ReportingLocationSwitcher

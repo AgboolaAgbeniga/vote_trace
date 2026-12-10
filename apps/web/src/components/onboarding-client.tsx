@@ -93,7 +93,7 @@ export function OnboardingClient({
         throw new Error(json?.error ?? "Unable to save polling unit.");
       }
 
-      router.push("/profile");
+      router.push("/profile?adopted=1");
       router.refresh();
     } catch (err) {
       setError(

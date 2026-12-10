@@ -9,7 +9,12 @@ export const metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function ProfilePage() {
+export default async function ProfilePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ adopted?: string }>;
+}) {
+  const sp = await searchParams;
   const citizen = await authRepo.getCurrentCitizen();
   if (!citizen) {
     redirect("/login");
@@ -31,6 +36,7 @@ export default async function ProfilePage() {
       <ProfileClient
         citizen={citizen}
         authMode={authRepo.getMode()}
+        justAdopted={sp.adopted === "1"}
         submissions={submissions}
         states={states}
         lgas={[]}

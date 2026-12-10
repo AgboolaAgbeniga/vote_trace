@@ -6,12 +6,14 @@ import { Suspense, useState } from "react";
 import { AlertCircle } from "lucide-react";
 import { GoogleOAuthButton } from "@/components/google-oauth-button";
 import { useLocale } from "@/lib/locale-context";
+import { sanitizeRelativeNextPath } from "@/lib/partner-invite-utils";
 
 function LoginFormInner() {
   const { t } = useLocale();
   const router = useRouter();
   const searchParams = useSearchParams();
   const oauthError = searchParams.get("error");
+  const nextPath = sanitizeRelativeNextPath(searchParams.get("next"));
 
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
@@ -35,7 +37,7 @@ function LoginFormInner() {
       }
 
       const hasSavedPu = Boolean(json?.data?.primaryPollingUnit);
-      router.push(hasSavedPu ? "/profile" : "/onboarding");
+      router.push(nextPath ?? (hasSavedPu ? "/profile" : "/onboarding"));
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Sign-in failed.");

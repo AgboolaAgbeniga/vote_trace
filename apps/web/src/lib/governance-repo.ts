@@ -19,6 +19,11 @@ import {
   type ReviewerAppStatus,
   type UserRole,
 } from "@votetrace/shared";
+import {
+  getEmailDomain,
+  isEmailEligibleForPartnerInvite,
+  isInstitutionalDomain,
+} from "@/lib/partner-invite-utils";
 import { opsRepo } from "@/lib/ops-repo";
 import { reconciliationRepo } from "@/lib/reconciliation-repo";
 import { resultsRepo } from "@/lib/results-repo";
@@ -1058,9 +1063,15 @@ export const governanceRepo = {
       throw new Error("This organization is not currently accredited.");
     }
     if (
-      params.userEmail &&
-      params.userEmail.trim().toLowerCase() !== String(inv.invited_email).toLowerCase()
+      !params.userEmail ||
+      !isEmailEligibleForPartnerInvite(params.userEmail, String(inv.invited_email))
     ) {
+      const domain = getEmailDomain(String(inv.invited_email));
+      if (domain && isInstitutionalDomain(String(inv.invited_email))) {
+        throw new Error(
+          `This invitation was issued for ${inv.invited_email} (or a verified @${domain} address). Sign in with a matching work email to accept.`
+        );
+      }
       throw new Error(
         `This invitation was issued for ${inv.invited_email}. Sign in with that email address to accept.`
       );

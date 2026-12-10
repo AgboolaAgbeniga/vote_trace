@@ -43,16 +43,31 @@ function parseDisplayName(fromHeader, fallbackEmail) {
 
 export default {
   async email(message, env, ctx) {
-    // 1. Always forward to founder's verified personal inbox first
-    if (env.FORWARD_TO_EMAIL) {
-      await message.forward(env.FORWARD_TO_EMAIL);
+    // 1. Read raw email stream FIRST before forwarding (ReadableStream is single-use)
+    let textBody = "(Unable to read email body)";
+    try {
+      const rawText = await new Response(message.raw).text();
+      textBody = extractPlainBody(rawText);
+    } catch (err) {
+      console.error("Failed reading raw email stream:", err);
     }
 
-    // 2. Push structured copy to VoteTrace /admin -> Inbox webhook
+    // 2. Forward copy to founder's verified personal inbox
+    if (env.FORWARD_TO_EMAIL) {
+      try {
+        await message.forward(env.FORWARD_TO_EMAIL);
+        console.log("Forwarded email to:", env.FORWARD_TO_EMAIL);
+      } catch (err) {
+        console.error("message.forward failed:", err);
+      }
+    }
+
+    // 3. Push structured copy to VoteTrace /admin -> Inbox webhook
     const webhookUrl =
       env.VOTETRACE_INBOUND_WEBHOOK_URL ||
       "https://votetrace.ng/api/v1/webhooks/inbound-email";
     if (!env.INTERNAL_API_SECRET) {
+      console.error("INTERNAL_API_SECRET is not set on Cloudflare Email Worker");
       return;
     }
 
@@ -60,10 +75,7 @@ export default {
     const subject = message.headers.get("subject") || "(No subject)";
     const fromName = parseDisplayName(fromHeader, message.from);
 
-    const postTask = (async () => {
-      const rawText = await new Response(message.raw).text();
-      const textBody = extractPlainBody(rawText);
-
+    try {
       const res = await fetch(webhookUrl, {
         method: "POST",
         headers: {
@@ -78,12 +90,10 @@ export default {
           textBody,
         }),
       });
-
-      if (!res.ok) {
-        console.error("VoteTrace inbound webhook failed:", res.status);
-      }
-    })();
-
-    ctx.waitUntil(postTask);
+      const resText = await res.text();
+      console.log("VoteTrace webhook status:", res.status, resText.slice(0, 200));
+    } catch (err) {
+      console.error("VoteTrace webhook request failed:", err);
+    }
   },
 };
